@@ -12,8 +12,8 @@ const path = require('path');
 const CONFIG = {
   TOKEN: process.env.DISCORD_TOKEN,
   TIMO_STK: '9021825033984',
-  BANNER_URL: 'https://discordapp.com&',
-  BANK_IMAGE_URL: 'https://discordapp.com&',
+  BANNER_URL: 'https://cdn.discordapp.com/attachments/1563202300074524732/1577711007726571620/IMG_3555.jpg?ex=6b118d60&is=6b103be0&hm=64fb2e34c0fc96b2d44015e5ec02c74edaf05da7bbfd3dc6d3cc29176be944b1&',
+  BANK_IMAGE_URL: 'https://cdn.discordapp.com/attachments/1563202300074524732/1577752637221245129/IMG_7659.png?ex=6b11b425&is=6b1062a5&hm=9aee6a8b5c5c3a4de954c45d0c8197e55c4a44b33c58586454228644e9e6c98e&',
   RULE_CHANNEL_ID: '1563961920204046526',
   CATEGORY_ID: '1565577575454081034',
   LOG_BANK_ID: '1577715423808589945',
