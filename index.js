@@ -12,8 +12,9 @@ const path = require('path');
 const CONFIG = {
   TOKEN: process.env.DISCORD_TOKEN,
   TIMO_STK: '9021825033984',
-  BANNER_URL: 'https://cdn.discordapp.com/attachments/1563202300074524732/1577711007726571620/IMG_3555.jpg?ex=6b118d60&is=6b103be0&hm=64fb2e34c0fc96b2d44015e5ec02c74edaf05da7bbfd3dc6d3cc29176be944b1&',
-  BANK_IMAGE_URL: 'https://cdn.discordapp.com/attachments/1563202300074524732/1577752637221245129/IMG_7659.png?ex=6b11b425&is=6b1062a5&hm=9aee6a8b5c5c3a4de954c45d0c8197e55c4a44b33c58586454228644e9e6c98e&',
+  BANK_BIN: '963388', // Mã BIN chuẩn của Timo (BVBank) trên VietQR
+  BANNER_URL: 'https://discordapp.com&',
+  BANK_IMAGE_URL: 'https://discordapp.com&',
   RULE_CHANNEL_ID: '1563961920204046526',
   CATEGORY_ID: '1565577575454081034',
   LOG_BANK_ID: '1577715423808589945',
@@ -155,6 +156,24 @@ function saveStore(data) {
 }
 let STORE = loadStore();
 
+const ORDERS_FILE = path.join(__dirname, 'sachi_orders.json');
+const pendingOrders = new Map();
+function loadOrders() {
+  try {
+    if (fs.existsSync(ORDERS_FILE)) {
+      const obj = JSON.parse(fs.readFileSync(ORDERS_FILE, 'utf8'));
+      for (const [k, v] of Object.entries(obj)) pendingOrders.set(k, v);
+    }
+  } catch (e) {}
+}
+function saveOrders() {
+  try {
+    const obj = Object.fromEntries(pendingOrders);
+    fs.writeFileSync(ORDERS_FILE, JSON.stringify(obj, null, 2), 'utf8');
+  } catch (e) {}
+}
+loadOrders();
+
 function buildShopComponents() {
   const rows = [];
   const topItems = STORE.customItems.filter(i => i.position === 'top');
@@ -172,7 +191,7 @@ function buildShopComponents() {
       new ActionRowBuilder().addComponents(
         new StringSelectMenuBuilder()
           .setCustomId('sachi_menu_top')
-          .setPlaceholder('Bấm vào để xem dịch vụ mới / ưu đãi đặc biệt')
+          .setPlaceholder('Bấm vào để xem bảng giá buff')
           .addOptions(topOptions)
       )
     );
@@ -197,7 +216,7 @@ function buildShopComponents() {
     new ActionRowBuilder().addComponents(
       new StringSelectMenuBuilder()
         .setCustomId('sachi_menu_main')
-        .setPlaceholder('Bấm vào để xem giá sản phẩm (FB • TikTok • IG • YT)')
+        .setPlaceholder('Bấm vào để xem bảng giá buff')
         .addOptions([...baseOptions, ...extraBottomOptions].slice(0, 25))
     )
   );
@@ -227,10 +246,10 @@ const TRANSCRIPT_DIR = path.join(__dirname, 'transcripts');
 if (!fs.existsSync(TRANSCRIPT_DIR)) fs.mkdirSync(TRANSCRIPT_DIR);
 
 app.use('/view', express.static(TRANSCRIPT_DIR));
-app.get('/', (req, res) => res.send('Sachi Service Bot V20 dang hoat dong!'));
+app.get('/', (req, res) => res.send('Sachi Service Bot V21 dang hoat dong!'));
 
 const PORT = process.env.PORT || 8080;
-app.listen(PORT, () => console.log('Web Server V20 da mo tai cong ' + PORT));
+app.listen(PORT, () => console.log('Web Server V21 da mo tai cong ' + PORT));
 
 const client = new Client({
   intents: [
@@ -239,8 +258,6 @@ const client = new Client({
     GatewayIntentBits.MessageContent
   ]
 });
-
-const pendingOrders = new Map();
 
 function checkStaff(member) {
   if (!member) return false;
@@ -321,21 +338,88 @@ function buildXoaMucPayload() {
   return { content: '🗑️ **XÓA MỤC TỰ TẠO**\nChọn mục cần xóa:', components: [delMenu] };
 }
 
+// Hàm xử lý duyệt thanh toán chung (dùng cho cả Bank thật, /testbank và Duyệt thủ công)
+async function processOrderPaid(order, maGD, receivedAmount, methodLabel) {
+  const ticketChannel = await client.channels.fetch(order.channelId).catch(() => null);
+  const logChannel = await client.channels.fetch(CONFIG.LOG_BANK_ID).catch(() => null);
+
+  if (ticketChannel) {
+    const successEmbed = new EmbedBuilder()
+      .setTitle('✅ ĐÃ NHẬN ĐƯỢC THANH TOÁN!')
+      .setDescription(
+        'Hệ thống đã xác nhận `' + receivedAmount.toLocaleString('vi-VN') + 'đ` cho mã `BUFF' + maGD + '` *(' + methodLabel + ')*.\n\n' +
+        '📦 **Dịch vụ:** ' + order.serviceName + '\n' +
+        '🔗 **Link nhận buff:** `' + order.link + '`\n\n' +
+        '🚀 *Đơn hàng của bạn đang được Chủ Shop / Support xử lý!*'
+      )
+      .setColor(0x00ff00);
+
+    const closeBtn = new ActionRowBuilder().addComponents(
+      new ButtonBuilder().setCustomId('dong_kenh').setLabel('🔒 Hoàn Thành & Đóng Kênh').setStyle(ButtonStyle.Danger)
+    );
+
+    await ticketChannel.send({
+      content: '<@&' + CONFIG.ADMIN_ROLE_ID + '> <@&' + CONFIG.SUPPORT_ROLE_ID + '>',
+      embeds: [successEmbed],
+      components: [closeBtn]
+    });
+  }
+
+  // Gửi phiếu Log Doanh Thu vào kênh LOG_BANK_ID
+  if (logChannel) {
+    const revenueEmbed = new EmbedBuilder()
+      .setTitle('💰 ĐƠN HÀNG MỚI ĐÃ THANH TOÁN')
+      .addFields(
+        { name: '🔖 Mã GD', value: '`BUFF' + maGD + '`', inline: true },
+        { name: '💵 Số tiền', value: '`' + receivedAmount.toLocaleString('vi-VN') + 'đ`', inline: true },
+        { name: '👤 Khách hàng', value: order.userId ? '<@' + order.userId + '>' : 'Khách hàng', inline: true },
+        { name: '📦 Gói dịch vụ', value: order.serviceName, inline: false },
+        { name: '🔗 Link nhận buff', value: '`' + order.link + '`', inline: false },
+        { name: '📂 Kênh xử lý', value: '<#' + order.channelId + '>', inline: true },
+        { name: '⚙️ Hình thức', value: methodLabel, inline: true }
+      )
+      .setColor(0xf8c8dc)
+      .setTimestamp();
+    await logChannel.send({ embeds: [revenueEmbed] }).catch(() => {});
+  }
+
+  pendingOrders.delete(maGD);
+  saveOrders();
+}
+
 client.once('ready', async () => {
-  console.log('Bot ' + client.user.tag + ' SACHI SERVICE V20 da online!');
+  console.log('Bot ' + client.user.tag + ' SACHI SERVICE V21 da online!');
   const slashCommands = [
     new SlashCommandBuilder().setName('banggia').setDescription('[Quản lý] Gửi bảng giá chính Sachi Service ra kênh'),
     new SlashCommandBuilder().setName('themmuc').setDescription('[Quản lý] Tạo mục dịch vụ mới & bảng giá vào thanh trên hoặc thanh dưới'),
     new SlashCommandBuilder().setName('suagia').setDescription('[Quản lý] Chỉnh sửa nội dung bảng giá nhanh của các danh mục'),
-    new SlashCommandBuilder().setName('xoamuc').setDescription('[Quản lý] Xóa bớt mục dịch vụ tự tạo khỏi bảng giá')
+    new SlashCommandBuilder().setName('xoamuc').setDescription('[Quản lý] Xóa bớt mục dịch vụ tự tạo khỏi bảng giá'),
+    new SlashCommandBuilder()
+      .setName('testbank')
+      .setDescription('[Quản lý] Giả lập biến động số dư để test duyệt đơn tự động')
+      .addStringOption(opt => opt.setName('magd').setDescription('Nhập mã giao dịch (VD: BUFF12345 hoặc 12345)').setRequired(true))
+      .addIntegerOption(opt => opt.setName('sotien').setDescription('Số tiền giả lập nhận được (VD: 20000)').setRequired(true))
   ].map(cmd => cmd.toJSON());
 
   try {
     await client.application.commands.set(slashCommands);
-    console.log('Da dang ky Slash Commands (/banggia, /themmuc, /suagia, /xoamuc) thanh cong!');
+    console.log('Da dang ky Slash Commands V21 thanh cong!');
   } catch (e) {
     console.error('Loi dang ky Slash Commands:', e);
   }
+
+  // Tự động dọn kênh đơn hàng chưa thanh toán sau 24 giờ
+  setInterval(async () => {
+    const now = Date.now();
+    for (const [maGD, order] of pendingOrders.entries()) {
+      if (order.createdAt && now - order.createdAt > 24 * 60 * 60 * 1000) {
+        const ch = await client.channels.fetch(order.channelId).catch(() => null);
+        if (ch) await ch.delete().catch(() => {});
+        pendingOrders.delete(maGD);
+        saveOrders();
+      }
+    }
+  }, 30 * 60 * 1000);
 });
 
 client.on('messageCreate', async (message) => {
@@ -355,15 +439,15 @@ client.on('messageCreate', async (message) => {
         const maGD = match[1];
         const order = pendingOrders.get(maGD);
         if (order) {
-          const ticketChannel = await client.channels.fetch(order.channelId).catch(() => null);
-          if (ticketChannel) {
-            const moneyMatch = message.content.match(/([0-9.,]{4,})\s*(VND|VNĐ|đ|d)/i);
-            let receivedAmount = order.total;
-            if (moneyMatch) {
-              const parsed = parseInt(moneyMatch[1].replace(/[.,]/g, ''));
-              if (!isNaN(parsed) && parsed > 0) receivedAmount = parsed;
-            }
-            if (receivedAmount < order.total) {
+          const moneyMatch = message.content.match(/([0-9.,]{4,})\s*(VND|VNĐ|đ|d)/i);
+          let receivedAmount = order.total;
+          if (moneyMatch) {
+            const parsed = parseInt(moneyMatch[1].replace(/[.,]/g, ''));
+            if (!isNaN(parsed) && parsed > 0) receivedAmount = parsed;
+          }
+          if (receivedAmount < order.total) {
+            const ticketChannel = await client.channels.fetch(order.channelId).catch(() => null);
+            if (ticketChannel) {
               const thieu = order.total - receivedAmount;
               const warnEmbed = new EmbedBuilder()
                 .setTitle('⚠️ PHÁT HIỆN CHUYỂN KHOẢN THIẾU TIỀN!')
@@ -376,22 +460,9 @@ client.on('messageCreate', async (message) => {
                 )
                 .setColor(0xe67e22);
               await ticketChannel.send({ content: '<@&' + CONFIG.ADMIN_ROLE_ID + '> <@&' + CONFIG.SUPPORT_ROLE_ID + '>', embeds: [warnEmbed] });
-            } else {
-              const successEmbed = new EmbedBuilder()
-                .setTitle('✅ ĐÃ NHẬN ĐƯỢC THANH TOÁN!')
-                .setDescription(
-                  'Hệ thống đã nhận thành công `' + receivedAmount + '` VNĐ cho mã `BUFF' + maGD + '`.\n\n' +
-                  '📦 **Dịch vụ:** `' + order.serviceName + '`\n' +
-                  '🔗 **Link nhận:** `' + order.link + '`\n\n' +
-                  '🚀 *Đơn hàng của bạn đang được Chủ Shop / Support xử lý!*'
-                )
-                .setColor(0x00ff00);
-              const closeBtn = new ActionRowBuilder().addComponents(
-                new ButtonBuilder().setCustomId('dong_kenh').setLabel('🔒 Hoàn Thành & Đóng Kênh').setStyle(ButtonStyle.Danger)
-              );
-              await ticketChannel.send({ content: '<@&' + CONFIG.ADMIN_ROLE_ID + '> <@&' + CONFIG.SUPPORT_ROLE_ID + '>', embeds: [successEmbed], components: [closeBtn] });
-              pendingOrders.delete(maGD);
             }
+          } else {
+            await processOrderPaid(order, maGD, receivedAmount, 'Tự động qua Timo');
           }
         }
       }
@@ -412,36 +483,52 @@ client.on('interactionCreate', async (interaction) => {
       if (interaction.commandName === 'themmuc') await interaction.reply(Object.assign({ ephemeral: true }, buildThemMucPayload()));
       if (interaction.commandName === 'suagia') await interaction.reply(Object.assign({ ephemeral: true }, buildSuaGiaPayload()));
       if (interaction.commandName === 'xoamuc') await interaction.reply(Object.assign({ ephemeral: true }, buildXoaMucPayload()));
-      return;
-    }
-
-    if (interaction.isButton() && (interaction.customId === 'open_add_top' || interaction.customId === 'open_add_bottom')) {
-      const pos = interaction.customId === 'open_add_bottom' ? 'bottom' : 'top';
-      const modal = new ModalBuilder().setCustomId('submit_add_' + pos).setTitle(pos === 'bottom' ? 'THÊM MỤC VÀO THANH DƯỚI' : 'THÊM MỤC VÀO THANH TRÊN');
-      modal.addComponents(
-        new ActionRowBuilder().addComponents(new TextInputBuilder().setCustomId('custom_name').setLabel('Tên mục hiển thị trên thanh chọn').setPlaceholder('VD: Telegram • Threads • Shopee').setStyle(TextInputStyle.Short).setRequired(true)),
-        new ActionRowBuilder().addComponents(new TextInputBuilder().setCustomId('custom_desc').setLabel('Mô tả ngắn bên dưới tên mục').setPlaceholder('VD: Tăng member, view, like siêu rẻ...').setStyle(TextInputStyle.Short).setRequired(false)),
-        new ActionRowBuilder().addComponents(new TextInputBuilder().setCustomId('custom_emoji').setLabel('Icon / Emoji đại diện (1 ký tự)').setPlaceholder('VD: 🎀 hoặc 💎').setStyle(TextInputStyle.Short).setRequired(false)),
-        new ActionRowBuilder().addComponents(new TextInputBuilder().setCustomId('custom_content').setLabel('Nội dung bảng giá hiển thị trong Embed hồng').setPlaceholder('Dán toàn bộ bảng giá của mục này vào đây...').setStyle(TextInputStyle.Paragraph).setRequired(true))
-      );
-      await interaction.showModal(modal);
-    }
-
-    if (interaction.isModalSubmit() && (interaction.customId === 'submit_add_top' || interaction.customId === 'submit_add_bottom')) {
-      const position = interaction.customId === 'submit_add_bottom' ? 'bottom' : 'top';
-      const label = interaction.fields.getTextInputValue('custom_name').trim();
-      const description = interaction.fields.getTextInputValue('custom_desc').trim() || 'Bấm để xem chi tiết bảng giá';
-      const emoji = interaction.fields.getTextInputValue('custom_emoji').trim() || '🎀';
-      const content = interaction.fields.getTextInputValue('custom_content');
-      const id = 'custom_' + Date.now();
-      STORE.customItems.push({ id, label, description, emoji, position });
-      STORE.prices[id] = content;
-      saveStore(STORE);
-      await interaction.reply({ content: '✅ **Đã tạo mục `' + label + '` vào `' + (position === 'bottom' ? 'Thanh Dưới' : 'Thanh Trên') + '` thành công!**\nGõ lại **`/banggia`** tại kênh bán hàng để cập nhật.', ephemeral: true });
-    }
-
-    if (interaction.isStringSelectMenu() && interaction.customId === 'admin_delete_custom') {
-      const id = interaction.values[0];
+      if (interaction.commandName === 'testbank') {
+        const rawCode = interaction.options.getString('magd').toUpperCase().replace('BUFF', '').trim();
+        const amount = interaction.options.getInteger('sotien');
+        const order = pendingOrders.get(rawCode);
+        if (!order) return interaction.reply({ content: '❌ Không tìm thấy đơn hàng chờ thanh toán nào có mã `BUFF' + rawCode + '`!', ephemeral: true });
+        if (amount < order.total) {
+const ticketChannel = await client.channels.fetch(order.channelId).catch(() => null);
+if (ticketChannel) {
+const warnEmbed = new EmbedBuilder()
+.setTitle('⚠️ [TEST] PHÁT HIỆN CHUYỂN KHOẢN THIẾU TIỀN!')
+.setDescription('• Giá đơn: ' + order.total + ' VNĐ\n• Test nhận: ' + amount + ' VNĐ\n• Còn thiếu: ' + (order.total - amount) + ' VNĐ')
+.setColor(0xe67e22);
+await ticketChannel.send({ embeds: [warnEmbed] });
+}
+return interaction.reply({ content: '⚠️ Đã gửi cảnh báo thiếu tiền vào kênh <#' + order.channelId + '>!', ephemeral: true });
+}
+await interaction.reply({ content: '✅ Đã giả lập nhận ' + amount.toLocaleString('vi-VN') + 'đ cho mã BUFF' + rawCode + '!', ephemeral: true });
+await processOrderPaid(order, rawCode, amount, 'Test Bank Admin');
+}
+return;
+}
+if (interaction.isButton() && (interaction.customId === 'open_add_top' || interaction.customId === 'open_add_bottom')) {
+const pos = interaction.customId === 'open_add_bottom' ? 'bottom' : 'top';
+const modal = new ModalBuilder().setCustomId('submit_add_' + pos).setTitle(pos === 'bottom' ? 'THÊM MỤC VÀO THANH DƯỚI' : 'THÊM MỤC VÀO THANH TRÊN');
+modal.addComponents(
+new ActionRowBuilder().addComponents(new TextInputBuilder().setCustomId('custom_name').setLabel('Tên mục hiển thị trên thanh chọn').setPlaceholder('VD: Telegram • Threads • Shopee').setStyle(TextInputStyle.Short).setRequired(true)),
+new ActionRowBuilder().addComponents(new TextInputBuilder().setCustomId('custom_desc').setLabel('Mô tả ngắn bên dưới tên mục').setPlaceholder('VD: Tăng member, view, like siêu rẻ...').setStyle(TextInputStyle.Short).setRequired(false)),
+new ActionRowBuilder().addComponents(new TextInputBuilder().setCustomId('custom_emoji').setLabel('Icon / Emoji đại diện (1 ký tự)').setPlaceholder('VD: 🎀 hoặc 💎').setStyle(TextInputStyle.Short).setRequired(false)),
+new ActionRowBuilder().addComponents(new TextInputBuilder().setCustomId('custom_content').setLabel('Nội dung bảng giá hiển thị trong Embed hồng').setPlaceholder('Dán toàn bộ bảng giá của mục này vào đây...').setStyle(TextInputStyle.Paragraph).setRequired(true))
+);
+await interaction.showModal(modal);
+}
+if (interaction.isModalSubmit() && (interaction.customId === 'submit_add_top' || interaction.customId === 'submit_add_bottom')) {
+const position = interaction.customId === 'submit_add_bottom' ? 'bottom' : 'top';
+const label = interaction.fields.getTextInputValue('custom_name').trim();
+const description = interaction.fields.getTextInputValue('custom_desc').trim() || 'Bấm để xem chi tiết bảng giá';
+const emoji = interaction.fields.getTextInputValue('custom_emoji').trim() || '🎀';
+const content = interaction.fields.getTextInputValue('custom_content');
+const id = 'custom_' + Date.now();
+STORE.customItems.push({ id, label, description, emoji, position });
+STORE.prices[id] = content;
+saveStore(STORE);
+await interaction.reply({ content: '✅ Đã tạo mục ' + label + ' vào ' + (position === 'bottom' ? 'Thanh Dưới' : 'Thanh Trên') + ' thành công!\nGõ lại /banggia tại kênh bán hàng để cập nhật.', ephemeral: true });
+}
+if (interaction.isStringSelectMenu() && interaction.customId === 'admin_delete_custom') {
+const id = interaction.values[0];
 STORE.customItems = STORE.customItems.filter(item => item.id !== id);
 delete STORE.prices[id];
 saveStore(STORE);
@@ -494,9 +581,26 @@ permissionOverwrites: [
 await interaction.reply({ content: '✅ Sachi đã mở phòng giao dịch riêng cho bạn tại: ' + channel.toString(), ephemeral: true });
 const formBtn = new ActionRowBuilder().addComponents(
 new ButtonBuilder().setCustomId('open_form_' + key).setLabel('📝 Nhập Gói, Link & Thanh Toán QR').setStyle(ButtonStyle.Primary),
-new ButtonBuilder().setCustomId('dong_kenh').setLabel('🔒 Đóng Đơn').setStyle(ButtonStyle.Secondary)
+new ButtonBuilder().setCustomId('khach_huy_don').setLabel('❌ Hủy Đơn').setStyle(ButtonStyle.Secondary),
+new ButtonBuilder().setCustomId('dong_kenh').setLabel('🔒 Đóng Đơn (Staff)').setStyle(ButtonStyle.Danger)
 );
 await channel.send({ content: 'Chào ' + interaction.user.toString() + ' ˚₊· ͟͟͞͞➳❥ Bạn đang đặt ' + pName + '.\nBấm nút bên dưới để nhập thông tin gói cần buff và nhận mã QR thanh toán tự động nhé!', components: [formBtn] });
+}
+if (interaction.customId === 'khach_huy_don') {
+await interaction.reply('🗑️ Đang hủy đơn và xóa phòng giao dịch sau 3 giây...');
+for (const [k, v] of pendingOrders.entries()) {
+if (v.channelId === interaction.channel.id) pendingOrders.delete(k);
+}
+saveOrders();
+setTimeout(() => interaction.channel.delete().catch(() => {}), 3000);
+}
+if (interaction.customId.startsWith('duyet_tay_')) {
+if (!checkStaff(interaction.member)) return interaction.reply({ content: '❌ Chỉ Chủ Shop hoặc Support mới có quyền duyệt đơn!', ephemeral: true });
+const maGD = interaction.customId.replace('duyet_tay_', '');
+const order = pendingOrders.get(maGD);
+if (!order) return interaction.reply({ content: '⚠️ Đơn hàng này đã được duyệt hoặc không còn tồn tại.', ephemeral: true });
+await interaction.reply({ content: '✅ Đã xác nhận duyệt đơn thủ công!', ephemeral: true });
+await processOrderPaid(order, maGD, order.total, 'Duyệt thủ công bởi ' + interaction.user.username);
 }
 if (interaction.customId.startsWith('open_form_')) {
 const key = interaction.customId.replace('open_form_', '');
@@ -509,7 +613,7 @@ new ActionRowBuilder().addComponents(new TextInputBuilder().setCustomId('money_i
 await interaction.showModal(modal);
 }
 if (interaction.customId === 'dong_kenh') {
-if (!interaction.member.roles.cache.has(CONFIG.ADMIN_ROLE_ID) && !interaction.member.roles.cache.has(CONFIG.SUPPORT_ROLE_ID)) return interaction.reply({ content: '❌ Chỉ Chủ Shop hoặc Support mới có quyền đóng kênh này!', ephemeral: true });
+if (!checkStaff(interaction.member)) return interaction.reply({ content: '❌ Chỉ Chủ Shop hoặc Support mới có quyền đóng kênh này!', ephemeral: true });
 await interaction.reply('🌐 Đang lưu trữ giao dịch lên Web Transcript và đóng kênh sau 5 giây...');
 const htmlContent = await discordTranscripts.createTranscript(interaction.channel, { limit: -1, returnType: 'string', saveImages: true, poweredBy: false });
 const safeChannelName = interaction.channel.name.replace(/[^a-zA-Z0-9-_]/g, '');
@@ -533,28 +637,42 @@ const total = parseInt(rawMoney);
 if (!rawLink.startsWith('http://') && !rawLink.startsWith('https://')) rawLink = 'https://' + rawLink;
 if (isNaN(total) || total < 1000) return interaction.reply({ content: '❌ Số tiền không hợp lệ! Vui lòng nhập từ 1.000đ trở lên.', ephemeral: true });
 const maGD = Math.floor(10000 + Math.random() * 90000).toString();
-pendingOrders.set(maGD, { channelId: interaction.channel.id, serviceName: pkgDetail, link: rawLink, quantity: pkgDetail, total: total });
-      const qrEmbed = new EmbedBuilder()
-        .setTitle('💳 THANH TOÁN TỰ ĐỘNG — SACHI SERVICE (TIMO)')
-        .setDescription(
-          '• **Gói dịch vụ:** ' + pkgDetail + '\n' +
-          '• **Link nhận buff:** `' + rawLink + '`\n' +
-          '• **Ngân hàng:** Timo (BVBank)\n' +
-          '• **Số tài khoản:** `' + CONFIG.TIMO_STK + '`\n' +
-          '• **Số tiền cần CK:** `' + total + '` VNĐ *(' + total.toLocaleString('vi-VN') + 'đ)*\n' +
-          '• **Nội dung CK:** `BUFF' + maGD + '`\n\n' +
-          '⚠️ Baby quét mã QR trên ảnh và chạm vào các ô xám để copy đúng số tiền + nội dung `BUFF' + maGD + '` giúp hệ thống tự động duyệt đơn sau 5 giây nha!'
-        )
-        .setImage(CONFIG.BANK_IMAGE_URL)
-        .setFooter({ text: '・୨ৎ・SACHI SERVICE・୨ৎ・' })
-        .setColor(0xf8c8dc);
-      await interaction.reply({ embeds: [qrEmbed] });
-    }
-  } catch (err) {
-    console.error('Chi tiet loi:', err);
-    if (!interaction.replied && !interaction.deferred) await interaction.reply({ content: '❌ Chi tiết lỗi: ' + err.message, ephemeral: true }).catch(() => {});
-    else await interaction.editReply({ content: '❌ Chi tiết lỗi: ' + err.message }).catch(() => {});
-  }
+pendingOrders.set(maGD, {
+channelId: interaction.channel.id,
+userId: interaction.user.id,
+serviceName: pkgDetail,
+link: rawLink,
+total: total,
+createdAt: Date.now()
 });
-
+saveOrders();
+// Link VietQR tự động điền sẵn số tiền và nội dung chuyển khoản BUFFxxxxx
+const vietQrUrl = 'vietqr.io' + CONFIG.BANK_BIN + '-' + CONFIG.TIMO_STK + '-compact2.png?amount=' + total + '&addInfo=BUFF' + maGD;
+const qrEmbed = new EmbedBuilder()
+.setTitle('💳 THANH TOÁN TỰ ĐỘNG — SACHI SERVICE (TIMO)')
+.setDescription(
+'• Gói dịch vụ: ' + pkgDetail + '\n' +
+'• Link nhận buff: ' + rawLink + '\n' +
+'• Ngân hàng: Timo (BVBank)\n' +
+'• Số tài khoản: ' + CONFIG.TIMO_STK + '\n' +
+'• Số tiền cần CK: ' + total + ' VNĐ (' + total.toLocaleString('vi-VN') + 'đ)\n' +
+'• Nội dung CK: BUFF' + maGD + '\n\n' +
+'⚠️ Baby quét mã QR bên dưới (đã điền sẵn số tiền & nội dung) hoặc chạm vào các ô xám để copy giúp hệ thống tự động duyệt đơn sau 5 giây nha!'
+)
+.setImage(vietQrUrl)
+.setThumbnail(CONFIG.BANK_IMAGE_URL)
+.setFooter({ text: '・୨ৎ・SACHI SERVICE・୨ৎ・' })
+.setColor(0xf8c8dc);
+const staffActionRow = new ActionRowBuilder().addComponents(
+new ButtonBuilder().setCustomId('duyet_tay_' + maGD).setLabel('✅ Duyệt Đơn Thủ Công (Staff)').setStyle(ButtonStyle.Success),
+new ButtonBuilder().setCustomId('khach_huy_don').setLabel('❌ Hủy Đơn').setStyle(ButtonStyle.Secondary)
+);
+await interaction.reply({ embeds: [qrEmbed], components: [staffActionRow] });
+}
+} catch (err) {
+console.error('Chi tiet loi:', err);
+if (!interaction.replied && !interaction.deferred) await interaction.reply({ content: '❌ Chi tiết lỗi: ' + err.message, ephemeral: true }).catch(() => {});
+else await interaction.editReply({ content: '❌ Chi tiết lỗi: ' + err.message }).catch(() => {});
+}
+});
 client.login(CONFIG.TOKEN);
