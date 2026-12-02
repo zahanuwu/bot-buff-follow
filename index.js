@@ -700,6 +700,8 @@ saveOrders();
           f('53', '704') +
           f('54', String(amount)) +
           f('58', 'VN') +
+          f('59', 'SACHI SERVICE') +
+          f('60', 'HO CHI MINH') +
           f('62', addData) +
           '6304';
         let crc = 0xFFFF;
