@@ -12,7 +12,7 @@ const path = require('path');
 const CONFIG = {
   TOKEN: process.env.DISCORD_TOKEN,
   TIMO_STK: '9021825033984',
-  BANK_BIN: '963388', // Mã BIN chuẩn của Timo (BVBank) trên VietQR
+  BANK_BIN: '963388',
   BANNER_URL: 'https://discordapp.com&',
   BANK_IMAGE_URL: 'https://discordapp.com&',
   RULE_CHANNEL_ID: '1563961920204046526',
