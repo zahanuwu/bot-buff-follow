@@ -690,7 +690,7 @@ saveOrders();
       // Hàm tự tạo chuỗi chuẩn VietQR / Napas 247 điền sẵn STK, Số tiền & Nội dung BUFFxxxxx
       function buildNapasQR(bin, stk, amount, info) {
         const f = (id, val) => id + String(val.length).padStart(2, '0') + val;
-        const acc = f('00', bin) + f('01', stk);
+        const acc = f('00', '963388') + f('01', stk);
         const merchant = f('00', 'A000000727') + f('01', acc) + f('02', 'QRIBFTTA');
         const addData = f('08', info);
         const raw =
@@ -700,8 +700,6 @@ saveOrders();
           f('53', '704') +
           f('54', String(amount)) +
           f('58', 'VN') +
-          f('59', 'SACHI SERVICE') +
-          f('60', 'HO CHI MINH') +
           f('62', addData) +
           '6304';
         let crc = 0xFFFF;
@@ -713,7 +711,6 @@ saveOrders();
         }
         return raw + (crc & 0xFFFF).toString(16).toUpperCase().padStart(4, '0');
       }
-
       const qrPayload = buildNapasQR(CONFIG.BANK_BIN, CONFIG.TIMO_STK, total, 'BUFF' + maGD);
       const qrBuffer = await QRCode.toBuffer(qrPayload, {
         width: 450,
