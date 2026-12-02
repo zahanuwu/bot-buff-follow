@@ -25,10 +25,10 @@ const TRANSCRIPT_DIR = path.join(__dirname, 'transcripts');
 if (!fs.existsSync(TRANSCRIPT_DIR)) fs.mkdirSync(TRANSCRIPT_DIR);
 
 app.use('/view', express.static(TRANSCRIPT_DIR));
-app.get('/', (req, res) => res.send('Bot Shop Buff Follow V2 dang hoat dong!'));
+app.get('/', (req, res) => res.send('Bot Shop Buff Follow V3 dang hoat dong!'));
 
 const PORT = process.env.PORT || 8080;
-app.listen(PORT, () => console.log('Web Server V2 da mo tai cong ' + PORT));
+app.listen(PORT, () => console.log('Web Server V3 da mo tai cong ' + PORT));
 
 const client = new Client({
   intents: [
@@ -41,7 +41,7 @@ const client = new Client({
 const pendingOrders = new Map();
 
 client.once('ready', () => {
-  console.log('Bot ' + client.user.tag + ' PHIEN BAN V2 da online!');
+  console.log('Bot ' + client.user.tag + ' PHIEN BAN V3 da online!');
 });
 
 client.on('messageCreate', async (message) => {
@@ -255,11 +255,8 @@ return interaction.reply({ content: '❌ Link không hợp lệ! Link phải b�
 }
 let cleanLink = rawLink.split('?')[0];
 if (pkg.platform === 'tiktok') {
-if (cleanLink.includes('tiktok.com') || cleanLink.includes('tiktok.com')) {
-return interaction.reply({ content: '❌ Không dùng link rút gọn! Vui lòng mở bằng trình duyệt web.', ephemeral: true });
-}
-if (cleanLink.includes('/video/') || !cleanLink.includes('tiktok.com')) {
-return interaction.reply({ content: '❌ Sai loại link! Bạn đang mua Follow nhưng lại dán nhầm link video.', ephemeral: true });
+if (cleanLink.includes('/video/') || cleanLink.includes('/photo/') || !cleanLink.includes('tiktok.com')) {
+return interaction.reply({ content: '❌ Sai loại link! Bạn đang mua Follow nhưng lại dán nhầm link video hoặc sai trang TikTok.', ephemeral: true });
 }
 }
 if (pkg.platform === 'facebook' && (cleanLink.includes('/posts/') || cleanLink.includes('/videos/') || cleanLink.includes('/reel/'))) {
