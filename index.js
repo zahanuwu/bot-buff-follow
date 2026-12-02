@@ -695,7 +695,7 @@ saveOrders();
         const addData = f('08', info);
         const raw =
           f('00', '01') +
-          f('01', '12') +
+          f('01', '11') +
           f('38', merchant) +
           f('53', '704') +
           f('54', String(amount)) +
