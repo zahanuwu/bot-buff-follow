@@ -756,9 +756,12 @@ client.on('interactionCreate', async (interaction) => {
         const money = interaction.options.getInteger('sotien');
         const order = pendingOrders.get(rawCode);
         if (!order) return interaction.reply({ content: '❌ Không tìm thấy đơn chờ `BUFF' + rawCode + '`!', ephemeral: true });
-        await processOrderPaid(order, rawCode, money, 'Test Admin');
-        return interaction.reply({ content: '✅ Đã duyệt giả lập đơn `BUFF' + rawCode + '` thành công!', ephemeral: true });
-    // 2. MENU CHỌN BẢNG GIÁ & QUẢN LÝ
+     await processOrderPaid(order, rawCode, money, 'Test Admin');
+     return interaction.reply({ content: '✅ Đã duyệt giả lập đơn `BUFF' + rawCode + '` thành công!', ephemeral: true });
+   }
+ }
+
+ // 2. MENU CHỌN BẢNG GIÁ & QUẢN LÝ
     if (interaction.isStringSelectMenu()) {
       if (interaction.customId === 'sachi_menu_top' || interaction.customId === 'sachi_menu_main') {
         const selected = interaction.values[0];
