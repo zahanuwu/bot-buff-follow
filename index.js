@@ -11,8 +11,8 @@ const path = require('path');
 const CONFIG = {
   TOKEN: 'MTU3NzcxNDM2MTY1OTgyMjIyMA.G_ebRJ.e-fJvnkpfMQ-pcw71XoujvVefhiGzF2Rz2terk',
   TIMO_STK: '9021825033984',
-  BANNER_URL: 'https://cdn.discordapp.com/attachments/1563202300074524732/1577711007726571620/IMG_3555.jpg?ex=6b118d60&is=6b103be0&hm=64fb2e34c0fc96b2d44015e5ec02c74edaf05da7bbfd3dc6d3cc29176be944b1&',
-  BANK_IMAGE_URL: 'https://cdn.discordapp.com/attachments/1563202300074524732/1577752637221245129/IMG_7659.png?ex=6b11b425&is=6b1062a5&hm=9aee6a8b5c5c3a4de954c45d0c8197e55c4a44b33c58586454228644e9e6c98e&',
+  BANNER_URL: 'https://discordapp.com&',
+  BANK_IMAGE_URL: 'https://discordapp.com&',
   RULE_CHANNEL_ID: '1563961920204046526',
 
   CATEGORY_ID: '1565577575454081034',
@@ -169,10 +169,10 @@ const TRANSCRIPT_DIR = path.join(__dirname, 'transcripts');
 if (!fs.existsSync(TRANSCRIPT_DIR)) fs.mkdirSync(TRANSCRIPT_DIR);
 
 app.use('/view', express.static(TRANSCRIPT_DIR));
-app.get('/', (req, res) => res.send('Sachi Service Bot V14 dang hoat dong!'));
+app.get('/', (req, res) => res.send('Sachi Service Bot V15 dang hoat dong!'));
 
 const PORT = process.env.PORT || 8080;
-app.listen(PORT, () => console.log('Web Server V14 da mo tai cong ' + PORT));
+app.listen(PORT, () => console.log('Web Server V15 da mo tai cong ' + PORT));
 
 const client = new Client({
   intents: [
@@ -183,8 +183,9 @@ const client = new Client({
 });
 
 const pendingOrders = new Map();
+
 client.once('ready', () => {
-console.log('Bot ' + client.user.tag + ' SACHI SERVICE V14 da online!');
+console.log('Bot ' + client.user.tag + ' SACHI SERVICE V15 da online!');
 });
 client.on('messageCreate', async (message) => {
 try {
@@ -252,7 +253,7 @@ const order = pendingOrders.get(maGD);
 if (order) {
 const ticketChannel = await client.channels.fetch(order.channelId).catch(() => null);
 if (ticketChannel) {
-const moneyMatch = message.content.match(/+?\s*([0-9.,]{4,})\s*(VND|VNĐ|đ|d)/i);
+const moneyMatch = message.content.match(/([0-9.,]{4,})\s*(VND|VNĐ|đ|d)/i);
 let receivedAmount = order.total;
 if (moneyMatch) {
 const parsed = parseInt(moneyMatch[1].replace(/[.,]/g, ''));
@@ -440,7 +441,8 @@ poweredBy: false
 const safeChannelName = interaction.channel.name.replace(/[^a-zA-Z0-9-_]/g, '');
 const fileName = (safeChannelName || 'don') + '-' + Date.now() + '.html';
 fs.writeFileSync(path.join(TRANSCRIPT_DIR, fileName), htmlContent);
-const baseUrl = (process.env.RENDER_EXTERNAL_URL || 'onrender.com').replace(//+$/, '');
+let baseUrl = process.env.RENDER_EXTERNAL_URL || 'onrender.com';
+if (baseUrl.endsWith('/')) baseUrl = baseUrl.slice(0, -1);
 const viewUrl = baseUrl + '/view/' + fileName;
 const logEmbed = new EmbedBuilder()
 .setTitle('📑 LƯU TRỮ GIAO DỊCH HOÀN TẤT')
