@@ -6,8 +6,8 @@
     "start": "node index.js"
   },
   "dependencies": {
-    "discord.js": "^14.16.3",
     "discord-html-transcripts": "^3.2.0",
-    "express": "^4.19.2"
+    "discord.js": "^14.16.3",
+    "express": "^4.21.1",
+    "qrcode": "^1.5.4"
   }
-}
