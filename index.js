@@ -1192,13 +1192,14 @@ return interaction.reply({ content: '❌ Mã giảm giá ' + vCode + ' không t�
 }
         return await createOrderTicketAndQR(interaction, pkgName + qtyLabel + discountNote, rawLink, finalTotal, giftNote, false);
       }
-    } catch (err) {
-      console.error('Chi tiet loi V22:', err);
-      if (!interaction.replied && !interaction.deferred) {
-        await interaction.reply({ content: '❌ Lỗi xử lý: ' + err.message, ephemeral: true }).catch(() => {});
-      }
     }
-  });
+  } catch (err) {
+    console.error('Chi tiet loi V22:', err);
+    if (!interaction.replied && !interaction.deferred) {
+      await interaction.reply({ content: '❌ Lỗi xử lý: ' + err.message, ephemeral: true }).catch(() => {});
+    }
+  }
+});
 async function createOrderTicketAndQR(interaction, serviceName, rawLink, total, giftNote, isCart) {
 const maGD = Math.floor(10000 + Math.random() * 90000).toString();
 const cleanName = interaction.user.username.toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 10) || 'khach';
