@@ -1079,7 +1079,7 @@ title: 'TẠO ĐƠN & TỰ TÍNH GIÁ',
 components: [
 { type: 1, components: [{ type: 4, custom_id: 'pkg_name', label: 'Tên gói muốn buff', placeholder: 'VD: Tim TikTok Việt Nam', style: 1, required: true }] },
 { type: 1, components: [{ type: 4, custom_id: 'unit_and_qty', label: 'Đơn giá/1K & Số lượng (VD: 18000 x 2000)', placeholder: 'Nhập: 18000 x 2000 (hoặc nhập thẳng tổng tiền)', style: 1, required: true }] },
-{ type: 1, components: [{ type: 4, custom_id: 'target_link', label: 'Dán Link cần buff (hoặc ghi GIOHANG để thêm giỏ)', placeholder: 'https://...', style: 1, required: true }] },
+{ type: 1, components: [{ type: 4, custom_id: 'target_link', label: 'Dán Link cần buff (hoặc ghi GIOHANG)', placeholder: 'https://...', style: 1, required: true }] },
 { type: 1, components: [{ type: 4, custom_id: 'voucher_code', label: 'Mã Voucher giảm giá (hoặc ghi DUNGXU)', placeholder: 'Bỏ trống nếu không có', style: 1, required: false }] },
 { type: 1, components: [{ type: 4, custom_id: 'gift_note', label: 'Tặng hộ bạn bè / Ghi chú (nếu có)', placeholder: 'VD: Tặng @BanBe - Chúc mừng sinh nhật!', style: 1, required: false }] }
 ]
