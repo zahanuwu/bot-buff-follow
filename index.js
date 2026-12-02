@@ -689,18 +689,17 @@ createdAt: Date.now()
 saveOrders();
       // Hàm tự tạo chuỗi chuẩn VietQR / Napas 247 điền sẵn STK, Số tiền & Nội dung BUFFxxxxx
       function buildNapasQR(bin, stk, amount, info) {
-        const f = (id, val) => id + String(val.length).padStart(2, '0') + val;
-        const acc = f('00', '963388') + f('01', stk);
-        const merchant = f('00', 'A000000727') + f('01', acc) + f('02', 'QRIBFTTA');
-        const addData = f('08', info);
+        const amtStr = String(amount);
+        const tag54 = '54' + String(amtStr.length).padStart(2, '0') + amtStr;
+        const sub08 = '08' + String(info.length).padStart(2, '0') + info;
+        const tag62 = '62' + String(sub08.length).padStart(2, '0') + sub08;
         const raw =
-          f('00', '01') +
-          f('01', '11') +
-          f('38', merchant) +
-          f('53', '704') +
-          f('54', String(amount)) +
-          f('58', 'VN') +
-          f('62', addData) +
+          '000201010212' +
+          '38570010A00000072701270006963388011390218250339840208QRIBFTTA' +
+          '5303704' +
+          tag54 +
+          '5802VN' +
+          tag62 +
           '6304';
         let crc = 0xFFFF;
         for (let i = 0; i < raw.length; i++) {
