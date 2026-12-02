@@ -447,11 +447,6 @@ function buildShopComponents() {
 }
 
 async function sendMainBanggia(channel) {
-  const bannerEmbed = new EmbedBuilder()
-    .setImage(CONFIG.BANNER_URL)
-    .setFooter({ text: '・୨ৎ・SACHI SERVICE・୨ৎ・' })
-    .setColor(0xf8c8dc);
-
   const mainEmbed = new EmbedBuilder()
     .setTitle('୨୧ ˖ ࣪ ⊹ 𝐁Ả𝐍𝐆 𝐆𝐈Á 𝐃Ị𝐂𝐇 𝐕Ụ 𝐒𝐀𝐂𝐇𝐈 𝐒𝐄𝐑𝐕𝐈𝐂𝐄 ⊹ ࣪ ˖ ୨୧')
     .setDescription(
@@ -461,11 +456,13 @@ async function sendMainBanggia(channel) {
       '• Hệ thống tự động cộng **Xu điểm danh** (`/diemdanh`), **Tích 5 Tem tặng 10k**, **Vòng quay tri ân** & gửi thông báo qua tin nhắn riêng (DM)!\n' +
       '• Sử dụng lệnh `/vi` để kiểm tra Xu, số Tem tích lũy & lịch sử chi tiêu cá nhân.'
     )
+    .setImage(CONFIG.BANNER_URL)
+    .setFooter({ text: '・୨ৎ・SACHI SERVICE・୨ৎ・' })
     .setColor(0xf8c8dc);
 
-  await channel.send({ embeds: [bannerEmbed] });
   await channel.send({ embeds: [mainEmbed], components: buildShopComponents() });
 }
+
 function buildThemMucPayload() {
   const row = new ActionRowBuilder().addComponents(
     new ButtonBuilder().setCustomId('open_add_top').setLabel('⬆️ Thêm Vào Thanh Trên').setStyle(ButtonStyle.Primary),
