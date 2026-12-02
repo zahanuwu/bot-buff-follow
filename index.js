@@ -1,7 +1,8 @@
 const { 
   Client, GatewayIntentBits, EmbedBuilder, ActionRowBuilder, 
   StringSelectMenuBuilder, ButtonBuilder, ButtonStyle, 
-  ModalBuilder, TextInputBuilder, TextInputStyle, ChannelType, PermissionsBitField
+  ModalBuilder, TextInputBuilder, TextInputStyle, ChannelType, 
+  PermissionsBitField, SlashCommandBuilder
 } = require('discord.js');
 const discordTranscripts = require('discord-html-transcripts');
 const express = require('express');
@@ -9,10 +10,10 @@ const fs = require('fs');
 const path = require('path');
 
 const CONFIG = {
-  TOKEN: 'DAN_TOKEN_BOT_MOI_CUA_BAN_VAO_DAY',
+  TOKEN: 'https://discord.com/api/webhooks/1577743289749217290/seDj3YEJ2-uJNUEzzyVHi7meZHtd-HjQl8Te9fz9OuzQaqJf5uPSoRplWSLyc1vHmH81',
   TIMO_STK: '9021825033984',
-  BANNER_URL: 'https://discordapp.com&',
-  BANK_IMAGE_URL: 'https://discordapp.com&',
+  BANNER_URL: 'https://cdn.discordapp.com/attachments/1563202300074524732/1577711007726571620/IMG_3555.jpg?ex=6b118d60&is=6b103be0&hm=64fb2e34c0fc96b2d44015e5ec02c74edaf05da7bbfd3dc6d3cc29176be944b1&',
+  BANK_IMAGE_URL: 'https://cdn.discordapp.com/attachments/1563202300074524732/1577752637221245129/IMG_7659.png?ex=6b11b425&is=6b1062a5&hm=9aee6a8b5c5c3a4de954c45d0c8197e55c4a44b33c58586454228644e9e6c98e&',
   RULE_CHANNEL_ID: '1563961920204046526',
 
   CATEGORY_ID: '1565577575454081034',
@@ -180,7 +181,7 @@ function buildShopComponents() {
     );
   }
 
-  const baseOptions = [
+const baseOptions = [
 { label: 'Facebook Pricelist', description: 'Follow, Cảm xúc, Like Page, Member Group, View...', value: 'fb_main', emoji: '📘' },
 { label: 'Facebook Add Friends', description: 'Tăng kết bạn Việt Nam & Siêu nhanh có bảo hành', value: 'fb_friend', emoji: '🤝' },
 { label: 'TikTok Pricelist', description: 'View, Tim, Follow, Lưu, Share, Điểm PK, Mắt Live...', value: 'tiktok', emoji: '🎵' },
@@ -223,9 +224,9 @@ const app = express();
 const TRANSCRIPT_DIR = path.join(__dirname, 'transcripts');
 if (!fs.existsSync(TRANSCRIPT_DIR)) fs.mkdirSync(TRANSCRIPT_DIR);
 app.use('/view', express.static(TRANSCRIPT_DIR));
-app.get('/', (req, res) => res.send('Sachi Service Bot V19 dang hoat dong!'));
+app.get('/', (req, res) => res.send('Sachi Service Bot V20 dang hoat dong!'));
 const PORT = process.env.PORT || 8080;
-app.listen(PORT, () => console.log('Web Server V19 da mo tai cong ' + PORT));
+app.listen(PORT, () => console.log('Web Server V20 da mo tai cong ' + PORT));
 const client = new Client({
 intents: [
 GatewayIntentBits.Guilds,
@@ -234,18 +235,15 @@ GatewayIntentBits.MessageContent
 ]
 });
 const pendingOrders = new Map();
-client.once('ready', () => {
-console.log('Bot ' + client.user.tag + ' SACHI SERVICE V19 da online!');
-});
-client.on('messageCreate', async (message) => {
-try {
-if (message.author.bot && message.channel.id !== CONFIG.LOG_BANK_ID) return;
-const isStaff = message.member && (
-message.member.roles.cache.has(CONFIG.ADMIN_ROLE_ID) ||
-message.member.roles.cache.has(CONFIG.SUPPORT_ROLE_ID) ||
-message.member.permissions.has(PermissionsBitField.Flags.Administrator)
+function checkStaff(member) {
+if (!member) return false;
+return (
+member.roles.cache.has(CONFIG.ADMIN_ROLE_ID) ||
+member.roles.cache.has(CONFIG.SUPPORT_ROLE_ID) ||
+member.permissions.has(PermissionsBitField.Flags.Administrator)
 );
-if (message.content === '!banggia' && isStaff) {
+}
+async function sendMainBanggia(channel) {
 const mainEmbed = new EmbedBuilder()
 .setTitle('・୨୧・SACHI BUFF SERVICE・୨୧・')
 .setDescription(
@@ -259,9 +257,9 @@ const mainEmbed = new EmbedBuilder()
 .setImage(CONFIG.BANNER_URL)
 .setFooter({ text: '・୨ৎ・SACHI SERVICE・୨ৎ・' })
 .setColor(0xf8c8dc);
-await message.channel.send({ embeds: [mainEmbed], components: buildShopComponents() });
+await channel.send({ embeds: [mainEmbed], components: buildShopComponents() });
 }
-if (message.content === '!themmuc' && isStaff) {
+function buildThemMucPayload() {
 const addBtns = new ActionRowBuilder().addComponents(
 new ButtonBuilder()
 .setCustomId('open_add_top')
@@ -272,30 +270,12 @@ new ButtonBuilder()
 .setLabel('⬇️ Thêm Vào Thanh Dưới')
 .setStyle(ButtonStyle.Success)
 );
-await message.reply({
-content: '🎀 TẠO MỤC MỚI & BẢNG GIÁ SACHI SERVICE\nChọn vị trí muốn thêm mục mới bên dưới (gõ lại !banggia sau khi tạo xong để cập nhật):',
+return {
+content: '🎀 TẠO MỤC MỚI & BẢNG GIÁ SACHI SERVICE\nChọn vị trí muốn thêm mục mới bên dưới (gõ lại /banggia sau khi tạo xong để cập nhật):',
 components: [addBtns]
-});
+};
 }
-if (message.content === '!xoamuc' && isStaff) {
-if (STORE.customItems.length === 0) {
-return message.reply('⚠️ Hiện chưa có mục tự tạo nào để xóa.');
-}
-const delMenu = new ActionRowBuilder().addComponents(
-new StringSelectMenuBuilder()
-.setCustomId('admin_delete_custom')
-.setPlaceholder('🗑️ Chọn mục muốn xóa...')
-.addOptions(
-STORE.customItems.slice(0, 25).map(item => ({
-label: ('[' + (item.position === 'bottom' ? 'Thanh Dưới' : 'Thanh Trên') + '] ' + item.label).slice(0, 100),
-value: item.id,
-emoji: '🗑️'
-}))
-)
-);
-await message.reply({ content: '🗑️ XÓA MỤC TỰ TẠO\nChọn mục cần xóa:', components: [delMenu] });
-}
-if (message.content === '!suagia' && isStaff) {
+function buildSuaGiaPayload() {
 const baseOptions = [
 { label: '[Mặc định] Facebook Pricelist', value: 'fb_main', emoji: '📘' },
 { label: '[Mặc định] Facebook Add Friends', value: 'fb_friend', emoji: '🤝' },
@@ -314,7 +294,60 @@ new StringSelectMenuBuilder()
 .setPlaceholder('👇 Chọn danh mục muốn chỉnh sửa giá...')
 .addOptions([...customOptions, ...baseOptions].slice(0, 25))
 );
-await message.reply({ content: '🛠️ TRÌNH CẬP NHẬT BẢNG GIÁ NHANH SACHI SERVICE\nChọn danh mục bên dưới để dán nội dung bảng giá mới (không cần sửa code):', components: [editMenu] });
+return {
+content: '🛠️ TRÌNH CẬP NHẬT BẢNG GIÁ NHANH SACHI SERVICE\nChọn danh mục bên dưới để dán nội dung bảng giá mới (không cần sửa code):',
+components: [editMenu]
+};
+}
+function buildXoaMucPayload() {
+if (STORE.customItems.length === 0) {
+return { content: '⚠️ Hiện chưa có mục tự tạo nào để xóa.' };
+}
+const delMenu = new ActionRowBuilder().addComponents(
+new StringSelectMenuBuilder()
+.setCustomId('admin_delete_custom')
+.setPlaceholder('🗑️ Chọn mục muốn xóa...')
+.addOptions(
+STORE.customItems.slice(0, 25).map(item => ({
+label: ('[' + (item.position === 'bottom' ? 'Thanh Dưới' : 'Thanh Trên') + '] ' + item.label).slice(0, 100),
+value: item.id,
+emoji: '🗑️'
+}))
+)
+);
+return { content: '🗑️ XÓA MỤC TỰ TẠO\nChọn mục cần xóa:', components: [delMenu] };
+}
+client.once('ready', async () => {
+console.log('Bot ' + client.user.tag + ' SACHI SERVICE V20 da online!');
+const slashCommands = [
+new SlashCommandBuilder()
+.setName('banggia')
+.setDescription('[Quản lý] Gửi bảng giá chính Sachi Service ra kênh'),
+new SlashCommandBuilder()
+.setName('themmuc')
+.setDescription('[Quản lý] Tạo mục dịch vụ mới & bảng giá vào thanh trên hoặc thanh dưới'),
+new SlashCommandBuilder()
+.setName('suagia')
+.setDescription('[Quản lý] Chỉnh sửa nội dung bảng giá nhanh của các danh mục'),
+new SlashCommandBuilder()
+.setName('xoamuc')
+.setDescription('[Quản lý] Xóa bớt mục dịch vụ tự tạo khỏi bảng giá')
+].map(cmd => cmd.toJSON());
+try {
+await client.application.commands.set(slashCommands);
+console.log('Da dang ky Slash Commands (/banggia, /themmuc, /suagia, /xoamuc) thanh cong!');
+} catch (e) {
+console.error('Loi dang ky Slash Commands:', e);
+}
+});
+client.on('messageCreate', async (message) => {
+try {
+if (message.author.bot && message.channel.id !== CONFIG.LOG_BANK_ID) return;
+if (checkStaff(message.member)) {
+if (message.content === '!banggia') await sendMainBanggia(message.channel);
+if (message.content === '!themmuc') await message.reply(buildThemMucPayload());
+if (message.content === '!suagia') await message.reply(buildSuaGiaPayload());
+if (message.content === '!xoamuc') await message.reply(buildXoaMucPayload());
 }
 if (message.channel.id === CONFIG.LOG_BANK_ID && message.content.includes('BUFF')) {
 const match = message.content.match(/BUFF(\d{5})/);
@@ -376,6 +409,25 @@ console.error('Loi tin nhan:', err);
 });
 client.on('interactionCreate', async (interaction) => {
 try {
+if (interaction.isChatInputCommand()) {
+if (!checkStaff(interaction.member)) {
+return interaction.reply({ content: '❌ Chỉ Chủ Shop hoặc Support mới có quyền dùng lệnh này!', ephemeral: true });
+}
+if (interaction.commandName === 'banggia') {
+await interaction.reply({ content: '✅ Đã gửi bảng giá Sachi Service!', ephemeral: true });
+await sendMainBanggia(interaction.channel);
+}
+if (interaction.commandName === 'themmuc') {
+await interaction.reply(Object.assign({ ephemeral: true }, buildThemMucPayload()));
+}
+if (interaction.commandName === 'suagia') {
+await interaction.reply(Object.assign({ ephemeral: true }, buildSuaGiaPayload()));
+}
+if (interaction.commandName === 'xoamuc') {
+await interaction.reply(Object.assign({ ephemeral: true }, buildXoaMucPayload()));
+}
+return;
+}
 if (interaction.isButton() && (interaction.customId === 'open_add_top' || interaction.customId === 'open_add_bottom')) {
 const pos = interaction.customId === 'open_add_bottom' ? 'bottom' : 'top';
 const titleText = pos === 'bottom' ? 'THÊM MỤC VÀO THANH DƯỚI' : 'THÊM MỤC VÀO THANH TRÊN';
@@ -426,7 +478,7 @@ STORE.customItems.push({ id, label, description, emoji, position });
 STORE.prices[id] = content;
 saveStore(STORE);
 await interaction.reply({
-content: '✅ Đã tạo mục ' + label + ' vào ' + posLabel + ' thành công!\nGõ lại lệnh !banggia tại kênh bán hàng để cập nhật giao diện nhé.',
+content: '✅ Đã tạo mục ' + label + ' vào ' + posLabel + ' thành công!\nGõ lại lệnh /banggia tại kênh bán hàng để cập nhật giao diện nhé.',
 ephemeral: true
 });
 }
@@ -436,7 +488,7 @@ STORE.customItems = STORE.customItems.filter(item => item.id !== id);
 delete STORE.prices[id];
 saveStore(STORE);
 await interaction.reply({
-content: '✅ Đã xóa mục thành công! Gõ lại !banggia để cập nhật giao diện.',
+content: '✅ Đã xóa mục thành công! Gõ lại /banggia để cập nhật giao diện.',
 ephemeral: true
 });
 }
