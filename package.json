@@ -1,5 +1,5 @@
 {
-  "name": "bot-buff-follow",
+  "name": "sachi-service-bot",
   "version": "1.0.0",
   "main": "index.js",
   "scripts": {
@@ -11,3 +11,4 @@
     "express": "^4.21.1",
     "qrcode": "^1.5.4"
   }
+}
