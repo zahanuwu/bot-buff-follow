@@ -534,25 +534,27 @@ if (!rawLink.startsWith('http://') && !rawLink.startsWith('https://')) rawLink =
 if (isNaN(total) || total < 1000) return interaction.reply({ content: '❌ Số tiền không hợp lệ! Vui lòng nhập từ 1.000đ trở lên.', ephemeral: true });
 const maGD = Math.floor(10000 + Math.random() * 90000).toString();
 pendingOrders.set(maGD, { channelId: interaction.channel.id, serviceName: pkgDetail, link: rawLink, quantity: pkgDetail, total: total });
-const qrEmbed = new EmbedBuilder()
-.setTitle('💳 THANH TOÁN TỰ ĐỘNG — SACHI SERVICE (TIMO)')
-.setDescription(
-'• Gói dịch vụ: ' + pkgDetail + '\n' +
-'• Ngân hàng: Timo (BVBank)\n' +
-'• Số tài khoản: ' + CONFIG.TIMO_STK + '\n' +
-'• Số tiền cần CK: ' + total + ' VNĐ\n' +
-'• Nội dung CK: BUFF' + maGD + '\n\n' +
-'⚠️ Baby quét mã QR trên ảnh và nhập đúng số tiền + nội dung BUFF' + maGD + ' để hệ thống tự động duyệt đơn sau 5 giây nha!'
-)
-.setImage(CONFIG.BANK_IMAGE_URL)
-.setFooter({ text: '・୨ৎ・SACHI SERVICE・୨ৎ・' })
-.setColor(0xf8c8dc);
-await interaction.reply({ embeds: [qrEmbed] });
-}
-} catch (err) {
-console.error('Chi tiet loi:', err);
-if (!interaction.replied && !interaction.deferred) await interaction.reply({ content: '❌ Chi tiết lỗi: ' + err.message, ephemeral: true }).catch(() => {});
-else await interaction.editReply({ content: '❌ Chi tiết lỗi: ' + err.message }).catch(() => {});
-}
+      const qrEmbed = new EmbedBuilder()
+        .setTitle('💳 THANH TOÁN TỰ ĐỘNG — SACHI SERVICE (TIMO)')
+        .setDescription(
+          '• **Gói dịch vụ:** ' + pkgDetail + '\n' +
+          '• **Link nhận buff:** `' + rawLink + '`\n' +
+          '• **Ngân hàng:** Timo (BVBank)\n' +
+          '• **Số tài khoản:** `' + CONFIG.TIMO_STK + '`\n' +
+          '• **Số tiền cần CK:** `' + total + '` VNĐ *(' + total.toLocaleString('vi-VN') + 'đ)*\n' +
+          '• **Nội dung CK:** `BUFF' + maGD + '`\n\n' +
+          '⚠️ Baby quét mã QR trên ảnh và chạm vào các ô xám để copy đúng số tiền + nội dung `BUFF' + maGD + '` giúp hệ thống tự động duyệt đơn sau 5 giây nha!'
+        )
+        .setImage(CONFIG.BANK_IMAGE_URL)
+        .setFooter({ text: '・୨ৎ・SACHI SERVICE・୨ৎ・' })
+        .setColor(0xf8c8dc);
+      await interaction.reply({ embeds: [qrEmbed] });
+    }
+  } catch (err) {
+    console.error('Chi tiet loi:', err);
+    if (!interaction.replied && !interaction.deferred) await interaction.reply({ content: '❌ Chi tiết lỗi: ' + err.message, ephemeral: true }).catch(() => {});
+    else await interaction.editReply({ content: '❌ Chi tiết lỗi: ' + err.message }).catch(() => {});
+  }
 });
+
 client.login(CONFIG.TOKEN);
