@@ -12,7 +12,6 @@ const path = require('path');
 const CONFIG = {
   TOKEN: 'MTU3NzcxNDM2MTY1OTgyMjIyMA.G_ebRJ.e-fJvnkpfMQ-pcw71XoujvVefhiGzF2Rz2terk',
   TIMO_STK: '0332490250',
-  WEB_URL: ['https:/', '://onrender.com'].join('/'),
 
   CATEGORY_ID: '1565577575454081034',
   LOG_BANK_ID: '1577715423808589945',
@@ -26,10 +25,10 @@ const TRANSCRIPT_DIR = path.join(__dirname, 'transcripts');
 if (!fs.existsSync(TRANSCRIPT_DIR)) fs.mkdirSync(TRANSCRIPT_DIR);
 
 app.use('/view', express.static(TRANSCRIPT_DIR));
-app.get('/', (req, res) => res.send('Bot Shop Buff Follow V7 dang hoat dong!'));
+app.get('/', (req, res) => res.send('Bot Shop Buff Follow V8 dang hoat dong!'));
 
 const PORT = process.env.PORT || 8080;
-app.listen(PORT, () => console.log('Web Server V7 da mo tai cong ' + PORT));
+app.listen(PORT, () => console.log('Web Server V8 da mo tai cong ' + PORT));
 
 const client = new Client({
   intents: [
@@ -42,7 +41,7 @@ const client = new Client({
 const pendingOrders = new Map();
 
 client.once('ready', () => {
-  console.log('Bot ' + client.user.tag + ' PHIEN BAN V7 da online!');
+  console.log('Bot ' + client.user.tag + ' PHIEN BAN V8 da online!');
 });
 
 client.on('messageCreate', async (message) => {
@@ -217,9 +216,12 @@ client.on('interactionCreate', async (interaction) => {
           poweredBy: false
         });
 
-        const fileName = interaction.channel.name + '-' + Date.now() + '.html';
+        const safeChannelName = interaction.channel.name.replace(/[^a-zA-Z0-9-_]/g, '');
+        const fileName = (safeChannelName || 'don') + '-' + Date.now() + '.html';
         fs.writeFileSync(path.join(TRANSCRIPT_DIR, fileName), htmlContent);
-        const viewUrl = CONFIG.WEB_URL + '/view/' + fileName;
+
+        const baseUrl = (process.env.RENDER_EXTERNAL_URL || 'https://onrender.com').replace(/\/+$/, '');
+        const viewUrl = baseUrl + '/view/' + fileName;
 
         const logEmbed = new EmbedBuilder()
           .setTitle('📑 LƯU TRỮ GIAO DỊCH HOÀN TẤT')
