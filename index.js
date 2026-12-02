@@ -687,18 +687,22 @@ createdAt: Date.now()
 });
 saveOrders();
 // Link VietQR tự động điền sẵn số tiền và nội dung chuyển khoản BUFFxxxxx
-const vietQrUrl = 'vietqr.io' + CONFIG.BANK_BIN + '-' + CONFIG.TIMO_STK + '-compact2.png?amount=' + total + '&addInfo=BUFF' + maGD;
+      const vietQrUrl =
+                'https://img.vietqr.io' +
+        '/image/' + CONFIG.BANK_BIN +
+        '-' + CONFIG.TIMO_STK +
+        '-compact2.png?amount=' + total +
+        '&addInfo=BUFF' + maGD;
 const qrEmbed = new EmbedBuilder()
 .setTitle('💳 THANH TOÁN TỰ ĐỘNG — SACHI SERVICE (TIMO)')
 .setDescription(
-'• Gói dịch vụ: ' + pkgDetail + '\n' +
-'• Link nhận buff: ' + rawLink + '\n' +
-'• Ngân hàng: Timo (BVBank)\n' +
-'• Số tài khoản: ' + CONFIG.TIMO_STK + '\n' +
-'• Số tiền cần CK: ' + total + ' VNĐ (' + total.toLocaleString('vi-VN') + 'đ)\n' +
-'• Nội dung CK: BUFF' + maGD + '\n\n' +
-'⚠️ Baby quét mã QR bên dưới (đã điền sẵn số tiền & nội dung) hoặc chạm vào các ô xám để copy giúp hệ thống tự động duyệt đơn sau 5 giây nha!'
-)
+          '• **Gói dịch vụ:** ' + pkgDetail + '\n' +
+          '• **Link nhận buff:** `' + rawLink + '`\n' +
+          '• **Ngân hàng:** Timo (BVBank)\n' +
+          '• **Số tài khoản:** `' + CONFIG.TIMO_STK + '`\n' +
+          '• **Số tiền cần CK:** `' + total + '` VNĐ *(' + total.toLocaleString('vi-VN') + 'đ)*\n' +
+          '• **Nội dung CK:** `BUFF' + maGD + '`\n\n' +
+          '⚠️ Baby quét mã QR bên dưới (đã điền sẵn số tiền & nội dung) hoặc chạm vào các ô xám để copy giúp hệ thống tự động duyệt đơn sau 5 giây nha!'
 .setImage(vietQrUrl)
 .setThumbnail(CONFIG.BANK_IMAGE_URL)
 .setFooter({ text: '・୨ৎ・SACHI SERVICE・୨ৎ・' })
