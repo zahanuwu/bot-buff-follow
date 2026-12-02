@@ -1189,7 +1189,7 @@ return interaction.reply({ content: '❌ Mã giảm giá ' + vCode + ' không t�
 }
         return await createOrderTicketAndQR(interaction, pkgName + qtyLabel + discountNote, rawLink, finalTotal, giftNote, false);
        }
-     });
+     }
 async function createOrderTicketAndQR(interaction, serviceName, rawLink, total, giftNote, isCart) {
 const maGD = Math.floor(10000 + Math.random() * 90000).toString();
 const cleanName = interaction.user.username.toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 10) || 'khach';
