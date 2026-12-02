@@ -8,6 +8,7 @@ const discordTranscripts = require('discord-html-transcripts');
 const express = require('express');
 const fs = require('fs');
 const path = require('path');
+const QRCode = require('qrcode');
 
 const CONFIG = {
   TOKEN: process.env.DISCORD_TOKEN,
@@ -686,13 +687,38 @@ total: total,
 createdAt: Date.now()
 });
 saveOrders();
-// Link VietQR tự động điền sẵn số tiền và nội dung chuyển khoản BUFFxxxxx
-      const vietQrUrl =
-                'https://img.vietqr.io' +
-        '/image/' + CONFIG.BANK_BIN +
-        '-' + CONFIG.TIMO_STK +
-        '-compact2.png?amount=' + total +
-        '&addInfo=BUFF' + maGD;
+      // Hàm tự tạo chuỗi chuẩn VietQR / Napas 247 điền sẵn STK, Số tiền & Nội dung BUFFxxxxx
+      function buildNapasQR(bin, stk, amount, info) {
+        const f = (id, val) => id + String(val.length).padStart(2, '0') + val;
+        const acc = f('00', bin) + f('01', stk);
+        const merchant = f('00', 'A000000727') + f('01', acc) + f('02', 'QRIBFTTA');
+        const addData = f('08', info);
+        const raw =
+          f('00', '01') +
+          f('01', '12') +
+          f('38', merchant) +
+          f('53', '704') +
+          f('54', String(amount)) +
+          f('58', 'VN') +
+          f('62', addData) +
+          '6304';
+        let crc = 0xFFFF;
+        for (let i = 0; i < raw.length; i++) {
+          crc ^= raw.charCodeAt(i) << 8;
+          for (let j = 0; j < 8; j++) {
+            crc = (crc & 0x8000) ? ((crc << 1) ^ 0x1021) : (crc << 1);
+          }
+        }
+        return raw + (crc & 0xFFFF).toString(16).toUpperCase().padStart(4, '0');
+      }
+
+      const qrPayload = buildNapasQR(CONFIG.BANK_BIN, CONFIG.TIMO_STK, total, 'BUFF' + maGD);
+      const qrBuffer = await QRCode.toBuffer(qrPayload, {
+        width: 450,
+        margin: 2,
+        color: { dark: '#000000', light: '#FFFFFF' }
+      });
+
       const qrEmbed = new EmbedBuilder()
         .setTitle('💳 THANH TOÁN TỰ ĐỘNG — SACHI SERVICE (TIMO)')
         .setDescription(
@@ -702,9 +728,9 @@ saveOrders();
           '• **Số tài khoản:** `' + CONFIG.TIMO_STK + '`\n' +
           '• **Số tiền cần CK:** `' + total + '` VNĐ\n' +
           '• **Nội dung CK:** `BUFF' + maGD + '`\n\n' +
-          '⚠️ Quét mã QR bên dưới hoặc chạm vào các ô xám để copy!'
+          '⚠️ Quét mã QR bên dưới (đã điền sẵn tiền & nội dung) hoặc chạm vào các ô xám để copy!'
         )
-        .setImage(vietQrUrl)
+        .setImage('attachment://sachi-qr.png')
         .setThumbnail(CONFIG.BANK_IMAGE_URL)
         .setFooter({ text: '・୨ৎ・SACHI SERVICE・୨ৎ・' })
         .setColor(0xf8c8dc);
@@ -722,7 +748,8 @@ saveOrders();
 
       await interaction.reply({
         embeds: [qrEmbed],
-        components: [staffActionRow]
+        components: [staffActionRow],
+        files: [{ attachment: qrBuffer, name: 'sachi-qr.png' }]
       });
     }
   } catch (err) {
