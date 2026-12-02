@@ -453,7 +453,7 @@ const modal = new ModalBuilder().setCustomId('save_price_' + key).setTitle('CẬ
 modal.addComponents(new ActionRowBuilder().addComponents(new TextInputBuilder().setCustomId('new_price_content').setLabel('Dán toàn bộ nội dung bảng giá mới vào đây').setStyle(TextInputStyle.Paragraph).setValue((STORE.prices[key] || '').slice(0, 4000)).setRequired(true)));
 await interaction.showModal(modal);
 }
-if (interaction.isModalSubmit() && interaction.customId.startsWith('save_price_')) {
+    if (interaction.isModalSubmit() && interaction.customId.startsWith('submit_') && !interaction.customId.startsWith('submit_add_')) {
 const key = interaction.customId.replace('save_price_', '');
 STORE.prices[key] = interaction.fields.getTextInputValue('new_price_content');
 saveStore(STORE);
