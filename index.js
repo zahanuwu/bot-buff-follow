@@ -25,10 +25,10 @@ const TRANSCRIPT_DIR = path.join(__dirname, 'transcripts');
 if (!fs.existsSync(TRANSCRIPT_DIR)) fs.mkdirSync(TRANSCRIPT_DIR);
 
 app.use('/view', express.static(TRANSCRIPT_DIR));
-app.get('/', (req, res) => res.send('Bot Shop Buff Follow V4 dang hoat dong!'));
+app.get('/', (req, res) => res.send('Bot Shop Buff Follow V5 dang hoat dong!'));
 
 const PORT = process.env.PORT || 8080;
-app.listen(PORT, () => console.log('Web Server V4 da mo tai cong ' + PORT));
+app.listen(PORT, () => console.log('Web Server V5 da mo tai cong ' + PORT));
 
 const client = new Client({
   intents: [
@@ -41,7 +41,7 @@ const client = new Client({
 const pendingOrders = new Map();
 
 client.once('ready', () => {
-  console.log('Bot ' + client.user.tag + ' PHIEN BAN V4 da online!');
+  console.log('Bot ' + client.user.tag + ' PHIEN BAN V5 da online!');
 });
 
 client.on('messageCreate', async (message) => {
@@ -218,7 +218,7 @@ client.on('interactionCreate', async (interaction) => {
 
         const fileName = interaction.channel.name + '-' + Date.now() + '.html';
         fs.writeFileSync(path.join(TRANSCRIPT_DIR, fileName), htmlContent);
-        const viewUrl = CONFIG.WEB_URL + '/view/' + fileName;
+        const viewUrl = encodeURI(CONFIG.WEB_URL + '/view/' + fileName);
 
         const logEmbed = new EmbedBuilder()
           .setTitle('📑 LƯU TRỮ GIAO DỊCH HOÀN TẤT')
@@ -250,9 +250,8 @@ const packages = {
 'mua_fb_viet': { name: 'Follow Facebook', price: 40, platform: 'facebook' }
 };
 const pkg = packages[pkgKey];
-let rawLink = interaction.fields.getTextInputValue('link_input').trim();
-const quantity = parseInt(interaction.fields.getTextInputValue('qty_input').trim());
-// Tu dong them https:// neu khach quen
+let rawLink = interaction.fields.getTextInputValue('link_input').replace(/\s+/g, '');
+const quantity = parseInt(interaction.fields.getTextInputValue('qty_input').replace(/\s+/g, ''));
 if (!rawLink.startsWith('http://') && !rawLink.startsWith('https://')) {
 rawLink = 'https://' + rawLink;
 }
@@ -277,7 +276,7 @@ link: cleanLink,
 quantity: quantity,
 total: total
 });
-const qrUrl = 'vietqr.io' + CONFIG.TIMO_STK + '-compact2.png?amount=' + total + '&addInfo=BUFF' + maGD;
+const qrUrl = encodeURI('vietqr.io' + CONFIG.TIMO_STK + '-compact2.png?amount=' + total + '&addInfo=BUFF' + maGD);
 const qrEmbed = new EmbedBuilder()
 .setTitle('💳 QUÉT MÃ QR THANH TOÁN TỰ ĐỘNG (TIMO)')
 .setDescription(
@@ -293,9 +292,10 @@ const qrEmbed = new EmbedBuilder()
 await interaction.reply({ embeds: [qrEmbed] });
 }
 } catch (err) {
-console.error('Loi xu ly nut bam:', err);
+console.error('Chi tiet loi:', JSON.stringify(err.rawError || err));
+const detail = err.rawError ? JSON.stringify(err.rawError) : err.message;
 if (!interaction.replied && !interaction.deferred) {
-await interaction.reply({ content: '❌ Lỗi hệ thống: ' + err.message, ephemeral: true }).catch(() => {});
+await interaction.reply({ content: '❌ Chi tiết lỗi: ' + detail, ephemeral: true }).catch(() => {});
 }
 }
 });
