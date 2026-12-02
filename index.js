@@ -1,7 +1,8 @@
 const { 
   Client, GatewayIntentBits, EmbedBuilder, ActionRowBuilder, 
   StringSelectMenuBuilder, ButtonBuilder, ButtonStyle, 
-  ModalBuilder, TextInputBuilder, TextInputStyle, ChannelType, PermissionsBitField 
+  ModalBuilder, TextInputBuilder, TextInputStyle, ChannelType, PermissionsBitField,
+  AttachmentBuilder
 } = require('discord.js');
 const discordTranscripts = require('discord-html-transcripts');
 const express = require('express');
@@ -25,10 +26,10 @@ const TRANSCRIPT_DIR = path.join(__dirname, 'transcripts');
 if (!fs.existsSync(TRANSCRIPT_DIR)) fs.mkdirSync(TRANSCRIPT_DIR);
 
 app.use('/view', express.static(TRANSCRIPT_DIR));
-app.get('/', (req, res) => res.send('Bot Shop Buff Follow V5 dang hoat dong!'));
+app.get('/', (req, res) => res.send('Bot Shop Buff Follow V6 dang hoat dong!'));
 
 const PORT = process.env.PORT || 8080;
-app.listen(PORT, () => console.log('Web Server V5 da mo tai cong ' + PORT));
+app.listen(PORT, () => console.log('Web Server V6 da mo tai cong ' + PORT));
 
 const client = new Client({
   intents: [
@@ -41,7 +42,7 @@ const client = new Client({
 const pendingOrders = new Map();
 
 client.once('ready', () => {
-  console.log('Bot ' + client.user.tag + ' PHIEN BAN V5 da online!');
+  console.log('Bot ' + client.user.tag + ' PHIEN BAN V6 da online!');
 });
 
 client.on('messageCreate', async (message) => {
@@ -218,7 +219,7 @@ client.on('interactionCreate', async (interaction) => {
 
         const fileName = interaction.channel.name + '-' + Date.now() + '.html';
         fs.writeFileSync(path.join(TRANSCRIPT_DIR, fileName), htmlContent);
-        const viewUrl = encodeURI(CONFIG.WEB_URL + '/view/' + fileName);
+        const viewUrl = CONFIG.WEB_URL + '/view/' + fileName;
 
         const logEmbed = new EmbedBuilder()
           .setTitle('📑 LƯU TRỮ GIAO DỊCH HOÀN TẤT')
@@ -229,7 +230,7 @@ client.on('interactionCreate', async (interaction) => {
           )
           .setColor(0x5865F2);
 
-        const linkButton = new ActionRowBuilder().addComponents(
+const linkButton = new ActionRowBuilder().addComponents(
 new ButtonBuilder()
 .setLabel('🌐 Xem Transcript Trực Tiếp')
 .setStyle(ButtonStyle.Link)
@@ -250,8 +251,8 @@ const packages = {
 'mua_fb_viet': { name: 'Follow Facebook', price: 40, platform: 'facebook' }
 };
 const pkg = packages[pkgKey];
-let rawLink = interaction.fields.getTextInputValue('link_input').replace(/\s+/g, '');
-const quantity = parseInt(interaction.fields.getTextInputValue('qty_input').replace(/\s+/g, ''));
+let rawLink = interaction.fields.getTextInputValue('link_input').trim();
+const quantity = parseInt(interaction.fields.getTextInputValue('qty_input').trim());
 if (!rawLink.startsWith('http://') && !rawLink.startsWith('https://')) {
 rawLink = 'https://' + rawLink;
 }
@@ -267,6 +268,7 @@ return interaction.reply({ content: '❌ Sai loại link! Bạn đang mua Follow
 if (isNaN(quantity) || quantity < 100) {
 return interaction.reply({ content: '❌ Số lượng không hợp lệ! Vui lòng nhập số từ 100 trở lên.', ephemeral: true });
 }
+await interaction.deferReply();
 const total = quantity * pkg.price;
 const maGD = Math.floor(10000 + Math.random() * 90000).toString();
 pendingOrders.set(maGD, {
@@ -276,7 +278,12 @@ link: cleanLink,
 quantity: quantity,
 total: total
 });
-const qrUrl = encodeURI('vietqr.io' + CONFIG.TIMO_STK + '-compact2.png?amount=' + total + '&addInfo=BUFF' + maGD);
+const qrUrl = 'vietqr.io' + CONFIG.TIMO_STK + '-compact2.png?amount=' + total + '&addInfo=BUFF' + maGD;
+// Tai anh QR ve server va gui truc tiep len Discord (khong bao gio loi URL)
+const response = await fetch(qrUrl);
+const arrayBuffer = await response.arrayBuffer();
+const buffer = Buffer.from(arrayBuffer);
+const attachment = new AttachmentBuilder(buffer, { name: 'qr-timo.png' });
 const qrEmbed = new EmbedBuilder()
 .setTitle('💳 QUÉT MÃ QR THANH TOÁN TỰ ĐỘNG (TIMO)')
 .setDescription(
@@ -287,15 +294,16 @@ const qrEmbed = new EmbedBuilder()
 '• Nội dung CK: BUFF' + maGD + '\n\n' +
 '⚠️ Giữ nguyên nội dung chuyển khoản để hệ thống tự động xác nhận sau 5 giây!'
 )
-.setImage(qrUrl)
+.setImage('attachment://qr-timo.png')
 .setColor(0xf1c40f);
-await interaction.reply({ embeds: [qrEmbed] });
+await interaction.editReply({ embeds: [qrEmbed], files: [attachment] });
 }
 } catch (err) {
-console.error('Chi tiet loi:', JSON.stringify(err.rawError || err));
-const detail = err.rawError ? JSON.stringify(err.rawError) : err.message;
+console.error('Chi tiet loi:', err);
 if (!interaction.replied && !interaction.deferred) {
-await interaction.reply({ content: '❌ Chi tiết lỗi: ' + detail, ephemeral: true }).catch(() => {});
+await interaction.reply({ content: '❌ Chi tiết lỗi: ' + err.message, ephemeral: true }).catch(() => {});
+} else {
+await interaction.editReply({ content: '❌ Chi tiết lỗi: ' + err.message }).catch(() => {});
 }
 }
 });
