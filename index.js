@@ -20,8 +20,8 @@ const CONFIG = {
   TOKEN: process.env.DISCORD_TOKEN,
   TIMO_STK: '9021825033984',
   BANK_BIN: '963388',
-  BANNER_URL: 'https://postimg.cc',
-  BANK_IMAGE_URL: 'https://postimg.cc',
+  BANNER_URL: 'https://i.postimg.cc/LsDh1rbG/IMG-3555.jpg',
+  BANK_IMAGE_URL: 'https://i.postimg.cc/nzLrY0yy/IMG-7659.png',
   RULE_CHANNEL_ID: '1563961920204046526',
   CATEGORY_ID: '1565577575454081034',
   WARRANTY_CATEGORY_ID: '1565577575454081034',
@@ -72,7 +72,6 @@ const DEFAULT_PRICES = {
     '• Tài khoản Facebook giới hạn tối đa **5.000 bạn bè**, vui lòng kiểm tra danh sách trước khi đặt.\n' +
     '• Các gói không ghi bảo hành đều **không hỗ trợ bù lượt khi tụt**.\n' +
     '• Giá tính trên **1.000 lượt (K = 1.000đ)**.',
-
   tiktok:
     '╭━━━ ୨୧ ━━━╮\n𝐓𝐈𝐊𝐓𝐎𝐊 𝐏𝐑𝐈𝐂𝐄𝐋𝐈𝐒𝐓\n╰━━━ ୨୧ ━━━╯\n\n' +
     '**୨୧ 01. ▶️ TĂNG VIEW**\n' +
@@ -138,14 +137,88 @@ const DEFAULT_PRICES = {
     '♡ **Thích bình luận video / Shorts:** 38.000đ / 1K\n\n' +
     '━━━━━━━━━━━━━━━━━━\n**୨୧ LƯU Ý:** Các gói không ghi rõ bảo hành đều không hỗ trợ bù lượt khi tụt. Giá tính trên 1.000 lượt (K = 1.000đ).'
 };
+const DEFAULT_TIPS = [
+  {
+    id: 'tip_1',
+    label: 'Tăng Follow bền đẹp, ít tụt',
+    emoji: '🌟',
+    content:
+      '• **TikTok:** *Theo dõi người dùng thật — Ít tụt* (`120.000đ/1K`)\n' +
+      '• **Facebook:** *Follow Via Việt — Bảo hành 30 ngày* (`40.000đ/1K`)\n' +
+      '• **Instagram:** *Theo dõi Việt Nam — Tài khoản cũ* (`80.000đ/1K`)'
+  },
+  {
+    id: 'tip_2',
+    label: 'Tăng Tim / Cảm xúc tương tác thật',
+    emoji: '❤️',
+    content:
+      '• **TikTok:** *Tim Việt Nam — Ít tụt* (`18.000đ/1K`)\n' +
+      '• **Facebook:** *Like / Cảm xúc Việt Nam lên nhanh* (`22.000đ/1K`)\n' +
+      '• **Instagram:** *Tim Việt Nam* (`33.000đ/1K`)'
+  },
+  {
+    id: 'tip_3',
+    label: 'Tăng View video lên xu hướng / đề xuất',
+    emoji: '▶️',
+    content:
+      '• **TikTok:** *View không tụt Real Monetizable (book > 5K)* (`8.000đ/1K`)\n' +
+      '• **Facebook:** *View Reels 3s tốc độ cao* (`30.000đ/1K`)\n' +
+      '• **YouTube:** *View ít tụt #6425* (`50.000đ/1K`)'
+  },
+  {
+    id: 'tip_4',
+    label: 'Kéo Mắt xem Livestream & Đẩy điểm PK',
+    emoji: '👁️',
+    content:
+      '• **TikTok Live VN:** *30p (`85.000đ`) | 60p (`170.000đ`)*\n' +
+      '• **TikTok PK:** *Điểm PK Livestream* (`12.000đ/1K`)\n' +
+      '• **Facebook Live:** *30p (`45.000đ`) | 60p (`85.000đ`)*'
+  },
+  {
+    id: 'tip_5',
+    label: 'Xây dựng Fanpage / Group bán hàng uy tín',
+    emoji: '🚩',
+    content:
+      '• **Like + Follow Page Via Việt:** `50.000đ/1K` *(Bảo hành 30 ngày)*\n' +
+      '• **Member Group Việt Nam:** `55.000đ/1K` *(Tăng độ uy tín cộng đồng)*\n' +
+      '• **Chia sẻ bài viết tài khoản Việt:** `35.000đ/1K`'
+  },
+  {
+    id: 'tip_6',
+    label: 'Bật kiếm tiền YouTube (Sub + Giờ xem)',
+    emoji: '💰',
+    content:
+      '• **Subscribe kiếm tiền (#6422):** `450.000đ/1K` *(Monetizable)*\n' +
+      '• **Giờ xem YouTube:** `995.000đ/1K giờ` *(Yêu cầu video dài > 60 phút)*'
+  },
+  {
+    id: 'tip_7',
+    label: 'Tăng độ uy tín trang cá nhân Facebook',
+    emoji: '🤝',
+    content:
+      '• **Kết bạn tài khoản Việt Nam:** `65.000đ/1K` *(Bảo hành 30 ngày • Max 5K bạn)*\n' +
+      '• **Cảm xúc bình luận Việt Nam:** `45.000đ/1K`'
+  },
+  {
+    id: 'tip_8',
+    label: 'Gói tiết kiệm chi phí cho học sinh / sinh viên',
+    emoji: '🎀',
+    content:
+      '• **View Instagram giá rẻ:** `5.000đ/1K`\n' +
+      '• **Lưu video TikTok / Tim IG ít tụt:** `8.000đ/1K`\n' +
+      '• **Like Facebook Việt Nam lên chậm:** `12.000đ/1K`'
+  }
+];
+
 const STORE_FILE = path.join(__dirname, 'sachi_v22_store.json');
 const DEFAULT_STORE = {
   prices: Object.assign({}, DEFAULT_PRICES),
   customItems: [],
-  users: {},       // { userId: { xu, stamps, refBy, refCount, totalSpent, ordersCount } }
-  vouchers: {},    // { CODE: { type: 'percent'|'fixed', value: 10, uses: 10, ownerId: null } }
-  blacklist: [],   // [ userId ]
-  ordersHistory: {} // { maGD: { ... } }
+  tips: JSON.parse(JSON.stringify(DEFAULT_TIPS)),
+  users: {},
+  vouchers: {},
+  blacklist: [],
+  ordersHistory: {}
 };
 
 function loadStore() {
@@ -155,6 +228,7 @@ function loadStore() {
       return {
         prices: Object.assign({}, DEFAULT_PRICES, parsed.prices || {}),
         customItems: Array.isArray(parsed.customItems) ? parsed.customItems : [],
+        tips: Array.isArray(parsed.tips) && parsed.tips.length > 0 ? parsed.tips : JSON.parse(JSON.stringify(DEFAULT_TIPS)),
         users: parsed.users || {},
         vouchers: parsed.vouchers || {},
         blacklist: Array.isArray(parsed.blacklist) ? parsed.blacklist : [],
@@ -188,6 +262,74 @@ function saveStore() {
     fs.writeFileSync(STORE_FILE, JSON.stringify(STORE, null, 2), 'utf8');
   } catch (e) {}
 }
+function createAutoVoucher(prefix, type, value, uses, ownerId) {
+  const code = prefix + Math.random().toString(36).substring(2, 6).toUpperCase();
+  STORE.vouchers[code] = { type, value, uses, ownerId: ownerId || null };
+  saveStore();
+  return code;
+}
+
+const app = express();
+const TRANSCRIPT_DIR = path.join(__dirname, 'transcripts');
+if (!fs.existsSync(TRANSCRIPT_DIR)) fs.mkdirSync(TRANSCRIPT_DIR, { recursive: true });
+
+app.get('/', (req, res) => res.send('Sachi Service Bot V22 is Running!'));
+app.get('/view/:fileName', (req, res) => {
+  const safeName = path.basename(req.params.fileName);
+  const filePath = path.join(TRANSCRIPT_DIR, safeName);
+  if (fs.existsSync(filePath)) {
+    res.setHeader('Content-Type', 'text/html; charset=utf-8');
+    res.sendFile(filePath);
+  } else {
+    res.status(404).send('<h3>Khong tim thay lich su don hang nay!</h3>');
+  }
+});
+
+const PORT = process.env.PORT || 3000;
+app.listen(PORT, () => console.log('Web Server V22 running on port ' + PORT));
+
+function calcCRC16(str) {
+  let crc = 0xFFFF;
+  for (let i = 0; i < str.length; i++) {
+    crc ^= str.charCodeAt(i) << 8;
+    for (let j = 0; j < 8; j++) {
+      if ((crc & 0x8000) !== 0) crc = (crc << 1) ^ 0x1021;
+      else crc <<= 1;
+    }
+  }
+  return (crc & 0xFFFF).toString(16).toUpperCase().padStart(4, '0');
+}
+
+function tlv(tag, val) {
+  const s = String(val);
+  return tag + s.length.toString().padStart(2, '0') + s;
+}
+
+function buildNapasQR(amount, addInfo) {
+  const merchantInfo = tlv('00', 'A000000727') + tlv('01', tlv('00', CONFIG.BANK_BIN) + tlv('01', CONFIG.TIMO_STK)) + tlv('02', 'QRIBFTTA');
+  const payload =
+    tlv('00', '01') +
+    tlv('01', '12') +
+    tlv('38', merchantInfo) +
+    tlv('53', '704') +
+    tlv('54', Math.round(amount).toString()) +
+    tlv('58', 'VN') +
+    tlv('62', tlv('08', addInfo)) +
+    '6304';
+  return payload + calcCRC16(payload);
+}
+
+const client = new Client({
+  intents: [
+    GatewayIntentBits.Guilds,
+    GatewayIntentBits.GuildMessages,
+    GatewayIntentBits.MessageContent,
+    GatewayIntentBits.DirectMessages
+  ]
+});
+
+const pendingOrders = new Map();
+const userCarts = new Map();
 
 async function backupStoreToDiscord() {
   try {
@@ -195,43 +337,70 @@ async function backupStoreToDiscord() {
     if (!ch) return;
     const buf = Buffer.from(JSON.stringify(STORE, null, 2), 'utf8');
     await ch.send({
-      content: '💾 **SAO LƯU DỮ LIỆU TỰ ĐỘNG V22** — <t:' + Math.floor(Date.now() / 1000) + ':F>',
+      content: '💾 **BACKUP DỮ LIỆU TỰ ĐỘNG — SACHI SERVICE V22** (`' + new Date().toLocaleString('vi-VN') + '`)',
       files: [{ attachment: buf, name: 'sachi_v22_backup.json' }]
-    });
+    }).catch(() => {});
   } catch (e) {}
 }
-
-const pendingOrders = new Map(); // maGD -> orderObj
-const userCarts = new Map();     // userId -> [ { pkg, link, amount, giftNote } ]
 
 async function sendSafeDM(userId, payload) {
   try {
-    if (!userId) return;
-    const u = await client.users.fetch(userId).catch(() => null);
-    if (u) await u.send(payload).catch(() => {});
+    const user = await client.users.fetch(userId).catch(() => null);
+    if (user) await user.send(payload).catch(() => {});
   } catch (e) {}
 }
 
-function createAutoVoucher(prefix, type, value, uses, ownerId = null) {
-  const code = prefix + Math.floor(1000 + Math.random() * 9000);
-  STORE.vouchers[code] = { type, value, uses, ownerId };
-  saveStore();
-  return code;
+function isValidSocialLink(url) {
+  const s = url.trim().toLowerCase();
+  if (!s.startsWith('http://') && !s.startsWith('https://')) return false;
+  return ['facebook.com', 'fb.com', 'fb.watch', 'tiktok.com', 'instagram.com', 'youtube.com', 'youtu.be'].some(d => s.includes(d));
+}
+
+function checkStaff(member) {
+  if (!member) return false;
+  if (member.permissions && member.permissions.has(PermissionsBitField.Flags.Administrator)) return true;
+  if (member.roles && member.roles.cache) {
+    return member.roles.cache.has(CONFIG.ADMIN_ROLE_ID) || member.roles.cache.has(CONFIG.SUPPORT_ROLE_ID);
+  }
+  return false;
+}
+
+function splitEmbedSmart(text, maxLen = 3800) {
+  if (text.length <= maxLen) return [text];
+  const lines = text.split('\n');
+  const chunks = [];
+  let cur = '';
+  for (const line of lines) {
+    if ((cur + '\n' + line).length > maxLen) {
+      chunks.push(cur);
+      cur = line;
+    } else {
+      cur = cur ? cur + '\n' + line : line;
+    }
+  }
+  if (cur) chunks.push(cur);
+  return chunks;
+}
+
+async function openModalDirect(interaction, modalJson) {
+  await client.rest.post('/interactions/' + interaction.id + '/' + interaction.token + '/callback', {
+    body: { type: 9, data: modalJson }
+  });
 }
 
 function buildShopComponents() {
+  const topCustom = STORE.customItems.filter(i => i.position === 'top');
+  const bottomCustom = STORE.customItems.filter(i => i.position !== 'top');
   const rows = [];
-  const topItems = STORE.customItems.filter(i => i.position === 'top');
-  const bottomCustomItems = STORE.customItems.filter(i => i.position === 'bottom');
 
-  if (topItems.length > 0) {
+  if (topCustom.length > 0) {
     rows.push(
       new ActionRowBuilder().addComponents(
         new StringSelectMenuBuilder()
           .setCustomId('sachi_menu_top')
-          .setPlaceholder('Bấm vào để xem bảng giá buff')
+          .setPlaceholder('✨ Danh mục dịch vụ đặc biệt...')
           .addOptions(
-            topItems.slice(0, 25).map(item => ({
+            topCustom.slice(0, 25).map(item => ({
               label: item.label.slice(0, 100),
               description: (item.description || 'Bấm để xem bảng giá & đặt đơn').slice(0, 100),
               value: item.id,
@@ -242,27 +411,26 @@ function buildShopComponents() {
     );
   }
 
-  const baseOptions = [
-    { label: 'Facebook Pricelist', description: 'Follow, Cảm xúc, Like Page, Member Group, View...', value: 'fb_main', emoji: '📘' },
-    { label: 'Facebook Add Friends', description: 'Tăng kết bạn Việt Nam & Siêu nhanh có bảo hành', value: 'fb_friend', emoji: '🤝' },
-    { label: 'TikTok Pricelist', description: 'View, Tim, Follow, Lưu, Share, Điểm PK, Mắt Live...', value: 'tiktok', emoji: '🎵' },
+  const mainOptions = [
+    { label: 'Facebook Pricelist', description: 'Follow, Like, Cảm xúc, Page, Group, Mắt Live...', value: 'fb_main', emoji: '📘' },
+    { label: 'Facebook Add Friends', description: 'Tăng lời mời kết bạn tài khoản Việt & Siêu tốc', value: 'fb_friend', emoji: '🤝' },
+    { label: 'TikTok Pricelist', description: 'View, Tim, Follow, Lưu, Share, PK, Mắt Live...', value: 'tiktok', emoji: '🎵' },
     { label: 'Instagram Pricelist', description: 'Tim, Follow tài khoản cũ, View, Lưu, Đăng lại...', value: 'instagram', emoji: '📸' },
-    { label: 'YouTube Pricelist', description: 'Like, Subscribe, View, Shorts, Giờ xem bật kiếm tiền...', value: 'youtube', emoji: '▶️' }
+    { label: 'YouTube Pricelist', description: 'Like, Sub bật kiếm tiền, View, Shorts, Giờ xem...', value: 'youtube', emoji: '▶️' },
+    ...bottomCustom.map(item => ({
+      label: item.label.slice(0, 100),
+      description: (item.description || 'Bấm để xem bảng giá & đặt đơn').slice(0, 100),
+      value: item.id,
+      emoji: item.emoji || '🎀'
+    }))
   ];
-
-  const extraBottomOptions = bottomCustomItems.map(item => ({
-    label: item.label.slice(0, 100),
-    description: (item.description || 'Bấm để xem bảng giá & đặt đơn').slice(0, 100),
-    value: item.id,
-    emoji: item.emoji || '🎀'
-  }));
 
   rows.push(
     new ActionRowBuilder().addComponents(
       new StringSelectMenuBuilder()
         .setCustomId('sachi_menu_main')
         .setPlaceholder('Bấm vào để xem bảng giá buff')
-        .addOptions([...baseOptions, ...extraBottomOptions].slice(0, 25))
+        .addOptions(mainOptions.slice(0, 25))
     )
   );
 
@@ -278,326 +446,220 @@ function buildShopComponents() {
   return rows;
 }
 
-function splitEmbedSmart(text, maxLen = 3900) {
-  if (text.length <= maxLen) return [text];
-  const lines = text.split('\n');
-  const chunks = [];
-  let current = '';
-  for (const line of lines) {
-    if ((current + '\n' + line).length > maxLen) {
-      if (current) chunks.push(current);
-      current = line;
-    } else {
-      current = current ? current + '\n' + line : line;
-    }
-  }
-  if (current) chunks.push(current);
-  return chunks;
-}
-
-function isValidSocialLink(url) {
-  return /^https?:\/\/(www\.|m\.|vt\.|vm\.)?(facebook\.com|fb\.com|fb\.watch|tiktok\.com|instagram\.com|youtube\.com|youtu\.be|t\.me|threads\.net|shopee\.vn)\/.+/i.test(url.trim());
-}
-
-function buildNapasQR(amount, info) {
-  const amtStr = String(amount);
-  const tag54 = '54' + String(amtStr.length).padStart(2, '0') + amtStr;
-  const sub08 = '08' + String(info.length).padStart(2, '0') + info;
-  const tag62 = '62' + String(sub08.length).padStart(2, '0') + sub08;
-  const raw =
-    '000201010212' +
-    '38570010A000000727' +
-    '012700069633880113' +
-    '90218250339840208QRIBFTTA' +
-    '5303704' +
-    tag54 +
-    '5802VN' +
-    tag62 +
-    '6304';
-  let crc = 0xFFFF;
-  for (let i = 0; i < raw.length; i++) {
-    crc ^= raw.charCodeAt(i) << 8;
-    for (let j = 0; j < 8; j++) {
-      crc = (crc & 0x8000) ? ((crc << 1) ^ 0x1021) : (crc << 1);
-    }
-  }
-  return raw + (crc & 0xFFFF).toString(16).toUpperCase().padStart(4, '0');
-}
-
-const app = express();
-const TRANSCRIPT_DIR = path.join(__dirname, 'transcripts');
-if (!fs.existsSync(TRANSCRIPT_DIR)) fs.mkdirSync(TRANSCRIPT_DIR);
-
-app.use('/view', express.static(TRANSCRIPT_DIR));
-app.get('/', (req, res) => res.send('Sachi Service Bot V22 dang hoat dong 24/7!'));
-
-const PORT = process.env.PORT || 8080;
-app.listen(PORT, () => console.log('Web Server V22 da mo tai cong ' + PORT));
-
-const client = new Client({
-  intents: [
-    GatewayIntentBits.Guilds,
-    GatewayIntentBits.GuildMessages,
-    GatewayIntentBits.MessageContent
-  ]
-});
-
-function checkStaff(member) {
-  if (!member) return false;
-  return (
-    member.roles.cache.has(CONFIG.ADMIN_ROLE_ID) ||
-    member.roles.cache.has(CONFIG.SUPPORT_ROLE_ID) ||
-    member.permissions.has(PermissionsBitField.Flags.Administrator)
-  );
-}
-
-async function openModalDirect(interaction, modalData) {
-  return await client.rest.post(
-    `/interactions/${interaction.id}/${interaction.token}/callback`,
-    { body: { type: 9, data: modalData } }
-  );
-}
-
 async function sendMainBanggia(channel) {
-  const mainEmbed = new EmbedBuilder()
-    .setTitle('・୨୧・SACHI BUFF SERVICE・୨୧・')
-    .setDescription(
-      '🎀 Baby cần buff acc thì bấm vào thanh bên dưới để xem bảng giá & đặt đơn nha!\n\n' +
-      '**୨ৎ LƯU Ý TRƯỚC KHI BOOK**\n\n' +
-      '♡ Các dịch vụ có bảo hành sẽ được ghi rõ trong mô tả dịch vụ.\n' +
-      '♡ Dịch vụ không ghi rõ bảo hành mặc định là không bảo hành.\n' +
-      '♡ Các dịch vụ không ghi rõ tình trạng tuột buff mặc định là không hỗ trợ xử lý khi tuột.\n\n' +
-      'Baby vui lòng đọc kỹ thông tin dịch vụ trước khi đặt đơn để tránh hiểu lầm nha.'
-    )
+  const bannerEmbed = new EmbedBuilder()
     .setImage(CONFIG.BANNER_URL)
     .setFooter({ text: '・୨ৎ・SACHI SERVICE・୨ৎ・' })
     .setColor(0xf8c8dc);
 
+  const mainEmbed = new EmbedBuilder()
+    .setTitle('୨୧ ˖ ࣪ ⊹ 𝐁Ả𝐍𝐆 𝐆𝐈Á 𝐃Ị𝐂𝐇 𝐕Ụ 𝐒𝐀𝐂𝐇𝐈 𝐒𝐄𝐑𝐕𝐈𝐂𝐄 ⊹ ࣪ ˖ ୨୧')
+    .setDescription(
+      '• Chọn nền tảng ở thanh menu bên dưới để xem bảng giá chi tiết.\n' +
+      '• Xem <#' + CONFIG.RULE_CHANNEL_ID + '> để nắm rõ quy định trước khi đặt đơn.\n' +
+      '• Đặt nhiều dịch vụ cùng lúc bằng nút **🛍️ Giỏ Hàng** hoặc dùng **🧮 Tính Giá Nhanh**.\n' +
+      '• Hệ thống tự động cộng **Xu điểm danh** (`/diemdanh`), **Tích 5 Tem tặng 10k**, **Vòng quay tri ân** & gửi thông báo qua tin nhắn riêng (DM)!\n' +
+      '• Sử dụng lệnh `/vi` để kiểm tra Xu, số Tem tích lũy & lịch sử chi tiêu cá nhân.'
+    )
+    .setColor(0xf8c8dc);
+
+  await channel.send({ embeds: [bannerEmbed] });
   await channel.send({ embeds: [mainEmbed], components: buildShopComponents() });
 }
 function buildThemMucPayload() {
-  const addBtns = new ActionRowBuilder().addComponents(
+  const row = new ActionRowBuilder().addComponents(
     new ButtonBuilder().setCustomId('open_add_top').setLabel('⬆️ Thêm Vào Thanh Trên').setStyle(ButtonStyle.Primary),
     new ButtonBuilder().setCustomId('open_add_bottom').setLabel('⬇️ Thêm Vào Thanh Dưới').setStyle(ButtonStyle.Success)
   );
-  return {
-    content: '🎀 **TẠO MỤC MỚI & BẢNG GIÁ SACHI SERVICE**\nChọn vị trí muốn thêm mục mới bên dưới (gõ lại `/banggia` sau khi tạo xong để cập nhật):',
-    components: [addBtns]
-  };
+  return { content: '🛠️ **CHỌN VỊ TRÍ THÊM MỤC DỊCH VỤ MỚI:**', components: [row] };
 }
 
 function buildSuaGiaPayload() {
-  const baseOptions = [
-    { label: '[Mặc định] Facebook Pricelist', value: 'fb_main', emoji: '📘' },
-    { label: '[Mặc định] Facebook Add Friends', value: 'fb_friend', emoji: '🤝' },
-    { label: '[Mặc định] TikTok Pricelist', value: 'tiktok', emoji: '🎵' },
-    { label: '[Mặc định] Instagram Pricelist', value: 'instagram', emoji: '📸' },
-    { label: '[Mặc định] YouTube Pricelist', value: 'youtube', emoji: '▶️' }
+  const opts = [
+    { label: 'Facebook Pricelist', value: 'fb_main', emoji: '📘' },
+    { label: 'Facebook Add Friends', value: 'fb_friend', emoji: '🤝' },
+    { label: 'TikTok Pricelist', value: 'tiktok', emoji: '🎵' },
+    { label: 'Instagram Pricelist', value: 'instagram', emoji: '📸' },
+    { label: 'YouTube Pricelist', value: 'youtube', emoji: '▶️' },
+    ...STORE.customItems.map(i => ({ label: i.label.slice(0, 100), value: i.id, emoji: i.emoji || '🎀' }))
   ];
-  const customOptions = STORE.customItems.map(item => ({
-    label: ('[' + (item.position === 'bottom' ? 'Thanh Dưới' : 'Thanh Trên') + '] ' + item.label).slice(0, 100),
-    value: item.id,
-    emoji: item.emoji || '🎀'
-  }));
-  const editMenu = new ActionRowBuilder().addComponents(
+  const menu = new ActionRowBuilder().addComponents(
     new StringSelectMenuBuilder()
       .setCustomId('admin_edit_price')
-      .setPlaceholder('👇 Chọn danh mục muốn chỉnh sửa giá...')
-      .addOptions([...customOptions, ...baseOptions].slice(0, 25))
+      .setPlaceholder('Chọn bảng giá cần cập nhật...')
+      .addOptions(opts.slice(0, 25))
   );
-  return {
-    content: '🛠️ **TRÌNH CẬP NHẬT BẢNG GIÁ NHANH SACHI SERVICE**\nChọn danh mục bên dưới để dán nội dung bảng giá mới:',
-    components: [editMenu]
-  };
+  return { content: '📝 **CHỌN BẢNG GIÁ CẦN SỬA NỘI DUNG:**', components: [menu] };
 }
 
 function buildXoaMucPayload() {
-  if (STORE.customItems.length === 0) return { content: '⚠️ Hiện chưa có mục tự tạo nào để xóa.' };
-  const delMenu = new ActionRowBuilder().addComponents(
+  if (STORE.customItems.length === 0) return { content: '⚠️ Hiện chưa có mục tự tạo nào để xóa!' };
+  const menu = new ActionRowBuilder().addComponents(
     new StringSelectMenuBuilder()
       .setCustomId('admin_delete_custom')
-      .setPlaceholder('🗑️ Chọn mục muốn xóa...')
-      .addOptions(
-        STORE.customItems.slice(0, 25).map(item => ({
-          label: ('[' + (item.position === 'bottom' ? 'Thanh Dưới' : 'Thanh Trên') + '] ' + item.label).slice(0, 100),
-          value: item.id,
-          emoji: '🗑️'
-        }))
-      )
+      .setPlaceholder('Chọn mục tự tạo muốn xóa...')
+      .addOptions(STORE.customItems.slice(0, 25).map(i => ({ label: i.label.slice(0, 100), value: i.id, emoji: i.emoji || '🗑️' })))
   );
-  return { content: '🗑️ **XÓA MỤC TỰ TẠO**\nChọn mục cần xóa:', components: [delMenu] };
-}
-
-function maskUserName(name) {
-  if (!name || name.length <= 3) return 'baby***';
-  return name.slice(0, 3) + '***';
+  return { content: '🗑️ **CHỌN MỤC DỊCH VỤ MUỐN XÓA:**', components: [menu] };
 }
 
 async function processOrderPaid(order, maGD, receivedAmount, methodLabel) {
   if (order.reminderTimer) clearTimeout(order.reminderTimer);
-  const ticketChannel = await client.channels.fetch(order.channelId).catch(() => null);
-  const logChannel = await client.channels.fetch(CONFIG.LOG_BANK_ID).catch(() => null);
-  const publicChannel = await client.channels.fetch(CONFIG.PUBLIC_ORDER_CHANNEL_ID).catch(() => null);
 
-  const uData = getUserData(order.userId);
-  uData.totalSpent += receivedAmount;
-  uData.ordersCount += 1;
+  const user = getUserData(order.userId);
+  user.totalSpent += order.total;
+  user.ordersCount += 1;
 
-  // 1. Tích tem Mua 5 Tặng 1 (chỉ tính đơn từ 25.000đ trở lên để giữ lãi)
+  // 1. Hoàn Xu 1% (tối đa 500 Xu/đơn)
+  const cashbackXu = Math.min(500, Math.floor(order.total * 0.01));
+  if (cashbackXu > 0) user.xu += cashbackXu;
+
+  // 2. Tích Tem (chỉ đơn >= 25.000đ) -> Đủ 5 tem tặng Voucher 10.000đ
   let stampMsg = '';
-  let stampVoucher = null;
-  if (receivedAmount >= 25000) {
-    uData.stamps += 1;
-    if (uData.stamps >= 5) {
-      uData.stamps = 0;
-      stampVoucher = createAutoVoucher('TEM5-', 'fixed', 10000, 1, order.userId);
-      stampMsg = '\n🏆 **Đủ 5 Tem Tích Lũy!** Tặng ngay Voucher giảm `10.000đ`: `' + stampVoucher + '` *(đơn sau từ 30k)*';
+  let earnedStampVoucher = null;
+  if (order.total >= 25000) {
+    user.stamps += 1;
+    if (user.stamps >= 5) {
+      user.stamps = 0;
+      earnedStampVoucher = createAutoVoucher('VIP5-', 'fixed', 10000, 1, order.userId);
+      stampMsg = '\n🎉 **ĐỦ 5 TEM TÍCH LŨY:** Bạn nhận ngay Voucher giảm **10.000đ** (`' + earnedStampVoucher + '`)!';
     } else {
-      stampMsg = '\n🎟️ **Tích Tem:** `' + uData.stamps + '/5 Tem` *(Đủ 5 tem nhận Voucher 10.000đ)*';
+      stampMsg = '\n🎟️ **Tích lũy Tem:** `' + user.stamps + '/5 Tem` *(Đủ 5 tem nhận Voucher 10.000đ)*';
     }
   }
 
-  // 2. Hoa hồng giới thiệu 3% đơn đầu tiên (tối đa 5.000 Xu)
-  if (uData.refBy && !uData.refRewarded && receivedAmount >= 15000) {
-    uData.refRewarded = true;
-    const bonusXu = Math.min(5000, Math.floor(receivedAmount * 0.03));
-    if (bonusXu > 0) {
-      const refUser = getUserData(uData.refBy);
-      refUser.xu += bonusXu;
-      await sendSafeDM(uData.refBy, {
-        embeds: [
-          new EmbedBuilder()
-            .setTitle('💸 HOA HỒNG GIỚI THIỆU BẠN BÈ')
-            .setDescription(
-              'Bạn vừa nhận được **`+' + bonusXu.toLocaleString('vi-VN') + ' Xu`** (3% hoa hồng) từ đơn hàng đầu tiên của người bạn đã mời!\n' +
-              '💰 **Số dư Xu hiện tại:** `' + refUser.xu.toLocaleString('vi-VN') + ' Xu`'
-            )
-            .setColor(0xf8c8dc)
-        ]
-      });
-    }
-  }
-
-  STORE.ordersHistory[maGD] = {
-    maGD,
-    userId: order.userId,
-    userName: order.userName || 'Khách hàng',
-    serviceName: order.serviceName,
-    link: order.link,
-    total: receivedAmount,
-    giftNote: order.giftNote || '',
-    paidAt: Date.now()
-  };
-  saveStore();
-  backupStoreToDiscord();
-
-  if (ticketChannel) {
-    const giftText = order.giftNote ? '\n🎁 **Quà tặng hộ / Lời nhắn:** ' + order.giftNote : '';
-    const successEmbed = new EmbedBuilder()
-      .setTitle('✅ ĐÃ NHẬN ĐƯỢC THANH TOÁN!')
-      .setDescription(
-        'Hệ thống đã xác nhận `' + receivedAmount.toLocaleString('vi-VN') + 'đ` cho mã `BUFF' + maGD + '` *(' + methodLabel + ')*.\n\n' +
-        '📦 **Dịch vụ:** ' + order.serviceName + '\n' +
-        '🔗 **Link nhận buff:** `' + order.link + '`' + giftText + stampMsg + '\n\n' +
-        '🚀 *Đơn hàng của bạn đang được Chủ Shop / Support xử lý!*'
-      )
-      .setColor(0x00ff00);
-
-    const rowBtns = new ActionRowBuilder().addComponents(
-      new ButtonBuilder().setCustomId('dong_kenh_' + maGD).setLabel('🔒 Hoàn Thành & Đóng Kênh').setStyle(ButtonStyle.Danger)
-    );
-
-    if (receivedAmount >= 40000) {
-      rowBtns.addComponents(
-        new ButtonBuilder().setCustomId('spin_wheel_' + maGD).setLabel('🎰 Quay Quà Tri Ân (1 Lượt)').setStyle(ButtonStyle.Primary)
-      );
-    }
-
-    await ticketChannel.send({
-      content: '<@&' + CONFIG.ADMIN_ROLE_ID + '> <@&' + CONFIG.SUPPORT_ROLE_ID + '>',
-      embeds: [successEmbed],
-      components: [rowBtns]
-    });
-  }
-
-  if (stampVoucher) {
-    await sendSafeDM(order.userId, {
+  // 3. Hoa hồng giới thiệu 3% cho đơn đầu tiên >= 15.000đ
+  let refMsg = '';
+  if (user.refBy && !user.refRewarded && order.total >= 15000) {
+    user.refRewarded = true;
+    const refUser = getUserData(user.refBy);
+    const bonusXu = Math.floor(order.total * 0.03);
+    refUser.xu += bonusXu;
+    refMsg = '\n🤝 Đã cộng **' + bonusXu + ' Xu** hoa hồng giới thiệu cho <@' + user.refBy + '>!';
+    await sendSafeDM(user.refBy, {
       embeds: [
         new EmbedBuilder()
-          .setTitle('🏆 CHÚC MỪNG BABY ĐỦ 5 TEM TÍCH LŨY!')
-          .setDescription(
-            'Bạn vừa hoàn thành đủ 5 đơn tích tem tại **Sachi Service**!\n' +
-            '🎟️ **Mã Voucher giảm `10.000đ`:** `' + stampVoucher + '`\n' +
-            '📌 *Nhập mã này vào ô Mã giảm giá khi đặt đơn từ `30.000đ` trở lên nhé!*'
-          )
+          .setTitle('🤝 NHẬN HOA HỒNG GIỚI THIỆU BẠN BÈ')
+          .setDescription('Bạn của bạn vừa hoàn thành đơn đầu tiên! Shop đã cộng nóng **`+' + bonusXu + ' Xu`** vào ví của bạn.')
           .setColor(0xf8c8dc)
       ]
     });
   }
 
-  if (publicChannel) {
-    const pubEmbed = new EmbedBuilder()
+  STORE.ordersHistory[maGD] = {
+    maGD,
+    userId: order.userId,
+    userName: order.userName,
+    serviceName: order.serviceName,
+    link: order.link,
+    total: order.total,
+    paidAt: new Date().toLocaleString('vi-VN')
+  };
+  saveStore();
+  await backupStoreToDiscord();
+
+  const ch = await client.channels.fetch(order.channelId).catch(() => null);
+  if (ch) {
+    const paidEmbed = new EmbedBuilder()
+      .setTitle('✅ THANH TOÁN THÀNH CÔNG — SACHI SERVICE')
       .setDescription(
-        '🎀 Bạn **' + maskUserName(order.userName) + '** vừa đặt thành công **' + order.serviceName + '** — `' + receivedAmount.toLocaleString('vi-VN') + 'đ` ✨'
+        '• **Khách hàng:** <@' + order.userId + '>\n' +
+        '• **Mã giao dịch:** `BUFF' + maGD + '`\n' +
+        '• **Số tiền đã nhận:** `' + receivedAmount.toLocaleString('vi-VN') + 'đ` *(' + methodLabel + ')*\n' +
+        '• **Gói dịch vụ:** ' + order.serviceName + '\n' +
+        '• **Link nhận buff:** `' + order.link + '`\n' +
+        '• **Hoàn Xu:** `+' + cashbackXu + ' Xu` *(Tổng ví: `' + user.xu.toLocaleString('vi-VN') + ' Xu`)*' +
+        stampMsg +
+        refMsg + '\n\n' +
+        '🌸 **Admin/Support đang lên đơn cho baby, vui lòng đợi chút xíu nhé!**'
       )
-      .setColor(0xf8c8dc)
-      .setTimestamp();
-    await publicChannel.send({ embeds: [pubEmbed] }).catch(() => {});
+      .setFooter({ text: '・୨ৎ・SACHI SERVICE・୨ৎ・' })
+      .setColor(0x00ff7f);
+
+    const rowButtons = [
+      new ButtonBuilder().setCustomId('dong_kenh_' + maGD).setLabel('🔒 Hoàn Thành & Đóng Kênh').setStyle(ButtonStyle.Danger)
+    ];
+    if (order.total >= 40000) {
+      rowButtons.unshift(
+        new ButtonBuilder().setCustomId('spin_wheel_' + maGD).setLabel('🎰 Vòng Quay Tri Ân').setStyle(ButtonStyle.Primary)
+      );
+    }
+
+    await ch.send({
+      content: '🔔 **ĐÃ NHẬN TIỀN!** <@&' + CONFIG.ADMIN_ROLE_ID + '> <@&' + CONFIG.SUPPORT_ROLE_ID + '>',
+      embeds: [paidEmbed],
+      components: [new ActionRowBuilder().addComponents(rowButtons)]
+    });
   }
 
-  if (logChannel) {
-    const revenueEmbed = new EmbedBuilder()
-      .setTitle('💰 ĐƠN HÀNG MỚI ĐÃ THANH TOÁN')
-      .addFields(
-        { name: '🔖 Mã GD', value: '`BUFF' + maGD + '`', inline: true },
-        { name: '💵 Thực thu', value: '`' + receivedAmount.toLocaleString('vi-VN') + 'đ`', inline: true },
-        { name: '👤 Khách hàng', value: order.userId ? '<@' + order.userId + '>' : 'Khách hàng', inline: true },
-        { name: '📦 Gói dịch vụ', value: order.serviceName, inline: false },
-        { name: '🔗 Link nhận buff', value: '`' + order.link + '`', inline: false },
-        { name: '📂 Kênh xử lý', value: '<#' + order.channelId + '>', inline: true },
-        { name: '⚙️ Hình thức', value: methodLabel, inline: true }
+  await sendSafeDM(order.userId, {
+    embeds: [
+      new EmbedBuilder()
+        .setTitle('💳 THANH TOÁN THÀNH CÔNG — SACHI SERVICE')
+        .setDescription(
+          'Shop đã nhận được **`' + receivedAmount.toLocaleString('vi-VN') + 'đ`** cho đơn **`BUFF' + maGD + '`**:\n' +
+          '• **Gói:** ' + order.serviceName + '\n' +
+          '• **Hoàn Xu:** `+' + cashbackXu + ' Xu` *(Hiện có: `' + user.xu.toLocaleString('vi-VN') + ' Xu`)*' +
+          stampMsg + '\n\n' +
+          '🌸 Hệ thống đang tiến hành buff cho baby ngay nha!'
+        )
+        .setColor(0xf8c8dc)
+    ]
+  });
+
+  const pubCh = await client.channels.fetch(CONFIG.PUBLIC_ORDER_CHANNEL_ID).catch(() => null);
+  if (pubCh) {
+    const pubEmbed = new EmbedBuilder()
+      .setTitle('🛍️ ĐƠN HÀNG MỚI TẠI SACHI SERVICE')
+      .setDescription(
+        '• **Khách hàng:** <@' + order.userId + '>\n' +
+        '• **Gói dịch vụ:** ' + order.serviceName + '\n' +
+        '• **Giá trị đơn:** `' + order.total.toLocaleString('vi-VN') + 'đ`\n' +
+        '• **Trạng thái:** ✅ Đã thanh toán & Đang xử lý'
       )
-      .setColor(0xf8c8dc)
-      .setTimestamp();
-    await logChannel.send({ embeds: [revenueEmbed] }).catch(() => {});
+      .setFooter({ text: '・୨ৎ・SACHI SERVICE・୨ৎ・' })
+      .setColor(0xf8c8dc);
+    await pubCh.send({ embeds: [pubEmbed] }).catch(() => {});
   }
 
   pendingOrders.delete(maGD);
 }
 client.once('ready', async () => {
-  console.log('Sachi Service Bot V22 da san sang: ' + client.user.tag);
+  console.log('Sachi Service V22 Online: ' + client.user.tag);
   const commands = [
-    new SlashCommandBuilder().setName('banggia').setDescription('Đăng bảng giá Sachi Service V22'),
-    new SlashCommandBuilder().setName('themmuc').setDescription('[Admin] Thêm mục dịch vụ mới'),
+    new SlashCommandBuilder().setName('banggia').setDescription('[Admin] Gửi bảng giá chính Sachi Service'),
+    new SlashCommandBuilder().setName('themmuc').setDescription('[Admin] Thêm mục dịch vụ mới vào bảng giá'),
     new SlashCommandBuilder().setName('suagia').setDescription('[Admin] Sửa nội dung bảng giá'),
     new SlashCommandBuilder().setName('xoamuc').setDescription('[Admin] Xóa mục dịch vụ tự tạo'),
+    new SlashCommandBuilder().setName('tuvan').setDescription('[Admin] Thêm, sửa hoặc xóa mục Gợi Ý Tư Vấn'),
     new SlashCommandBuilder()
       .setName('taoma')
-      .setDescription('[Admin] Tạo mã giảm giá / Voucher')
-      .addStringOption(o => o.setName('code').setDescription('Tên mã (VD: SACHI10)').setRequired(true))
-      .addStringOption(o => o.setName('loai').setDescription('percent (%) hoặc fixed (VNĐ)').setRequired(true)
-        .addChoices({ name: 'Giảm theo %', value: 'percent' }, { name: 'Giảm tiền mặt (VNĐ)', value: 'fixed' }))
-      .addIntegerOption(o => o.setName('giatri').setDescription('Số % hoặc số tiền giảm').setRequired(true))
-      .addIntegerOption(o => o.setName('luot').setDescription('Số lượt dùng tối đa').setRequired(true)),
+      .setDescription('[Admin] Tạo mã giảm giá Voucher')
+      .addStringOption(o => o.setName('code').setDescription('Tên mã (VD: SACHI20)').setRequired(true))
+      .addStringOption(o =>
+        o
+          .setName('loai')
+          .setDescription('Loại giảm giá')
+          .setRequired(true)
+          .addChoices({ name: 'Giảm theo %', value: 'percent' }, { name: 'Giảm tiền mặt (VNĐ)', value: 'fixed' })
+      )
+      .addIntegerOption(o => o.setName('giatri').setDescription('Số % hoặc số tiền VNĐ').setRequired(true))
+      .addIntegerOption(o => o.setName('soluot').setDescription('Số lượt dùng tối đa').setRequired(true)),
     new SlashCommandBuilder()
       .setName('chan')
-      .setDescription('[Admin] Chặn hoặc mở chặn khách spam/boom đơn')
+      .setDescription('[Admin] Khóa hoặc mở khóa khách hàng đặt đơn')
       .addUserOption(o => o.setName('khach').setDescription('Chọn người dùng').setRequired(true)),
-    new SlashCommandBuilder()
-      .setName('diemdanh')
-      .setDescription('Điểm danh hàng ngày nhận Xu giảm giá'),
+    new SlashCommandBuilder().setName('diemdanh').setDescription('Điểm danh nhận Xu miễn phí mỗi ngày'),
     new SlashCommandBuilder()
       .setName('gioithieu')
-      .setDescription('Xem mã giới thiệu bạn bè hoặc nhập mã người mời')
-      .addStringOption(o => o.setName('ma_moi').setDescription('Nhập mã REF của người giới thiệu (nếu có)').setRequired(false)),
-    new SlashCommandBuilder()
-      .setName('vi')
-      .setDescription('Xem số dư Xu, số Tem tích lũy & lịch sử chi tiêu cá nhân'),
+      .setDescription('Lấy mã mời bạn bè hoặc nhập mã người giới thiệu')
+      .addStringOption(o => o.setName('ma_moi').setDescription('Nhập mã giới thiệu của bạn bè (nếu có)').setRequired(false)),
+    new SlashCommandBuilder().setName('vi').setDescription('Xem số dư Xu, số Tem tích lũy và lịch sử chi tiêu'),
     new SlashCommandBuilder()
       .setName('testbank')
-      .setDescription('[Admin] Giả lập nhận tiền Timo tự động')
-      .addStringOption(o => o.setName('magd').setDescription('Mã giao dịch (VD: BUFF12345)').setRequired(true))
-      .addIntegerOption(o => o.setName('sotien').setDescription('Số tiền đã chuyển').setRequired(true))
+      .setDescription('[Admin] Giả lập nhận tiền ngân hàng để test duyệt đơn')
+      .addStringOption(o => o.setName('magd').setDescription('Mã đơn (VD: BUFF12345 hoặc 12345)').setRequired(true))
+      .addIntegerOption(o => o.setName('sotien').setDescription('Số tiền nhận được (VNĐ)').setRequired(true))
   ];
   await client.application.commands.set(commands);
 });
@@ -606,13 +668,13 @@ client.on('messageCreate', async (message) => {
   if (message.channel.id === CONFIG.LOG_BANK_ID) {
     const content = message.content + ' ' + message.embeds.map(e => (e.title || '') + ' ' + (e.description || '')).join(' ');
     const matchCode = content.match(/BUFF(\d{5})/i);
-    const matchMoney = content.match(/\+?\s?([\d.,]+)\s?(VND|đ|vnđ)/i);
+    const matchMoney = content.match(/\+?\s*([\d.,]+)\s*(VND|VNĐ|đ)/i);
     if (matchCode && matchMoney) {
       const maGD = matchCode[1];
       const receivedAmount = parseInt(matchMoney[1].replace(/[.,]/g, ''), 10);
       const order = pendingOrders.get(maGD);
       if (order && receivedAmount >= order.total) {
-        await processOrderPaid(order, maGD, receivedAmount, 'Timo Auto');
+        await processOrderPaid(order, maGD, receivedAmount, 'Timo Auto Bank');
       }
     }
   }
@@ -630,50 +692,69 @@ client.on('interactionCreate', async (interaction) => {
       if (commandName === 'banggia') {
         if (!checkStaff(interaction.member)) return interaction.reply({ content: '⛔ Chỉ Admin/Support mới dùng được!', ephemeral: true });
         await sendMainBanggia(interaction.channel);
-        return interaction.reply({ content: '✅ Đã đăng bảng giá Sachi Service V22!', ephemeral: true });
+        return interaction.reply({ content: '✅ Đã gửi bảng giá Sachi Service V22!', ephemeral: true });
       }
 
       if (commandName === 'themmuc') {
-        if (!checkStaff(interaction.member)) return interaction.reply({ content: '⛔ Không có quyền!', ephemeral: true });
+        if (!checkStaff(interaction.member)) return interaction.reply({ content: '⛔ Chỉ Admin/Support mới dùng được!', ephemeral: true });
         return interaction.reply({ ...buildThemMucPayload(), ephemeral: true });
       }
 
       if (commandName === 'suagia') {
-        if (!checkStaff(interaction.member)) return interaction.reply({ content: '⛔ Không có quyền!', ephemeral: true });
+        if (!checkStaff(interaction.member)) return interaction.reply({ content: '⛔ Chỉ Admin/Support mới dùng được!', ephemeral: true });
         return interaction.reply({ ...buildSuaGiaPayload(), ephemeral: true });
       }
 
       if (commandName === 'xoamuc') {
-        if (!checkStaff(interaction.member)) return interaction.reply({ content: '⛔ Không có quyền!', ephemeral: true });
+        if (!checkStaff(interaction.member)) return interaction.reply({ content: '⛔ Chỉ Admin/Support mới dùng được!', ephemeral: true });
         return interaction.reply({ ...buildXoaMucPayload(), ephemeral: true });
       }
 
+      if (commandName === 'tuvan') {
+        if (!checkStaff(interaction.member)) return interaction.reply({ content: '⛔ Chỉ Admin/Support mới dùng được!', ephemeral: true });
+        const row = new ActionRowBuilder().addComponents(
+          new ButtonBuilder().setCustomId('admin_add_tip').setLabel('➕ Thêm Mục Tư Vấn').setStyle(ButtonStyle.Success),
+          new ButtonBuilder().setCustomId('admin_edit_tip').setLabel('📝 Sửa Mục Tư Vấn').setStyle(ButtonStyle.Primary),
+          new ButtonBuilder().setCustomId('admin_del_tip').setLabel('🗑️ Xóa Mục Tư Vấn').setStyle(ButtonStyle.Danger)
+        );
+        return interaction.reply({
+          embeds: [
+            new EmbedBuilder()
+              .setTitle('💡 QUẢN LÝ GỢI Ý TƯ VẤN SACHI SERVICE')
+              .setDescription('Hiện đang có **`' + (STORE.tips || []).length + '`** mục tư vấn. Chọn thao tác bên dưới để tùy chỉnh trực tiếp:')
+              .setColor(0xf8c8dc)
+          ],
+          components: [row],
+          ephemeral: true
+        });
+      }
+
       if (commandName === 'taoma') {
-        if (!checkStaff(interaction.member)) return interaction.reply({ content: '⛔ Không có quyền!', ephemeral: true });
-        const code = interaction.options.getString('code').trim().toUpperCase();
+        if (!checkStaff(interaction.member)) return interaction.reply({ content: '⛔ Chỉ Admin mới dùng được!', ephemeral: true });
+        const code = interaction.options.getString('code').toUpperCase().trim();
         const type = interaction.options.getString('loai');
         const value = interaction.options.getInteger('giatri');
-        const uses = interaction.options.getInteger('luot');
+        const uses = interaction.options.getInteger('soluot');
         STORE.vouchers[code] = { type, value, uses, ownerId: null };
         saveStore();
         return interaction.reply({
-          content: '🎟️ Đã tạo mã **`' + code + '`** (Giảm `' + value + (type === 'percent' ? '%' : 'đ') + '`, tối đa `' + uses + '` lượt dùng)!',
+          content: '🎟️ Đã tạo mã **`' + code + '`** (Giảm `' + (type === 'percent' ? value + '%' : value.toLocaleString('vi-VN') + 'đ') + '`, `' + uses + '` lượt dùng).',
           ephemeral: true
         });
       }
 
       if (commandName === 'chan') {
-        if (!checkStaff(interaction.member)) return interaction.reply({ content: '⛔ Không có quyền!', ephemeral: true });
+        if (!checkStaff(interaction.member)) return interaction.reply({ content: '⛔ Chỉ Admin mới dùng được!', ephemeral: true });
         const target = interaction.options.getUser('khach');
         const idx = STORE.blacklist.indexOf(target.id);
         if (idx === -1) {
           STORE.blacklist.push(target.id);
           saveStore();
-          return interaction.reply({ content: '🚫 Đã thêm <@' + target.id + '> vào danh sách chặn đặt đơn!', ephemeral: true });
+          return interaction.reply({ content: '🚫 Đã khóa <@' + target.id + '> khỏi hệ thống đặt đơn.', ephemeral: true });
         } else {
           STORE.blacklist.splice(idx, 1);
           saveStore();
-          return interaction.reply({ content: '✅ Đã gỡ chặn cho <@' + target.id + '>!', ephemeral: true });
+          return interaction.reply({ content: '✅ Đã mở khóa đặt đơn cho <@' + target.id + '>.', ephemeral: true });
         }
       }
 
@@ -683,7 +764,7 @@ client.on('interactionCreate', async (interaction) => {
         if (u.lastDaily === today) {
           return interaction.reply({ content: '⏳ Hôm nay baby đã điểm danh rồi! Quay lại vào ngày mai nha (`' + u.xu.toLocaleString('vi-VN') + ' Xu`).', ephemeral: true });
         }
-        const reward = Math.floor(50 + Math.random() * 101); // 50 - 150 Xu giữ lãi an toàn
+        const reward = Math.floor(50 + Math.random() * 101);
         u.lastDaily = today;
         u.xu += reward;
         saveStore();
@@ -738,30 +819,28 @@ client.on('interactionCreate', async (interaction) => {
           embeds: [
             new EmbedBuilder()
               .setTitle('👛 VÍ THÀNH VIÊN — SACHI SERVICE')
-              .setDescription(
-                '• **Số dư Xu:** `' + u.xu.toLocaleString('vi-VN') + ' Xu` *(Giảm tối đa 10% cho đơn từ 15k)*\n' +
-                '• **Tem tích lũy:** `' + u.stamps + '/5 Tem` *(Đủ 5 tem đơn từ 25k nhận Voucher 10.000đ)*\n' +
-                '• **Tổng đơn đã đặt:** `' + u.ordersCount + '` đơn\n' +
-                '• **Tổng chi tiêu:** `' + u.totalSpent.toLocaleString('vi-VN') + 'đ`'
-              )
-              .setColor(0xf8c8dc)
-          ],
-          ephemeral: true
-        });
-      }
-
-      if (commandName === 'testbank') {
-        if (!checkStaff(interaction.member)) return interaction.reply({ content: '⛔ Chỉ Admin mới dùng được!', ephemeral: true });
-        const rawCode = interaction.options.getString('magd').toUpperCase().replace('BUFF', '').trim();
-        const money = interaction.options.getInteger('sotien');
-        const order = pendingOrders.get(rawCode);
-        if (!order) return interaction.reply({ content: '❌ Không tìm thấy đơn chờ `BUFF' + rawCode + '`!', ephemeral: true });
-     await processOrderPaid(order, rawCode, money, 'Test Admin');
-     return interaction.reply({ content: '✅ Đã duyệt giả lập đơn `BUFF' + rawCode + '` thành công!', ephemeral: true });
-   }
- }
-
- // 2. MENU CHỌN BẢNG GIÁ & QUẢN LÝ
+.setDescription(
+'• Số dư Xu: ' + u.xu.toLocaleString('vi-VN') + ' Xu (Giảm tối đa 10% cho đơn từ 15k)\n' +
+'• Tem tích lũy: ' + u.stamps + '/5 Tem (Đủ 5 tem đơn từ 25k nhận Voucher 10.000đ)\n' +
+'• Tổng đơn đã đặt: ' + u.ordersCount + ' đơn\n' +
+'• Tổng chi tiêu: ' + u.totalSpent.toLocaleString('vi-VN') + 'đ'
+)
+.setColor(0xf8c8dc)
+],
+ephemeral: true
+});
+}
+if (commandName === 'testbank') {
+if (!checkStaff(interaction.member)) return interaction.reply({ content: '⛔ Chỉ Admin mới dùng được!', ephemeral: true });
+const rawCode = interaction.options.getString('magd').toUpperCase().replace('BUFF', '').trim();
+const money = interaction.options.getInteger('sotien');
+const order = pendingOrders.get(rawCode);
+if (!order) return interaction.reply({ content: '❌ Không tìm thấy đơn chờ BUFF' + rawCode + '!', ephemeral: true });
+await processOrderPaid(order, rawCode, money, 'Test Admin');
+return interaction.reply({ content: '✅ Đã duyệt giả lập đơn BUFF' + rawCode + ' thành công!', ephemeral: true });
+}
+}
+        // 2. MENU CHỌN BẢNG GIÁ & QUẢN LÝ
     if (interaction.isStringSelectMenu()) {
       if (interaction.customId === 'sachi_menu_top' || interaction.customId === 'sachi_menu_main') {
         const selected = interaction.values[0];
@@ -801,13 +880,38 @@ client.on('interactionCreate', async (interaction) => {
 
       if (interaction.customId === 'select_goi_y') {
         const val = interaction.values[0];
-        const tips = {
-          tip_follow: '🌟 **Gợi ý tăng Follow bền đẹp:**\n• **TikTok:** *Theo dõi người dùng thật — Ít tụt* (`120.000đ/1K`)\n• **Facebook:** *Follow Via Việt — Bảo hành 30 ngày* (`40.000đ/1K`)\n• **Instagram:** *Theo dõi Việt Nam tài khoản cũ* (`80.000đ/1K`)',
-          tip_like: '❤️ **Gợi ý tăng Tim / Like kéo tương tác:**\n• **TikTok:** *Tim Việt Nam — Ít tụt* (`18.000đ/1K`)\n• **Facebook:** *Like/Cảm xúc Việt Nam lên nhanh* (`22.000đ/1K`)\n• **Instagram:** *Tim Việt Nam* (`33.000đ/1K`)',
-          tip_view: '▶️ **Gợi ý tăng View lên đề xuất:**\n• **TikTok:** *View không tụt Real Monetizable* (`8.000đ/1K`)\n• **YouTube:** *View ít tụt #6425* (`50.000đ/1K`)',
-          tip_live: '👁️ **Gợi ý kéo Mắt Live & PK:**\n• **TikTok:** *Mắt Live Việt Nam 30p (`85.000đ`) / 60p (`170.000đ`)*\n• **Facebook:** *Mắt Live 30p (`45.000đ`) / 60p (`85.000đ`)*'
-        };
-        return interaction.reply({ content: tips[val] || 'Chọn mục tiêu để xem gợi ý!', ephemeral: true });
+        const tip = (STORE.tips || []).find(t => t.id === val);
+        if (!tip) return interaction.reply({ content: '⚠️ Mục tư vấn này không tồn tại!', ephemeral: true });
+
+        const tipEmbed = new EmbedBuilder()
+          .setTitle((tip.emoji || '💡') + ' ' + tip.label.toUpperCase())
+          .setDescription(tip.content + '\n\n━━━━━━━━━━━━━━━━━━\n🎀 *Baby chọn dịch vụ tương ứng ở thanh bảng giá phía trên để đặt đơn nha!*')
+          .setFooter({ text: '・୨ৎ・SACHI SERVICE・୨ৎ・' })
+          .setColor(0xf8c8dc);
+
+        return interaction.reply({ embeds: [tipEmbed], ephemeral: true });
+      }
+
+      if (interaction.customId === 'admin_select_edit_tip') {
+        const tipId = interaction.values[0];
+        const tip = (STORE.tips || []).find(t => t.id === tipId);
+        if (!tip) return interaction.reply({ content: '⚠️ Không tìm thấy mục tư vấn!', ephemeral: true });
+        return await openModalDirect(interaction, {
+          custom_id: 'modal_edit_tip_' + tipId,
+          title: 'SỬA MỤC GỢI Ý TƯ VẤN',
+          components: [
+            { type: 1, components: [{ type: 4, custom_id: 'tip_label', label: 'Tên tiêu đề mục tư vấn', style: 1, value: tip.label.slice(0, 100), required: true }] },
+            { type: 1, components: [{ type: 4, custom_id: 'tip_emoji', label: 'Icon Emoji (VD: 🌟)', style: 1, value: tip.emoji || '💡', required: false }] },
+            { type: 1, components: [{ type: 4, custom_id: 'tip_content', label: 'Nội dung gợi ý chi tiết', style: 2, value: tip.content.slice(0, 4000), required: true }] }
+          ]
+        });
+      }
+
+      if (interaction.customId === 'admin_select_del_tip') {
+        const tipId = interaction.values[0];
+        STORE.tips = (STORE.tips || []).filter(t => t.id !== tipId);
+        saveStore();
+        return interaction.update({ content: '✅ Đã xóa mục tư vấn thành công!', embeds: [], components: [] });
       }
 
       if (interaction.customId === 'admin_edit_price') {
@@ -839,18 +943,65 @@ client.on('interactionCreate', async (interaction) => {
     // 3. CÁC NÚT BẤM (BUTTONS)
     if (interaction.isButton()) {
       if (interaction.customId === 'btn_tu_van') {
+        const listTips = STORE.tips || [];
+        if (listTips.length === 0) {
+          return interaction.reply({ content: '⚠️ Hiện chưa có mục tư vấn nào.', ephemeral: true });
+        }
         const menu = new ActionRowBuilder().addComponents(
           new StringSelectMenuBuilder()
             .setCustomId('select_goi_y')
             .setPlaceholder('👇 Baby đang muốn tăng chỉ số nào?')
-            .addOptions([
-              { label: 'Tăng Follow bền đẹp, ít tụt', value: 'tip_follow', emoji: '🌟' },
-              { label: 'Tăng Tim / Cảm xúc tương tác thật', value: 'tip_like', emoji: '❤️' },
-              { label: 'Tăng View video lên xu hướng', value: 'tip_view', emoji: '▶️' },
-              { label: 'Kéo Mắt xem Livestream / PK', value: 'tip_live', emoji: '👁️' }
-            ])
+            .addOptions(
+              listTips.slice(0, 25).map(t => ({
+                label: t.label.slice(0, 100),
+                value: t.id,
+                emoji: t.emoji || '💡'
+              }))
+            )
         );
-        return interaction.reply({ content: '💡 **TRỢ LÝ TƯ VẤN CHỌN GÓI SACHI SERVICE**', components: [menu], ephemeral: true });
+        const introEmbed = new EmbedBuilder()
+          .setTitle('💡 TRỢ LÝ TƯ VẤN CHỌN GÓI SACHI SERVICE')
+          .setDescription('Baby đang phân vân chưa biết chọn gói nào bền đẹp, lên nhanh? Hãy chọn mục tiêu bên dưới để shop gợi ý gói chuẩn nhất nha!')
+          .setFooter({ text: '・୨ৎ・SACHI SERVICE・୨ৎ・' })
+          .setColor(0xf8c8dc);
+
+        return interaction.reply({ embeds: [introEmbed], components: [menu], ephemeral: true });
+      }
+
+      if (interaction.customId === 'admin_add_tip') {
+        return await openModalDirect(interaction, {
+          custom_id: 'modal_add_tip',
+          title: 'THÊM MỤC GỢI Ý TƯ VẤN MỚI',
+          components: [
+            { type: 1, components: [{ type: 4, custom_id: 'tip_label', label: 'Tên tiêu đề (VD: Tăng Follow TikTok bền)', style: 1, required: true }] },
+            { type: 1, components: [{ type: 4, custom_id: 'tip_emoji', label: 'Icon Emoji (VD: 🌟)', style: 1, required: false }] },
+            { type: 1, components: [{ type: 4, custom_id: 'tip_content', label: 'Nội dung gợi ý chi tiết', style: 2, required: true }] }
+          ]
+        });
+      }
+
+      if (interaction.customId === 'admin_edit_tip') {
+        const listTips = STORE.tips || [];
+        if (listTips.length === 0) return interaction.reply({ content: '⚠️ Chưa có mục tư vấn nào để sửa!', ephemeral: true });
+        const menu = new ActionRowBuilder().addComponents(
+          new StringSelectMenuBuilder()
+            .setCustomId('admin_select_edit_tip')
+            .setPlaceholder('Chọn mục tư vấn muốn sửa...')
+            .addOptions(listTips.slice(0, 25).map(t => ({ label: t.label.slice(0, 100), value: t.id, emoji: t.emoji || '📝' })))
+        );
+        return interaction.reply({ content: '📝 **CHỌN MỤC TƯ VẤN MUỐN CHỈNH SỬA:**', components: [menu], ephemeral: true });
+      }
+
+      if (interaction.customId === 'admin_del_tip') {
+        const listTips = STORE.tips || [];
+        if (listTips.length === 0) return interaction.reply({ content: '⚠️ Chưa có mục tư vấn nào để xóa!', ephemeral: true });
+        const menu = new ActionRowBuilder().addComponents(
+          new StringSelectMenuBuilder()
+            .setCustomId('admin_select_del_tip')
+            .setPlaceholder('Chọn mục tư vấn muốn xóa...')
+            .addOptions(listTips.slice(0, 25).map(t => ({ label: t.label.slice(0, 100), value: t.id, emoji: t.emoji || '🗑️' })))
+        );
+        return interaction.reply({ content: '🗑️ **CHỌN MỤC TƯ VẤN MUỐN XÓA:**', components: [menu], ephemeral: true });
       }
 
       if (interaction.customId === 'btn_tinh_tien') {
@@ -867,7 +1018,7 @@ client.on('interactionCreate', async (interaction) => {
       if (interaction.customId === 'btn_xem_gio') {
         const cart = userCarts.get(interaction.user.id) || [];
         if (cart.length === 0) {
-          return interaction.reply({ content: '🛍️ Giỏ hàng của baby đang trống! Hãy chọn một dịch vụ ở bảng giá bên trên và bấm **Thêm vào Giỏ Hàng** nhé.', ephemeral: true });
+          return interaction.reply({ content: '🛍️ Giỏ hàng của baby đang trống! Hãy chọn một dịch vụ ở bảng giá bên trên và bấm **Mở Đơn / Thêm Giỏ Hàng** nhé.', ephemeral: true });
         }
         const sum = cart.reduce((acc, item) => acc + item.amount, 0);
         const listStr = cart.map((it, i) => (i + 1) + '. **' + it.pkg + '** — `' + it.amount.toLocaleString('vi-VN') + 'đ`\n   🔗 `' + it.link + '`').join('\n');
@@ -890,52 +1041,49 @@ client.on('interactionCreate', async (interaction) => {
       if (interaction.customId === 'checkout_cart') {
         if (STORE.blacklist.includes(interaction.user.id)) return interaction.reply({ content: '🚫 Tài khoản của bạn đang bị hạn chế đặt đơn.', ephemeral: true });
         const cart = userCarts.get(interaction.user.id) || [];
-        if (cart.length === 0) return interaction.reply({ content: '⚠️ Giỏ hàng trống!', ephemeral: true });
-        const total = cart.reduce((acc, i) => acc + i.amount, 0);
-        const pkgSummary = cart.map(i => i.pkg + ' (' + i.amount.toLocaleString('vi-VN') + 'đ)').join(' + ');
-        const linkSummary = cart.map(i => i.link).join(' | ');
-        userCarts.delete(interaction.user.id);
-        return await createOrderTicketAndQR(interaction, pkgSummary, linkSummary, total, '', true);
-      }
-
-      if (interaction.customId === 'btn_bao_hanh') {
-        return await openModalDirect(interaction, {
-          custom_id: 'modal_warranty',
-          title: 'BÁO LỖI / BẢO HÀNH ĐƠN HÀNG',
-          components: [
-            { type: 1, components: [{ type: 4, custom_id: 'w_code', label: 'Mã giao dịch cũ (VD: BUFF12345)', style: 1, required: true }] },
-            { type: 1, components: [{ type: 4, custom_id: 'w_reason', label: 'Mô tả tình trạng (tụt lượt, chưa lên...)', style: 2, required: true }] }
-          ]
-        });
-      }
-
-      if (interaction.customId === 'open_add_top' || interaction.customId === 'open_add_bottom') {
-        const pos = interaction.customId === 'open_add_bottom' ? 'bottom' : 'top';
-        return await openModalDirect(interaction, {
-          custom_id: 'modal_add_item_' + pos,
-          title: pos === 'bottom' ? 'THÊM MỤC THANH DƯỚI' : 'THÊM MỤC THANH TRÊN',
-          components: [
-            { type: 1, components: [{ type: 4, custom_id: 'item_name', label: 'Tên mục hiển thị', style: 1, required: true }] },
-            { type: 1, components: [{ type: 4, custom_id: 'item_emoji', label: 'Icon Emoji (VD: 💎)', style: 1, required: false }] },
-            { type: 1, components: [{ type: 4, custom_id: 'item_desc', label: 'Mô tả ngắn', style: 1, required: false }] },
-            { type: 1, components: [{ type: 4, custom_id: 'item_content', label: 'Nội dung bảng giá chi tiết', style: 2, required: true }] }
-          ]
-        });
-      }
-
-      if (interaction.customId.startsWith('open_ticket_')) {
-        if (STORE.blacklist.includes(interaction.user.id)) {
-          return interaction.reply({ content: '🚫 Tài khoản của bạn đang bị hạn chế đặt đơn tại shop.', ephemeral: true });
-        }
-        const key = interaction.customId.replace('open_ticket_', '').slice(0, 40);
-        return await openModalDirect(interaction, {
-          custom_id: 'submit_order_' + key,
-          title: 'TẠO ĐƠN & TỰ TÍNH GIÁ',
-          components: [
-            { type: 1, components: [{ type: 4, custom_id: 'pkg_name', label: 'Tên gói muốn buff', placeholder: 'VD: Tim TikTok Việt Nam', style: 1, required: true }] },
-            { type: 1, components: [{ type: 4, custom_id: 'unit_and_qty', label: 'Đơn giá/1K & Số lượng (VD: 18000 x 2000)', placeholder: 'Nhập: 18000 x 2000 (hoặc nhập thẳng tổng tiền)', style: 1, required: true }] },
-            { type: 1, components: [{ type: 4, custom_id: 'target_link', label: 'Dán Link cần buff (hoặc ghi GIOHANG để thêm giỏ)', placeholder: 'https://...', style: 1, required: true }] },
-            { type: 1, components: [{ type: 4, custom_id: 'voucher_code', label: 'Mã Voucher giảm giá (hoặc ghi DUNGXU)', placeholder: 'Bỏ trống nếu không có', style: 1, required: false }] },
+if (cart.length === 0) return interaction.reply({ content: '⚠️ Giỏ hàng trống!', ephemeral: true });
+const total = cart.reduce((acc, i) => acc + i.amount, 0);
+const pkgSummary = cart.map(i => i.pkg + ' (' + i.amount.toLocaleString('vi-VN') + 'đ)').join(' + ');
+const linkSummary = cart.map(i => i.link).join(' | ');
+userCarts.delete(interaction.user.id);
+return await createOrderTicketAndQR(interaction, pkgSummary, linkSummary, total, '', true);
+}
+if (interaction.customId === 'btn_bao_hanh') {
+return await openModalDirect(interaction, {
+custom_id: 'modal_warranty',
+title: 'BÁO LỖI / BẢO HÀNH ĐƠN HÀNG',
+components: [
+{ type: 1, components: [{ type: 4, custom_id: 'w_code', label: 'Mã giao dịch cũ (VD: BUFF12345)', style: 1, required: true }] },
+{ type: 1, components: [{ type: 4, custom_id: 'w_reason', label: 'Mô tả tình trạng (tụt lượt, chưa lên...)', style: 2, required: true }] }
+]
+});
+}
+if (interaction.customId === 'open_add_top' || interaction.customId === 'open_add_bottom') {
+const pos = interaction.customId === 'open_add_bottom' ? 'bottom' : 'top';
+return await openModalDirect(interaction, {
+custom_id: 'modal_add_item_' + pos,
+title: pos === 'bottom' ? 'THÊM MỤC THANH DƯỚI' : 'THÊM MỤC THANH TRÊN',
+components: [
+{ type: 1, components: [{ type: 4, custom_id: 'item_name', label: 'Tên mục hiển thị', style: 1, required: true }] },
+{ type: 1, components: [{ type: 4, custom_id: 'item_emoji', label: 'Icon Emoji (VD: 💎)', style: 1, required: false }] },
+{ type: 1, components: [{ type: 4, custom_id: 'item_desc', label: 'Mô tả ngắn', style: 1, required: false }] },
+{ type: 1, components: [{ type: 4, custom_id: 'item_content', label: 'Nội dung bảng giá chi tiết', style: 2, required: true }] }
+]
+});
+}
+if (interaction.customId.startsWith('open_ticket_')) {
+if (STORE.blacklist.includes(interaction.user.id)) {
+return interaction.reply({ content: '🚫 Tài khoản của bạn đang bị hạn chế đặt đơn tại shop.', ephemeral: true });
+}
+const key = interaction.customId.replace('open_ticket_', '').slice(0, 40);
+return await openModalDirect(interaction, {
+custom_id: 'submit_order_' + key,
+title: 'TẠO ĐƠN & TỰ TÍNH GIÁ',
+components: [
+{ type: 1, components: [{ type: 4, custom_id: 'pkg_name', label: 'Tên gói muốn buff', placeholder: 'VD: Tim TikTok Việt Nam', style: 1, required: true }] },
+{ type: 1, components: [{ type: 4, custom_id: 'unit_and_qty', label: 'Đơn giá/1K & Số lượng (VD: 18000 x 2000)', placeholder: 'Nhập: 18000 x 2000 (hoặc nhập thẳng tổng tiền)', style: 1, required: true }] },
+{ type: 1, components: [{ type: 4, custom_id: 'target_link', label: 'Dán Link cần buff (hoặc ghi GIOHANG để thêm giỏ)', placeholder: 'https://...', style: 1, required: true }] },
+{ type: 1, components: [{ type: 4, custom_id: 'voucher_code', label: 'Mã Voucher giảm giá (hoặc ghi DUNGXU)', placeholder: 'Bỏ trống nếu không có', style: 1, required: false }] },
 { type: 1, components: [{ type: 4, custom_id: 'gift_note', label: 'Tặng hộ bạn bè / Ghi chú (nếu có)', placeholder: 'VD: Tặng @BanBe - Chúc mừng sinh nhật!', style: 1, required: false }] }
 ]
 });
@@ -1059,6 +1207,26 @@ return;
 }
 // 4. XỬ LÝ FORM MODAL
 if (interaction.isModalSubmit()) {
+if (interaction.customId === 'modal_add_tip') {
+const label = interaction.fields.getTextInputValue('tip_label').trim();
+const emoji = interaction.fields.getTextInputValue('tip_emoji').trim() || '💡';
+const content = interaction.fields.getTextInputValue('tip_content').trim();
+STORE.tips = STORE.tips || [];
+STORE.tips.push({ id: 'tip_' + Date.now(), label, emoji, content });
+saveStore();
+return interaction.reply({ content: '✅ Đã thêm mục tư vấn ' + label + ' thành công!', ephemeral: true });
+}
+if (interaction.customId.startsWith('modal_edit_tip_')) {
+const tipId = interaction.customId.replace('modal_edit_tip_', '');
+const tip = (STORE.tips || []).find(t => t.id === tipId);
+if (tip) {
+tip.label = interaction.fields.getTextInputValue('tip_label').trim();
+tip.emoji = interaction.fields.getTextInputValue('tip_emoji').trim() || '💡';
+tip.content = interaction.fields.getTextInputValue('tip_content').trim();
+saveStore();
+}
+return interaction.reply({ content: '✅ Đã cập nhật mục tư vấn thành công!', ephemeral: true });
+}
 if (interaction.customId === 'modal_calc_price') {
 const unit = parseInt(interaction.fields.getTextInputValue('calc_unit_price').replace(/\D/g, ''), 10) || 0;
 const qty = parseInt(interaction.fields.getTextInputValue('calc_qty').replace(/\D/g, ''), 10) || 0;
@@ -1190,15 +1358,15 @@ saveStore();
 } else if (vCode) {
 return interaction.reply({ content: '❌ Mã giảm giá ' + vCode + ' không tồn tại! Hãy xóa trống ô này hoặc nhập mã đúng.', ephemeral: true });
 }
-        return await createOrderTicketAndQR(interaction, pkgName + qtyLabel + discountNote, rawLink, finalTotal, giftNote, false);
-      }
-    }
-  } catch (err) {
-    console.error('Chi tiet loi V22:', err);
-    if (!interaction.replied && !interaction.deferred) {
-      await interaction.reply({ content: '❌ Lỗi xử lý: ' + err.message, ephemeral: true }).catch(() => {});
-    }
-  }
+return await createOrderTicketAndQR(interaction, pkgName + qtyLabel + discountNote, rawLink, finalTotal, giftNote, false);
+}
+}
+} catch (err) {
+console.error('Chi tiet loi V22:', err);
+if (!interaction.replied && !interaction.deferred) {
+await interaction.reply({ content: '❌ Lỗi xử lý: ' + err.message, ephemeral: true }).catch(() => {});
+}
+}
 });
 async function createOrderTicketAndQR(interaction, serviceName, rawLink, total, giftNote, isCart) {
 const maGD = Math.floor(10000 + Math.random() * 90000).toString();
