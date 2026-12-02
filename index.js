@@ -13,7 +13,7 @@ const QRCode = require('qrcode');
 const CONFIG = {
   TOKEN: process.env.DISCORD_TOKEN,
   TIMO_STK: '9021825033984',
-  BANK_BIN: '970454',
+  BANK_BIN: '963388',
   BANNER_URL: 'https://i.postimg.cc/LsDh1rbG/IMG-3555.jpg',
   BANK_IMAGE_URL: 'https://i.postimg.cc/nzLrY0yy/IMG-7659.png',
   RULE_CHANNEL_ID: '1563961920204046526',
