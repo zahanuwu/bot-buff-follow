@@ -695,13 +695,15 @@ saveOrders();
         const tag62 = '62' + String(sub08.length).padStart(2, '0') + sub08;
         const raw =
           '000201010212' +
-          '38570010A00000072701270006963388011390218250339840208QRIBFTTA' +
+          '38570010A000000727' +
+          '012700069633880113' +
+          '90218250339840208QRIBFTTA' +
           '5303704' +
           tag54 +
           '5802VN' +
           tag62 +
           '6304';
-        let crc = 0xFFFF;
+      let crc = 0xFFFF;
         for (let i = 0; i < raw.length; i++) {
           crc ^= raw.charCodeAt(i) << 8;
           for (let j = 0; j < 8; j++) {
