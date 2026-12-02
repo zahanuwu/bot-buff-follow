@@ -602,16 +602,39 @@ if (!order) return interaction.reply({ content: '⚠️ Đơn hàng này đã đ
 await interaction.reply({ content: '✅ Đã xác nhận duyệt đơn thủ công!', ephemeral: true });
 await processOrderPaid(order, maGD, order.total, 'Duyệt thủ công bởi ' + interaction.user.username);
 }
-if (interaction.customId.startsWith('open_form_')) {
-const key = interaction.customId.replace('open_form_', '');
-const modal = new ModalBuilder().setCustomId('submit_' + key).setTitle('TẠO ĐƠN SACHI SERVICE');
-modal.addComponents(
-new ActionRowBuilder().addComponents(new TextInputBuilder().setCustomId('pkg_input').setLabel('Tên gói & Số lượng muốn buff').setPlaceholder('VD: Follow TikTok Việt - 1000 fl').setStyle(TextInputStyle.Short).setRequired(true)),
-new ActionRowBuilder().addComponents(new TextInputBuilder().setCustomId('link_input').setLabel('Dán Link cần buff').setPlaceholder('https://...').setStyle(TextInputStyle.Short).setRequired(true)),
-new ActionRowBuilder().addComponents(new TextInputBuilder().setCustomId('money_input').setLabel('Tổng tiền cần thanh toán (VNĐ)').setPlaceholder('VD: 20000').setStyle(TextInputStyle.Short).setRequired(true))
-);
-await interaction.showModal(modal);
-}
+      if (interaction.customId.startsWith('open_form_')) {
+        const key = interaction.customId.replace('open_form_', '').slice(0, 50);
+        const modal = new ModalBuilder()
+          .setCustomId('submit_' + key)
+          .setTitle('TAO DON SACHI SERVICE');
+        modal.addComponents(
+          new ActionRowBuilder().addComponents(
+            new TextInputBuilder()
+              .setCustomId('pkg_input')
+              .setLabel('Ten goi & So luong muon buff')
+              .setPlaceholder('VD: Follow TikTok Viet - 1000 fl')
+              .setStyle(TextInputStyle.Short)
+              .setRequired(true)
+          ),
+          new ActionRowBuilder().addComponents(
+            new TextInputBuilder()
+              .setCustomId('link_input')
+              .setLabel('Dan Link can buff')
+              .setPlaceholder('https://...')
+              .setStyle(TextInputStyle.Short)
+              .setRequired(true)
+          ),
+          new ActionRowBuilder().addComponents(
+            new TextInputBuilder()
+              .setCustomId('money_input')
+              .setLabel('Tong tien can thanh toan (VND)')
+              .setPlaceholder('VD: 20000')
+              .setStyle(TextInputStyle.Short)
+              .setRequired(true)
+          )
+        );
+        return await interaction.showModal(modal);
+      }
 if (interaction.customId === 'dong_kenh') {
 if (!checkStaff(interaction.member)) return interaction.reply({ content: '❌ Chỉ Chủ Shop hoặc Support mới có quyền đóng kênh này!', ephemeral: true });
 await interaction.reply('🌐 Đang lưu trữ giao dịch lên Web Transcript và đóng kênh sau 5 giây...');
