@@ -10,12 +10,11 @@ const fs = require('fs');
 const path = require('path');
 
 const CONFIG = {
-  TOKEN: 'https://discord.com/api/webhooks/1577743289749217290/seDj3YEJ2-uJNUEzzyVHi7meZHtd-HjQl8Te9fz9OuzQaqJf5uPSoRplWSLyc1vHmH81',
+  TOKEN: process.env.DISCORD_TOKEN,
   TIMO_STK: '9021825033984',
   BANNER_URL: 'https://cdn.discordapp.com/attachments/1563202300074524732/1577711007726571620/IMG_3555.jpg?ex=6b118d60&is=6b103be0&hm=64fb2e34c0fc96b2d44015e5ec02c74edaf05da7bbfd3dc6d3cc29176be944b1&',
   BANK_IMAGE_URL: 'https://cdn.discordapp.com/attachments/1563202300074524732/1577752637221245129/IMG_7659.png?ex=6b11b425&is=6b1062a5&hm=9aee6a8b5c5c3a4de954c45d0c8197e55c4a44b33c58586454228644e9e6c98e&',
   RULE_CHANNEL_ID: '1563961920204046526',
-
   CATEGORY_ID: '1565577575454081034',
   LOG_BANK_ID: '1577715423808589945',
   TRANSCRIPT_CHANNEL_ID: '1565577581775032341',
@@ -132,7 +131,6 @@ const DEFAULT_PRICES = {
     '♡ **Thích bình luận video / Shorts:** 38.000đ / 1K\n\n' +
     '━━━━━━━━━━━━━━━━━━\n**୨୧ LƯU Ý:** Các gói không ghi rõ bảo hành đều không hỗ trợ bù lượt khi tụt. Giá tính trên 1.000 lượt (K = 1.000đ).'
 };
-
 const STORE_FILE = path.join(__dirname, 'sachi_store.json');
 function loadStore() {
   try {
@@ -181,196 +179,220 @@ function buildShopComponents() {
     );
   }
 
-const baseOptions = [
-{ label: 'Facebook Pricelist', description: 'Follow, Cảm xúc, Like Page, Member Group, View...', value: 'fb_main', emoji: '📘' },
-{ label: 'Facebook Add Friends', description: 'Tăng kết bạn Việt Nam & Siêu nhanh có bảo hành', value: 'fb_friend', emoji: '🤝' },
-{ label: 'TikTok Pricelist', description: 'View, Tim, Follow, Lưu, Share, Điểm PK, Mắt Live...', value: 'tiktok', emoji: '🎵' },
-{ label: 'Instagram Pricelist', description: 'Tim, Follow tài khoản cũ, View, Lưu, Đăng lại...', value: 'instagram', emoji: '📸' },
-{ label: 'YouTube Pricelist', description: 'Like, Subscribe, View, Shorts, Giờ xem bật kiếm tiền...', value: 'youtube', emoji: '▶️' }
-];
-const extraBottomOptions = bottomCustomItems.map(item => ({
-label: item.label.slice(0, 100),
-description: (item.description || 'Bấm để xem bảng giá & đặt đơn').slice(0, 100),
-value: item.id,
-emoji: item.emoji || '🎀'
-}));
-rows.push(
-new ActionRowBuilder().addComponents(
-new StringSelectMenuBuilder()
-.setCustomId('sachi_menu_main')
-.setPlaceholder('Bấm vào để xem giá sản phẩm (FB • TikTok • IG • YT)')
-.addOptions([...baseOptions, ...extraBottomOptions].slice(0, 25))
-)
-);
-return rows;
+  const baseOptions = [
+    { label: 'Facebook Pricelist', description: 'Follow, Cảm xúc, Like Page, Member Group, View...', value: 'fb_main', emoji: '📘' },
+    { label: 'Facebook Add Friends', description: 'Tăng kết bạn Việt Nam & Siêu nhanh có bảo hành', value: 'fb_friend', emoji: '🤝' },
+    { label: 'TikTok Pricelist', description: 'View, Tim, Follow, Lưu, Share, Điểm PK, Mắt Live...', value: 'tiktok', emoji: '🎵' },
+    { label: 'Instagram Pricelist', description: 'Tim, Follow tài khoản cũ, View, Lưu, Đăng lại...', value: 'instagram', emoji: '📸' },
+    { label: 'YouTube Pricelist', description: 'Like, Subscribe, View, Shorts, Giờ xem bật kiếm tiền...', value: 'youtube', emoji: '▶️' }
+  ];
+
+  const extraBottomOptions = bottomCustomItems.map(item => ({
+    label: item.label.slice(0, 100),
+    description: (item.description || 'Bấm để xem bảng giá & đặt đơn').slice(0, 100),
+    value: item.id,
+    emoji: item.emoji || '🎀'
+  }));
+
+  rows.push(
+    new ActionRowBuilder().addComponents(
+      new StringSelectMenuBuilder()
+        .setCustomId('sachi_menu_main')
+        .setPlaceholder('Bấm vào để xem giá sản phẩm (FB • TikTok • IG • YT)')
+        .addOptions([...baseOptions, ...extraBottomOptions].slice(0, 25))
+    )
+  );
+
+  return rows;
 }
+
 function splitEmbedSmart(text, maxLen = 3900) {
-if (text.length <= maxLen) return [text];
-const lines = text.split('\n');
-const chunks = [];
-let current = '';
-for (const line of lines) {
-if ((current + '\n' + line).length > maxLen) {
-if (current) chunks.push(current);
-current = line;
-} else {
-current = current ? current + '\n' + line : line;
+  if (text.length <= maxLen) return [text];
+  const lines = text.split('\n');
+  const chunks = [];
+  let current = '';
+  for (const line of lines) {
+    if ((current + '\n' + line).length > maxLen) {
+      if (current) chunks.push(current);
+      current = line;
+    } else {
+      current = current ? current + '\n' + line : line;
+    }
+  }
+  if (current) chunks.push(current);
+  return chunks;
 }
-}
-if (current) chunks.push(current);
-return chunks;
-}
+
 const app = express();
 const TRANSCRIPT_DIR = path.join(__dirname, 'transcripts');
 if (!fs.existsSync(TRANSCRIPT_DIR)) fs.mkdirSync(TRANSCRIPT_DIR);
+
 app.use('/view', express.static(TRANSCRIPT_DIR));
 app.get('/', (req, res) => res.send('Sachi Service Bot V20 dang hoat dong!'));
+
 const PORT = process.env.PORT || 8080;
 app.listen(PORT, () => console.log('Web Server V20 da mo tai cong ' + PORT));
+
 const client = new Client({
-intents: [
-GatewayIntentBits.Guilds,
-GatewayIntentBits.GuildMessages,
-GatewayIntentBits.MessageContent
-]
+  intents: [
+    GatewayIntentBits.Guilds,
+    GatewayIntentBits.GuildMessages,
+    GatewayIntentBits.MessageContent
+  ]
 });
+
 const pendingOrders = new Map();
+
 function checkStaff(member) {
-if (!member) return false;
-return (
-member.roles.cache.has(CONFIG.ADMIN_ROLE_ID) ||
-member.roles.cache.has(CONFIG.SUPPORT_ROLE_ID) ||
-member.permissions.has(PermissionsBitField.Flags.Administrator)
-);
+  if (!member) return false;
+  return (
+    member.roles.cache.has(CONFIG.ADMIN_ROLE_ID) ||
+    member.roles.cache.has(CONFIG.SUPPORT_ROLE_ID) ||
+    member.permissions.has(PermissionsBitField.Flags.Administrator)
+  );
 }
+
 async function sendMainBanggia(channel) {
-const mainEmbed = new EmbedBuilder()
-.setTitle('・୨୧・SACHI BUFF SERVICE・୨୧・')
-.setDescription(
-'🎀 Baby cần buff acc thì bấm vào đây để được hỗ trợ nha!\n\n' +
-'୨ৎ LƯU Ý TRƯỚC KHI BOOK\n\n' +
-'♡ Các dịch vụ có bảo hành sẽ được ghi rõ trong mô tả dịch vụ.\n' +
-'♡ Dịch vụ không ghi rõ bảo hành mặc định là không bảo hành.\n' +
-'♡ Các dịch vụ không ghi rõ tình trạng tuột buff mặc định là không hỗ trợ xử lý khi tuột.\n\n' +
-'Baby vui lòng đọc kỹ thông tin dịch vụ trước khi đặt đơn để tránh hiểu lầm trong quá trình sử dụng nha.'
-)
-.setImage(CONFIG.BANNER_URL)
-.setFooter({ text: '・୨ৎ・SACHI SERVICE・୨ৎ・' })
-.setColor(0xf8c8dc);
-await channel.send({ embeds: [mainEmbed], components: buildShopComponents() });
+  const mainEmbed = new EmbedBuilder()
+    .setTitle('・୨୧・SACHI BUFF SERVICE・୨୧・')
+    .setDescription(
+      '🎀 Baby cần buff acc thì bấm vào đây để được hỗ trợ nha!\n\n' +
+      '**୨ৎ LƯU Ý TRƯỚC KHI BOOK**\n\n' +
+      '♡ Các dịch vụ có bảo hành sẽ được ghi rõ trong mô tả dịch vụ.\n' +
+      '♡ Dịch vụ không ghi rõ bảo hành mặc định là không bảo hành.\n' +
+      '♡ Các dịch vụ không ghi rõ tình trạng tuột buff mặc định là không hỗ trợ xử lý khi tuột.\n\n' +
+      'Baby vui lòng đọc kỹ thông tin dịch vụ trước khi đặt đơn để tránh hiểu lầm trong quá trình sử dụng nha.'
+    )
+    .setImage(CONFIG.BANNER_URL)
+    .setFooter({ text: '・୨ৎ・SACHI SERVICE・୨ৎ・' })
+    .setColor(0xf8c8dc);
+
+  await channel.send({ embeds: [mainEmbed], components: buildShopComponents() });
 }
+
 function buildThemMucPayload() {
-const addBtns = new ActionRowBuilder().addComponents(
-new ButtonBuilder()
-.setCustomId('open_add_top')
-.setLabel('⬆️ Thêm Vào Thanh Trên')
-.setStyle(ButtonStyle.Primary),
-new ButtonBuilder()
-.setCustomId('open_add_bottom')
-.setLabel('⬇️ Thêm Vào Thanh Dưới')
-.setStyle(ButtonStyle.Success)
-);
-return {
-content: '🎀 TẠO MỤC MỚI & BẢNG GIÁ SACHI SERVICE\nChọn vị trí muốn thêm mục mới bên dưới (gõ lại /banggia sau khi tạo xong để cập nhật):',
-components: [addBtns]
-};
+  const addBtns = new ActionRowBuilder().addComponents(
+    new ButtonBuilder()
+      .setCustomId('open_add_top')
+      .setLabel('⬆️ Thêm Vào Thanh Trên')
+      .setStyle(ButtonStyle.Primary),
+    new ButtonBuilder()
+      .setCustomId('open_add_bottom')
+      .setLabel('⬇️ Thêm Vào Thanh Dưới')
+      .setStyle(ButtonStyle.Success)
+  );
+  return {
+    content: '🎀 **TẠO MỤC MỚI & BẢNG GIÁ SACHI SERVICE**\nChọn vị trí muốn thêm mục mới bên dưới (gõ lại `/banggia` sau khi tạo xong để cập nhật):',
+    components: [addBtns]
+  };
 }
+
 function buildSuaGiaPayload() {
-const baseOptions = [
-{ label: '[Mặc định] Facebook Pricelist', value: 'fb_main', emoji: '📘' },
-{ label: '[Mặc định] Facebook Add Friends', value: 'fb_friend', emoji: '🤝' },
-{ label: '[Mặc định] TikTok Pricelist', value: 'tiktok', emoji: '🎵' },
-{ label: '[Mặc định] Instagram Pricelist', value: 'instagram', emoji: '📸' },
-{ label: '[Mặc định] YouTube Pricelist', value: 'youtube', emoji: '▶️' }
-];
-const customOptions = STORE.customItems.map(item => ({
-label: ('[' + (item.position === 'bottom' ? 'Thanh Dưới' : 'Thanh Trên') + '] ' + item.label).slice(0, 100),
-value: item.id,
-emoji: item.emoji || '🎀'
-}));
-const editMenu = new ActionRowBuilder().addComponents(
-new StringSelectMenuBuilder()
-.setCustomId('admin_edit_price')
-.setPlaceholder('👇 Chọn danh mục muốn chỉnh sửa giá...')
-.addOptions([...customOptions, ...baseOptions].slice(0, 25))
-);
-return {
-content: '🛠️ TRÌNH CẬP NHẬT BẢNG GIÁ NHANH SACHI SERVICE\nChọn danh mục bên dưới để dán nội dung bảng giá mới (không cần sửa code):',
-components: [editMenu]
-};
+  const baseOptions = [
+    { label: '[Mặc định] Facebook Pricelist', value: 'fb_main', emoji: '📘' },
+    { label: '[Mặc định] Facebook Add Friends', value: 'fb_friend', emoji: '🤝' },
+    { label: '[Mặc định] TikTok Pricelist', value: 'tiktok', emoji: '🎵' },
+    { label: '[Mặc định] Instagram Pricelist', value: 'instagram', emoji: '📸' },
+    { label: '[Mặc định] YouTube Pricelist', value: 'youtube', emoji: '▶️' }
+  ];
+  const customOptions = STORE.customItems.map(item => ({
+    label: ('[' + (item.position === 'bottom' ? 'Thanh Dưới' : 'Thanh Trên') + '] ' + item.label).slice(0, 100),
+    value: item.id,
+    emoji: item.emoji || '🎀'
+  }));
+
+  const editMenu = new ActionRowBuilder().addComponents(
+    new StringSelectMenuBuilder()
+      .setCustomId('admin_edit_price')
+      .setPlaceholder('👇 Chọn danh mục muốn chỉnh sửa giá...')
+      .addOptions([...customOptions, ...baseOptions].slice(0, 25))
+  );
+  return {
+    content: '🛠️ **TRÌNH CẬP NHẬT BẢNG GIÁ NHANH SACHI SERVICE**\nChọn danh mục bên dưới để dán nội dung bảng giá mới (không cần sửa code):',
+    components: [editMenu]
+  };
 }
+
 function buildXoaMucPayload() {
-if (STORE.customItems.length === 0) {
-return { content: '⚠️ Hiện chưa có mục tự tạo nào để xóa.' };
+  if (STORE.customItems.length === 0) {
+    return { content: '⚠️ Hiện chưa có mục tự tạo nào để xóa.' };
+  }
+  const delMenu = new ActionRowBuilder().addComponents(
+    new StringSelectMenuBuilder()
+      .setCustomId('admin_delete_custom')
+      .setPlaceholder('🗑️ Chọn mục muốn xóa...')
+      .addOptions(
+        STORE.customItems.slice(0, 25).map(item => ({
+          label: ('[' + (item.position === 'bottom' ? 'Thanh Dưới' : 'Thanh Trên') + '] ' + item.label).slice(0, 100),
+          value: item.id,
+          emoji: '🗑️'
+        }))
+      )
+  );
+  return { content: '🗑️ **XÓA MỤC TỰ TẠO**\nChọn mục cần xóa:', components: [delMenu] };
 }
-const delMenu = new ActionRowBuilder().addComponents(
-new StringSelectMenuBuilder()
-.setCustomId('admin_delete_custom')
-.setPlaceholder('🗑️ Chọn mục muốn xóa...')
-.addOptions(
-STORE.customItems.slice(0, 25).map(item => ({
-label: ('[' + (item.position === 'bottom' ? 'Thanh Dưới' : 'Thanh Trên') + '] ' + item.label).slice(0, 100),
-value: item.id,
-emoji: '🗑️'
-}))
-)
-);
-return { content: '🗑️ XÓA MỤC TỰ TẠO\nChọn mục cần xóa:', components: [delMenu] };
-}
+
 client.once('ready', async () => {
-console.log('Bot ' + client.user.tag + ' SACHI SERVICE V20 da online!');
-const slashCommands = [
-new SlashCommandBuilder()
-.setName('banggia')
-.setDescription('[Quản lý] Gửi bảng giá chính Sachi Service ra kênh'),
-new SlashCommandBuilder()
-.setName('themmuc')
-.setDescription('[Quản lý] Tạo mục dịch vụ mới & bảng giá vào thanh trên hoặc thanh dưới'),
-new SlashCommandBuilder()
-.setName('suagia')
-.setDescription('[Quản lý] Chỉnh sửa nội dung bảng giá nhanh của các danh mục'),
-new SlashCommandBuilder()
-.setName('xoamuc')
-.setDescription('[Quản lý] Xóa bớt mục dịch vụ tự tạo khỏi bảng giá')
-].map(cmd => cmd.toJSON());
-try {
-await client.application.commands.set(slashCommands);
-console.log('Da dang ky Slash Commands (/banggia, /themmuc, /suagia, /xoamuc) thanh cong!');
-} catch (e) {
-console.error('Loi dang ky Slash Commands:', e);
-}
+  console.log('Bot ' + client.user.tag + ' SACHI SERVICE V20 da online!');
+
+  const slashCommands = [
+    new SlashCommandBuilder()
+      .setName('banggia')
+      .setDescription('[Quản lý] Gửi bảng giá chính Sachi Service ra kênh'),
+    new SlashCommandBuilder()
+      .setName('themmuc')
+      .setDescription('[Quản lý] Tạo mục dịch vụ mới & bảng giá vào thanh trên hoặc thanh dưới'),
+    new SlashCommandBuilder()
+      .setName('suagia')
+      .setDescription('[Quản lý] Chỉnh sửa nội dung bảng giá nhanh của các danh mục'),
+    new SlashCommandBuilder()
+      .setName('xoamuc')
+      .setDescription('[Quản lý] Xóa bớt mục dịch vụ tự tạo khỏi bảng giá')
+  ].map(cmd => cmd.toJSON());
+
+  try {
+    await client.application.commands.set(slashCommands);
+    console.log('Da dang ky Slash Commands (/banggia, /themmuc, /suagia, /xoamuc) thanh cong!');
+  } catch (e) {
+    console.error('Loi dang ky Slash Commands:', e);
+  }
 });
+
 client.on('messageCreate', async (message) => {
-try {
-if (message.author.bot && message.channel.id !== CONFIG.LOG_BANK_ID) return;
-if (checkStaff(message.member)) {
-if (message.content === '!banggia') await sendMainBanggia(message.channel);
-if (message.content === '!themmuc') await message.reply(buildThemMucPayload());
-if (message.content === '!suagia') await message.reply(buildSuaGiaPayload());
-if (message.content === '!xoamuc') await message.reply(buildXoaMucPayload());
-}
-if (message.channel.id === CONFIG.LOG_BANK_ID && message.content.includes('BUFF')) {
-const match = message.content.match(/BUFF(\d{5})/);
-if (match) {
-const maGD = match[1];
-const order = pendingOrders.get(maGD);
-if (order) {
-const ticketChannel = await client.channels.fetch(order.channelId).catch(() => null);
-if (ticketChannel) {
-const moneyMatch = message.content.match(/([0-9.,]{4,})\s*(VND|VNĐ|đ|d)/i);
-let receivedAmount = order.total;
-if (moneyMatch) {
-const parsed = parseInt(moneyMatch[1].replace(/[.,]/g, ''));
-if (!isNaN(parsed) && parsed > 0) receivedAmount = parsed;
-}
-if (receivedAmount < order.total) {
-const thieu = order.total - receivedAmount;
-const warnEmbed = new EmbedBuilder()
-.setTitle('⚠️ PHÁT HIỆN CHUYỂN KHOẢN THIẾU TIỀN!')
-.setDescription(
-'Hệ thống ghi nhận giao dịch cho mã BUFF' + maGD + ' nhưng số tiền chưa đủ:\n\n' +
-'• Giá trị đơn hàng: ' + order.total + ' VNĐ\n' +
-'• Thực nhận từ Timo: ' + receivedAmount + ' VNĐ\n' +
+  try {
+    if (message.author.bot && message.channel.id !== CONFIG.LOG_BANK_ID) return;
+
+    if (checkStaff(message.member)) {
+      if (message.content === '!banggia') await sendMainBanggia(message.channel);
+      if (message.content === '!themmuc') await message.reply(buildThemMucPayload());
+      if (message.content === '!suagia') await message.reply(buildSuaGiaPayload());
+      if (message.content === '!xoamuc') await message.reply(buildXoaMucPayload());
+    }
+
+    if (message.channel.id === CONFIG.LOG_BANK_ID && message.content.includes('BUFF')) {
+      const match = message.content.match(/BUFF(\d{5})/);
+      if (match) {
+        const maGD = match[1];
+        const order = pendingOrders.get(maGD);
+
+        if (order) {
+          const ticketChannel = await client.channels.fetch(order.channelId).catch(() => null);
+          if (ticketChannel) {
+            const moneyMatch = message.content.match(/([0-9.,]{4,})\s*(VND|VNĐ|đ|d)/i);
+            let receivedAmount = order.total;
+            if (moneyMatch) {
+              const parsed = parseInt(moneyMatch[1].replace(/[.,]/g, ''));
+              if (!isNaN(parsed) && parsed > 0) receivedAmount = parsed;
+            }
+
+            if (receivedAmount < order.total) {
+              const thieu = order.total - receivedAmount;
+              const warnEmbed = new EmbedBuilder()
+                .setTitle('⚠️ PHÁT HIỆN CHUYỂN KHOẢN THIẾU TIỀN!')
+                .setDescription(
+                  'Hệ thống ghi nhận giao dịch cho mã `BUFF' + maGD + '` nhưng số tiền chưa đủ:\n\n' +
+                  '• **Giá trị đơn hàng:** `' + order.total + '` VNĐ\n' +
+                  '• **Thực nhận từ Timo:** `' + receivedAmount + '` VNĐ\n' +
 '• Còn thiếu: ' + thieu + ' VNĐ\n\n' +
 '👉 Khách vui lòng chuyển bổ sung đúng số tiền còn thiếu kèm nội dung BUFF' + maGD + ' hoặc chờ Admin hỗ trợ!'
 )
