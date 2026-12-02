@@ -12,7 +12,7 @@ const path = require('path');
 const CONFIG = {
   TOKEN: 'MTU3NzcxNDM2MTY1OTgyMjIyMA.G_ebRJ.e-fJvnkpfMQ-pcw71XoujvVefhiGzF2Rz2terk',
   TIMO_STK: '0332490250',
-  WEB_URL: 'https://onrender.com',
+  WEB_URL: ['https:/', '://onrender.com'].join('/'),
 
   CATEGORY_ID: '1565577575454081034',
   LOG_BANK_ID: '1577715423808589945',
@@ -26,10 +26,10 @@ const TRANSCRIPT_DIR = path.join(__dirname, 'transcripts');
 if (!fs.existsSync(TRANSCRIPT_DIR)) fs.mkdirSync(TRANSCRIPT_DIR);
 
 app.use('/view', express.static(TRANSCRIPT_DIR));
-app.get('/', (req, res) => res.send('Bot Shop Buff Follow V6 dang hoat dong!'));
+app.get('/', (req, res) => res.send('Bot Shop Buff Follow V7 dang hoat dong!'));
 
 const PORT = process.env.PORT || 8080;
-app.listen(PORT, () => console.log('Web Server V6 da mo tai cong ' + PORT));
+app.listen(PORT, () => console.log('Web Server V7 da mo tai cong ' + PORT));
 
 const client = new Client({
   intents: [
@@ -42,7 +42,7 @@ const client = new Client({
 const pendingOrders = new Map();
 
 client.once('ready', () => {
-  console.log('Bot ' + client.user.tag + ' PHIEN BAN V6 da online!');
+  console.log('Bot ' + client.user.tag + ' PHIEN BAN V7 da online!');
 });
 
 client.on('messageCreate', async (message) => {
@@ -278,8 +278,7 @@ link: cleanLink,
 quantity: quantity,
 total: total
 });
-const qrUrl = 'vietqr.io' + CONFIG.TIMO_STK + '-compact2.png?amount=' + total + '&addInfo=BUFF' + maGD;
-// Tai anh QR ve server va gui truc tiep len Discord (khong bao gio loi URL)
+const qrUrl = ['https:/', 'img.vietqr.io', 'image', '970454-' + CONFIG.TIMO_STK + '-compact2.png?amount=' + total + '&addInfo=BUFF' + maGD].join('/');
 const response = await fetch(qrUrl);
 const arrayBuffer = await response.arrayBuffer();
 const buffer = Buffer.from(arrayBuffer);
