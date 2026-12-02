@@ -49,6 +49,22 @@ const DEFAULT_PRICES = {
     '♡ “Không bù lượt” / “Không bảo hành”: Không hỗ trợ bù khi số lượng giảm.\n' +
     '♡ Hỗ trợ tài khoản Facebook chưa được xác nhận; khách vui lòng hỏi trước khi đặt.\n' +
     '♡ Giá tính trên 1.000 lượt (K = 1.000đ).',
+
+  fb_friend:
+    '╭━━━ ୨୧ ━━━╮\n𝐅𝐀𝐂𝐄𝐁𝐎𝐎𝐊 𝐀𝐃𝐃 𝐅𝐑𝐈𝐄𝐍𝐃𝐒\n╰━━━ ୨୧ ━━━╯\n\n' +
+    '**୨୧・𝐒𝐄𝐑𝐕𝐈𝐂𝐄 𝟏 ꒰ 🇻🇳 ꒱ TĂNG KẾT BẠN VIỆT NAM**\n' +
+    '✦ **Giá:** 500đ\n' +
+    '✦ **Tốc độ:** Lên ngay sau khi cài • **Bảo hành:** 30 ngày\n' +
+    '✦ **Hủy đơn / hoàn tiền:** Có • **Hỗ trợ đè đơn:** Có\n' +
+    '✦ **Định dạng:** Link • **Có thể lên thiếu:** 5–7%\n' +
+    '✦ **Điều kiện:** Tắt nút theo dõi, mở nút kết bạn và tắt chế độ chuyên nghiệp trước khi cài.\n\n' +
+    '**୨୧・𝐒𝐄𝐑𝐕𝐈𝐂𝐄 𝟐 — 𝐒𝐈𝐄̂𝐔 𝐍𝐇𝐀𝐍𝐇 ꒰ ⚡ ꒱ TĂNG LỜI MỜI KẾT BẠN**\n' +
+    '✦ **Giá:** 1.000đ\n' +
+    '✦ **Giới hạn:** Tối đa 20K/user/ngày • **Bảo hành:** Có\n' +
+    '✦ **Hủy đơn / hoàn tiền:** Có • **Đặc điểm:** Cài là chạy (Đề xuất sử dụng)\n\n' +
+    '━━━━━━━━━━━━━━━━━━\n**୨୧・𝐋𝐔̛𝐔 𝐘́ 𝐊𝐇𝐈 𝐋𝐄̂𝐍 𝐃𝐎̛𝐍**\n' +
+    '♡ Đơn từ **3.000.000đ**: Inbox Admin để nhận ưu đãi **giảm 10%**.\n' +
+    '♡ Đọc kỹ điều kiện trước khi đặt đơn tại <#' + CONFIG.RULE_CHANNEL_ID + '> để tránh lỗi.',
   tiktok:
     '╭━━━ ୨୧ ━━━╮\n𝐓𝐈𝐊𝐓𝐎𝐊 𝐏𝐑𝐈𝐂𝐄𝐋𝐈𝐒𝐓\n╰━━━ ୨୧ ━━━╯\n\n' +
     '**୨୧ 01. ▶️ TĂNG VIEW**\n' +
@@ -114,6 +130,7 @@ const DEFAULT_PRICES = {
     '♡ **Thích bình luận video / Shorts:** 38.000đ / 1K\n\n' +
     '━━━━━━━━━━━━━━━━━━\n**୨୧ LƯU Ý:** Các gói không ghi rõ bảo hành đều không hỗ trợ bù lượt khi tụt. Giá tính trên 1.000 lượt (K = 1.000đ).'
 };
+
 const STORE_FILE = path.join(__dirname, 'sachi_store.json');
 function loadStore() {
   try {
@@ -498,7 +515,7 @@ const htmlContent = await discordTranscripts.createTranscript(interaction.channe
 const safeChannelName = interaction.channel.name.replace(/[^a-zA-Z0-9-_]/g, '');
 const fileName = (safeChannelName || 'don') + '-' + Date.now() + '.html';
 fs.writeFileSync(path.join(TRANSCRIPT_DIR, fileName), htmlContent);
-let baseUrl = process.env.RENDER_EXTERNAL_URL || 'onrender.com';
+let baseUrl = process.env.RENDER_EXTERNAL_URL || 'https://onrender.com';
 if (baseUrl.endsWith('/')) baseUrl = baseUrl.slice(0, -1);
 const viewUrl = baseUrl + '/view/' + fileName;
 const logEmbed = new EmbedBuilder().setTitle('📑 LƯU TRỮ GIAO DỊCH HOÀN TẤT').addFields({ name: '📂 Kênh đơn hàng', value: interaction.channel.name, inline: true }, { name: '👮 Người đóng đơn', value: interaction.user.toString(), inline: true }, { name: '⏰ Thời gian đóng', value: '<t:' + Math.floor(Date.now() / 1000) + ':F>', inline: false }).setColor(0x5865F2);
@@ -539,18 +556,3 @@ else await interaction.editReply({ content: '❌ Chi tiết lỗi: ' + err.messa
 }
 });
 client.login(CONFIG.TOKEN);
-  fb_friend:
-    '╭━━━ ୨୧ ━━━╮\n𝐅𝐀𝐂𝐄𝐁𝐎𝐎𝐊 𝐀𝐃𝐃 𝐅𝐑𝐈𝐄𝐍𝐃𝐒\n╰━━━ ୨୧ ━━━╯\n\n' +
-    '**୨୧・𝐒𝐄𝐑𝐕𝐈𝐂𝐄 𝟏 ꒰ 🇻🇳 ꒱ TĂNG KẾT BẠN VIỆT NAM**\n' +
-    '✦ **Giá:** 500đ\n' +
-    '✦ **Tốc độ:** Lên ngay sau khi cài • **Bảo hành:** 30 ngày\n' +
-    '✦ **Hủy đơn / hoàn tiền:** Có • **Hỗ trợ đè đơn:** Có\n' +
-    '✦ **Định dạng:** Link • **Có thể lên thiếu:** 5–7%\n' +
-    '✦ **Điều kiện:** Tắt nút theo dõi, mở nút kết bạn và tắt chế độ chuyên nghiệp trước khi cài.\n\n' +
-    '**୨୧・𝐒𝐄𝐑𝐕𝐈𝐂𝐄 𝟐 — 𝐒𝐈𝐄̂𝐔 𝐍𝐇𝐀𝐍𝐇 ꒰ ⚡ ꒱ TĂNG LỜI MỜI KẾT BẠN**\n' +
-    '✦ **Giá:** 1.000đ\n' +
-    '✦ **Giới hạn:** Tối đa 20K/user/ngày • **Bảo hành:** Có\n' +
-    '✦ **Hủy đơn / hoàn tiền:** Có • **Đặc điểm:** Cài là chạy (Đề xuất sử dụng)\n\n' +
-    '━━━━━━━━━━━━━━━━━━\n**୨୧・𝐋𝐔̛𝐔 𝐘́ 𝐊𝐇𝐈 𝐋𝐄̂𝐍 𝐃𝐎̛𝐍**\n' +
-    '♡ Đơn từ **3.000.000đ**: Inbox Admin để nhận ưu đãi **giảm 10%**.\n' +
-    '♡ Đọc kỹ điều kiện trước khi đặt đơn tại <#' + CONFIG.RULE_CHANNEL_ID + '> để tránh lỗi.',
