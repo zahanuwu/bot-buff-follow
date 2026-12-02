@@ -604,36 +604,45 @@ await processOrderPaid(order, maGD, order.total, 'Duyệt thủ công bởi ' + 
 }
       if (interaction.customId.startsWith('open_form_')) {
         const key = interaction.customId.replace('open_form_', '').slice(0, 50);
-        const modal = new ModalBuilder()
-          .setCustomId('submit_' + key)
-          .setTitle('TAO DON SACHI SERVICE');
-        modal.addComponents(
-          new ActionRowBuilder().addComponents(
-            new TextInputBuilder()
-              .setCustomId('pkg_input')
-              .setLabel('Ten goi & So luong muon buff')
-              .setPlaceholder('VD: Follow TikTok Viet - 1000 fl')
-              .setStyle(TextInputStyle.Short)
-              .setRequired(true)
-          ),
-          new ActionRowBuilder().addComponents(
-            new TextInputBuilder()
-              .setCustomId('link_input')
-              .setLabel('Dan Link can buff')
-              .setPlaceholder('https://...')
-              .setStyle(TextInputStyle.Short)
-              .setRequired(true)
-          ),
-          new ActionRowBuilder().addComponents(
-            new TextInputBuilder()
-              .setCustomId('money_input')
-              .setLabel('Tong tien can thanh toan (VND)')
-              .setPlaceholder('VD: 20000')
-              .setStyle(TextInputStyle.Short)
-              .setRequired(true)
-          )
-        );
-        return await interaction.showModal(modal);
+        return await interaction.showModal({
+          custom_id: 'submit_' + key,
+          title: 'TẠO ĐƠN SACHI SERVICE',
+          components: [
+            {
+              type: 1,
+              components: [{
+                type: 4,
+                custom_id: 'pkg_input',
+                label: 'Tên gói & Số lượng muốn buff',
+                placeholder: 'VD: Follow TikTok Việt - 1000 fl',
+                style: 1,
+                required: true
+              }]
+            },
+            {
+              type: 1,
+              components: [{
+                type: 4,
+                custom_id: 'link_input',
+                label: 'Dán Link cần buff',
+                placeholder: 'https://...',
+                style: 1,
+                required: true
+              }]
+            },
+            {
+              type: 1,
+              components: [{
+                type: 4,
+                custom_id: 'money_input',
+                label: 'Tổng tiền cần thanh toán (VNĐ)',
+                placeholder: 'VD: 20000',
+                style: 1,
+                required: true
+              }]
+            }
+          ]
+        });
       }
 if (interaction.customId === 'dong_kenh') {
 if (!checkStaff(interaction.member)) return interaction.reply({ content: '❌ Chỉ Chủ Shop hoặc Support mới có quyền đóng kênh này!', ephemeral: true });
