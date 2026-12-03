@@ -1351,20 +1351,30 @@ const unitQtyRaw = interaction.fields.getTextInputValue('unit_and_qty').trim();
 const rawLink = interaction.fields.getTextInputValue('target_link').trim();
 const vCode = (interaction.fields.getTextInputValue('voucher_code') || '').trim().toUpperCase();
 const giftNote = (interaction.fields.getTextInputValue('gift_note') || '').trim();
-let baseTotal = 0;
-let qtyLabel = '';
-if (unitQtyRaw.toLowerCase().includes('x') || unitQtyRaw.includes('')) {
-const parts = unitQtyRaw.toLowerCase().split(/[x]/).map(s => parseInt(s.replace(/\D/g, ''), 10) || 0);
-if (parts[0] > 0 && parts[1] > 0) {
-baseTotal = Math.ceil((parts[0] * parts[1]) / 1000);
-qtyLabel = ' (' + parts[1].toLocaleString('vi-VN') + ' lượt)';
-}
-} else {
-baseTotal = parseInt(unitQtyRaw.replace(/\D/g, ''), 10) || 0;
-}
-if (baseTotal < 1000) {
-return interaction.reply({ content: '❌ Số tiền không hợp lệ (tối thiểu 1.000đ). Vui lòng nhập theo dạng 18000 x 2000 hoặc nhập thẳng tổng tiền!', ephemeral: true });
-}
+        const parseMoneyVN = (str) => {
+          const s = str.trim().toLowerCase().replace(/,/g, '.');
+          const matchK = s.match(/^(\d+(\.\d+)?)\s*k\b/);
+          if (matchK) return Math.round(parseFloat(matchK[1]) * 1000);
+          return parseInt(s.replace(/\D/g, ''), 10) || 0;
+        };
+
+        let baseTotal = 0;
+        let qtyLabel = '';
+        if (unitQtyRaw.toLowerCase().includes('x') || unitQtyRaw.includes('*')) {
+          const rawParts = unitQtyRaw.split(/[x*]/i);
+          const unitPrice = parseMoneyVN(rawParts[0] || '0');
+          const qtyVal = parseMoneyVN(rawParts[1] || '0');
+          if (unitPrice > 0 && qtyVal > 0) {
+            baseTotal = Math.ceil((unitPrice * qtyVal) / 1000);
+            qtyLabel = ' (' + qtyVal.toLocaleString('vi-VN') + ' lượt)';
+          }
+        } else {
+          baseTotal = parseMoneyVN(unitQtyRaw);
+        }
+
+        if (baseTotal < 1000) {
+          return interaction.reply({ content: '❌ Số tiền không hợp lệ (tối thiểu `1.000đ`). Vui lòng nhập theo dạng `18000 x 2000` hoặc nhập thẳng tổng tiền (VD: `3000` hoặc `3k`)!', ephemeral: true });
+        }
         if (rawLink.toUpperCase().startsWith('GIOHANG')) {
           const cleanLink = rawLink.replace(/^GIOHANG[:\s-]*/i, '').trim() || 'Không yêu cầu Link/UID';
           const cart = userCarts.get(interaction.user.id) || [];
