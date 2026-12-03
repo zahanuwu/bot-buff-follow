@@ -1417,18 +1417,18 @@ margin: 2,
 color: { dark: '#000000', light: '#FFFFFF' }
 });
 const giftLine = giftNote ? '• Tặng hộ / Lời nhắn: ' + giftNote + '\n' : '';
-const qrEmbed = new EmbedBuilder()
-.setTitle('💳 THANH TOÁN TỰ ĐỘNG — SACHI SERVICE (TIMO)')
-.setDescription(
-'• Gói dịch vụ: ' + serviceName + '\n' +
-'• Link nhận buff: ' + rawLink + '\n' +
-giftLine +
-'• Ngân hàng: Timo (BVBank)\n' +
-'• Số tài khoản: ' + CONFIG.TIMO_STK + '\n' +
-'• Số tiền cần CK: ' + total + ' VNĐ\n' +
-'• Nội dung CK: BUFF' + maGD + '\n\n' +
-'⚠️ Quét mã QR bên dưới (đã điền sẵn tiền & nội dung) hoặc chạm vào các ô xám để copy!'
-)
+  const qrEmbed = new EmbedBuilder()
+    .setTitle('💳 THANH TOÁN TỰ ĐỘNG — SACHI SERVICE (TIMO)')
+    .setDescription(
+      '• **Gói dịch vụ:** `' + serviceName + '`\n' +
+      '• **Link nhận buff:** `' + rawLink + '`\n' +
+      giftLine +
+      '• **Ngân hàng:** `Timo (BVBank)`\n' +
+      '• **Số tài khoản:** `' + CONFIG.TIMO_STK + '`\n' +
+      '• **Số tiền cần CK:** `' + total.toLocaleString('vi-VN') + 'đ`\n' +
+      '• **Nội dung CK:** `BUFF' + maGD + '`\n\n' +
+      '⚠️ Quét mã QR bên dưới (đã điền sẵn tiền & nội dung) hoặc chạm vào các ô xám để copy!'
+    )
 .setImage('attachment://sachi-qr.png')
 .setThumbnail(CONFIG.BANK_IMAGE_URL)
 .setFooter({ text: '・୨ৎ・SACHI SERVICE・୨ৎ・' })
