@@ -274,14 +274,14 @@ const TRANSCRIPT_DIR = path.join(__dirname, 'transcripts');
 if (!fs.existsSync(TRANSCRIPT_DIR)) fs.mkdirSync(TRANSCRIPT_DIR, { recursive: true });
 
 app.get('/', (req, res) => res.send('Sachi Service Bot V22 is Running!'));
-app.get('/view/:fileName', (req, res) => {
-  const safeName = path.basename(req.params.fileName);
-  const filePath = path.join(TRANSCRIPT_DIR, safeName);
+app.get('/bill/:code', (req, res) => {
+  const safeCode = req.params.code.replace(/[^a-zA-Z0-9-]/g, '');
+  const filePath = path.join(TRANSCRIPT_DIR, safeCode + '.html');
   if (fs.existsSync(filePath)) {
     res.setHeader('Content-Type', 'text/html; charset=utf-8');
     res.sendFile(filePath);
   } else {
-    res.status(404).send('<h3>Khong tim thay lich su don hang nay!</h3>');
+    res.status(404).send('<h3>Không tìm thấy lịch sử giao dịch này!</h3>');
   }
 });
 
@@ -1165,7 +1165,8 @@ content: '🎰 KẾT QUẢ QUAY THƯỞNG: Chúc mừng <@' + interaction.user.i
         const histOrder = STORE.ordersHistory[maGD];
         await interaction.reply('🔒 Đang lưu lịch sử giao dịch và gửi phiếu hoàn thành cho khách...');
 
-        const fileName = interaction.channel.name + '-' + Date.now() + '.html';
+                const billCode = 'BUFF' + maGD;
+        const fileName = billCode + '.html';
         let attachment = null;
         let viewRow = null;
 
@@ -1179,9 +1180,9 @@ content: '🎰 KẾT QUẢ QUAY THƯỞNG: Chúc mừng <@' + interaction.user.i
           });
           fs.writeFileSync(path.join(TRANSCRIPT_DIR, fileName), attachment.attachment);
           const renderDomain = process.env.RENDER_EXTERNAL_URL || ('http://localhost:' + PORT);
-          const viewUrl = renderDomain + '/view/' + fileName;
+          const viewUrl = renderDomain + '/bill/' + billCode;
           viewRow = new ActionRowBuilder().addComponents(
-            new ButtonBuilder().setLabel('🌐 Xem Lịch Sử Giao Dịch (Web)').setStyle(ButtonStyle.Link).setURL(viewUrl)
+            new ButtonBuilder().setLabel('🌐 Xem Hóa Đơn (' + billCode + ')').setStyle(ButtonStyle.Link).setURL(viewUrl)
           );
         } catch (transErr) {
           console.error('Lỗi tạo file HTML transcript:', transErr);
