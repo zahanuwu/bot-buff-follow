@@ -1420,10 +1420,10 @@ saveStore();
 } else if (vCode) {
 return interaction.reply({ content: '❌ Mã giảm giá ' + vCode + ' không tồn tại! Hãy xóa trống ô này hoặc nhập mã đúng.', ephemeral: true });
 }
-return await createOrderTicketAndQR(interaction, pkgName + qtyLabel + discountNote, rawLink, finalTotal, giftNote, false);
-}
-}
-} catch (err) {
+        return await createOrderTicketAndQR(interaction, pkgName + qtyLabel + discountNote, rawLink, finalTotal, giftNote, false);
+      }
+    }
+  } catch (err) {
 console.error('Chi tiet loi V22:', err);
 if (!interaction.replied && !interaction.deferred) {
 await interaction.reply({ content: '❌ Lỗi xử lý: ' + err.message, ephemeral: true }).catch(() => {});
