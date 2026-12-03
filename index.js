@@ -1151,68 +1151,83 @@ return interaction.reply({
 content: '🎰 KẾT QUẢ QUAY THƯỞNG: Chúc mừng <@' + interaction.user.id + '> trúng ' + win.label + ' (' + extraMsg + ') — Bot đã gửi chi tiết vào tin nhắn riêng (DM) của bạn!'
 });
 }
-if (interaction.customId.startsWith('duyet_tay_')) {
-if (!checkStaff(interaction.member)) return interaction.reply({ content: '⛔ Chỉ Admin/Support mới duyệt được!', ephemeral: true });
-const maGD = interaction.customId.replace('duyet_tay_', '');
-const order = pendingOrders.get(maGD);
-if (!order) return interaction.reply({ content: '⚠️ Đơn đã duyệt hoặc không tồn tại.', ephemeral: true });
-await processOrderPaid(order, maGD, order.total, 'Duyệt tay bởi ' + interaction.user.username);
-return interaction.reply({ content: '✅ Đã duyệt thủ công thành công!', ephemeral: true });
-}
+            if (interaction.customId.startsWith('duyet_tay_')) {
+        if (!checkStaff(interaction.member)) return interaction.reply({ content: '⛔ Chỉ Admin/Support mới duyệt được!', ephemeral: true });
+        const maGD = interaction.customId.replace('duyet_tay_', '');
+        const order = pendingOrders.get(maGD);
+        if (!order) return interaction.reply({ content: '⚠️ Đơn đã duyệt hoặc không tồn tại.', ephemeral: true });
+        await processOrderPaid(order, maGD, order.total, 'Duyệt tay bởi ' + interaction.user.username);
+        return interaction.reply({ content: '✅ Đã duyệt thủ công thành công!', ephemeral: true });
+      }
+      if (interaction.customId.startsWith('dong_kenh_')) {
+        if (!checkStaff(interaction.member)) return interaction.reply({ content: '⛔ Chỉ Admin/Support mới đóng được!', ephemeral: true });
+        const maGD = interaction.customId.replace('dong_kenh_', '');
+        const histOrder = STORE.ordersHistory[maGD];
+        await interaction.reply('🔒 Đang lưu lịch sử giao dịch và gửi phiếu hoàn thành cho khách...');
+
+        const fileName = interaction.channel.name + '-' + Date.now() + '.html';
+        let attachment = null;
+        let viewRow = null;
+
+        try {
+          attachment = await discordTranscripts.createTranscript(interaction.channel, {
+            limit: -1,
+            returnType: 'attachment',
+            filename: fileName,
+            saveImages: false,
+            poweredBy: false
+          });
+          fs.writeFileSync(path.join(TRANSCRIPT_DIR, fileName), attachment.attachment);
+          const renderDomain = process.env.RENDER_EXTERNAL_URL || ('http://localhost:' + PORT);
+          const viewUrl = renderDomain + '/view/' + fileName;
+          viewRow = new ActionRowBuilder().addComponents(
+            new ButtonBuilder().setLabel('🌐 Xem Lịch Sử Giao Dịch (Web)').setStyle(ButtonStyle.Link).setURL(viewUrl)
+          );
+        } catch (transErr) {
+          console.error('Lỗi tạo file HTML transcript:', transErr);
+        }
+
+        const transChannel = await client.channels.fetch(CONFIG.TRANSCRIPT_CHANNEL_ID).catch(() => null);
+        if (transChannel) {
+          const logSummary = histOrder
+            ? '\n• **Khách:** <@' + histOrder.userId + '> | **Gói:** ' + histOrder.serviceName + ' (`' + histOrder.total.toLocaleString('vi-VN') + 'đ`)\n• **Link/UID:** `' + histOrder.link + '`'
+            : '';
+          const payload = {
+            content: '📁 **LỊCH SỬ ĐƠN HOÀN THÀNH:** `' + interaction.channel.name + '` | Duyệt đóng bởi <@' + interaction.user.id + '>' + logSummary
+          };
+          if (attachment) payload.files = [attachment];
+          if (viewRow) payload.components = [viewRow];
+          await transChannel.send(payload).catch(e => console.error('Lỗi gửi kênh transcript:', e));
+        }
+
+        if (histOrder && histOrder.userId) {
+          const thankCode = createAutoVoucher('THANK5-', 'percent', 5, 1, histOrder.userId);
+          const dmPayload = {
+            embeds: [
+              new EmbedBuilder()
+                .setTitle('🎀 ĐƠN HÀNG CỦA BABY ĐÃ HOÀN THÀNH!')
+                .setDescription(
+                  'Cảm ơn baby đã tin tưởng và ủng hộ **Sachi Service**!\n\n' +
+                  '• **Mã đơn:** `BUFF' + maGD + '`\n' +
+                  '• **Gói dịch vụ:** `' + histOrder.serviceName + '`\n' +
+                  '• **Link / UID:** `' + histOrder.link + '`\n\n' +
+                  '🎟️ **Quà tri ân đơn tiếp theo:** Mã giảm **5%** (`' + thankCode + '`)\n' +
+                  '📄 Baby có thể bấm nút bên dưới để xem lại toàn bộ lịch sử giao dịch bất cứ lúc nào nha!'
+                )
+                .setColor(0xf8c8dc)
+            ]
+          };
+          if (viewRow) dmPayload.components = [viewRow];
+          await sendSafeDM(histOrder.userId, dmPayload);
+        }
+
+        setTimeout(() => interaction.channel.delete().catch(() => {}), 3000);
+        return;
+      }
 if (interaction.customId === 'khach_huy_don') {
 await interaction.reply('❌ Đơn đã hủy. Phòng sẽ tự đóng sau 5 giây...');
 setTimeout(() => interaction.channel.delete().catch(() => {}), 5000);
 return;
-}
-if (interaction.customId.startsWith('dong_kenh_')) {
-if (!checkStaff(interaction.member)) return interaction.reply({ content: '⛔ Chỉ Admin/Support mới đóng được!', ephemeral: true });
-const maGD = interaction.customId.replace('dong_kenh_', '');
-const histOrder = STORE.ordersHistory[maGD];
-await interaction.reply('🔒 Đang lưu lịch sử giao dịch và gửi phiếu hoàn thành cho khách...');
-const fileName = interaction.channel.name + '-' + Date.now() + '.html';
-const attachment = await discordTranscripts.createTranscript(interaction.channel, {
-limit: -1,
-returnType: 'attachment',
-filename: fileName,
-saveImages: true,
-poweredBy: false
-});
-fs.writeFileSync(path.join(TRANSCRIPT_DIR, fileName), attachment.attachment);
-const renderDomain = process.env.RENDER_EXTERNAL_URL || ('http://localhost:' + PORT);
-const viewUrl = renderDomain + '/view/' + fileName;
-const viewRow = new ActionRowBuilder().addComponents(
-new ButtonBuilder().setLabel('🌐 Xem Lịch Sử Giao Dịch (Web)').setStyle(ButtonStyle.Link).setURL(viewUrl)
-);
-const transChannel = await client.channels.fetch(CONFIG.TRANSCRIPT_CHANNEL_ID).catch(() => null);
-if (transChannel) {
-await transChannel.send({
-content: '📁 LỊCH SỬ ĐƠN HOÀN THÀNH: ' + interaction.channel.name + ' | Duyệt đóng bởi <@' + interaction.user.id + '>',
-files: [attachment],
-components: [viewRow]
-});
-}
-if (histOrder && histOrder.userId) {
-const thankCode = createAutoVoucher('THANK5-', 'percent', 5, 1, histOrder.userId);
-await sendSafeDM(histOrder.userId, {
-embeds: [
-new EmbedBuilder()
-.setTitle('🎀 ĐƠN HÀNG CỦA BABY ĐÃ HOÀN THÀNH!')
-.setDescription(
-'Cảm ơn baby đã tin tưởng và ủng hộ Sachi Service!\n\n' +
-'• Mã đơn: BUFF' + maGD + '\n' +
-'• Gói dịch vụ: ' + histOrder.serviceName + '\n' +
-'• Link buff: ' + histOrder.link + '\n\n' +
-'🎟️ Quà tri ân đơn tiếp theo: Mã giảm 5% (' + thankCode + ')\n' +
-'📄 Baby có thể bấm nút bên dưới để xem lại toàn bộ lịch sử giao dịch bất cứ lúc nào nha!'
-)
-.setColor(0xf8c8dc)
-],
-components: [viewRow]
-});
-}
-setTimeout(() => interaction.channel.delete().catch(() => {}), 3000);
-return;
-}
 }
 // 4. XỬ LÝ FORM MODAL
 if (interaction.isModalSubmit()) {
