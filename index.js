@@ -437,9 +437,10 @@ function buildShopComponents() {
   rows.push(
     new ActionRowBuilder().addComponents(
       new ButtonBuilder().setCustomId('btn_tu_van').setLabel('💡 Gợi Ý Gói').setStyle(ButtonStyle.Primary),
-      new ButtonBuilder().setCustomId('btn_tinh_tien').setLabel('🧮 Tính Giá Nhanh').setStyle(ButtonStyle.Secondary),
+      new ButtonBuilder().setCustomId('btn_tinh_tien').setLabel('🧮 Tính Giá').setStyle(ButtonStyle.Secondary),
       new ButtonBuilder().setCustomId('btn_xem_gio').setLabel('🛍️ Giỏ Hàng').setStyle(ButtonStyle.Success),
-      new ButtonBuilder().setCustomId('btn_bao_hanh').setLabel('🛠️ Bảo Hành / Lỗi').setStyle(ButtonStyle.Danger)
+      new ButtonBuilder().setCustomId('btn_check_link').setLabel('🔍 Check Link/UID').setStyle(ButtonStyle.Secondary),
+      new ButtonBuilder().setCustomId('btn_bao_hanh').setLabel('🛠️ Bảo Hành').setStyle(ButtonStyle.Danger)
     )
   );
 
@@ -999,7 +1000,16 @@ return interaction.reply({ content: '✅ Đã duyệt giả lập đơn BUFF' + 
             .addOptions(listTips.slice(0, 25).map(t => ({ label: t.label.slice(0, 100), value: t.id, emoji: t.emoji || '🗑️' })))
         );
         return interaction.reply({ content: '🗑️ **CHỌN MỤC TƯ VẤN MUỐN XÓA:**', components: [menu], ephemeral: true });
-      }
+      }    if (interaction.customId === 'btn_check_link') {
+      return await openModalDirect(interaction, {
+        custom_id: 'modal_check_link',
+        title: 'KIỂM TRA ĐỊNH DẠNG LINK / UID',
+        components: [
+          { type: 1, components: [{ type: 4, custom_id: 'check_input', label: 'Dán Link MXH hoặc UID Game cần kiểm tra', placeholder: 'VD: https://tiktok.com hoặc UID 123456789', style: 1, required: true }] }
+        ]
+      });
+    }
+
 
       if (interaction.customId === 'btn_tinh_tien') {
         return await openModalDirect(interaction, {
@@ -1079,7 +1089,7 @@ title: 'TẠO ĐƠN & TỰ TÍNH GIÁ',
 components: [
 { type: 1, components: [{ type: 4, custom_id: 'pkg_name', label: 'Tên gói muốn buff', placeholder: 'VD: Tim TikTok Việt Nam', style: 1, required: true }] },
 { type: 1, components: [{ type: 4, custom_id: 'unit_and_qty', label: 'Đơn giá/1K & Số lượng (VD: 18000 x 2000)', placeholder: 'Nhập: 18000 x 2000 (hoặc nhập thẳng tổng tiền)', style: 1, required: true }] },
-{ type: 1, components: [{ type: 4, custom_id: 'target_link', label: 'Dán Link cần buff (hoặc ghi GIOHANG)', placeholder: 'https://...', style: 1, required: true }] },
+{ type: 1, components: [{ type: 4, custom_id: 'target_link', label: 'Link / UID Game / ID (hoặc ghi GIOHANG)', placeholder: 'Link MXH, UID LQ/FF, ID TikTok hoặc ghi Khong can link', style: 1, required: true }] },
 { type: 1, components: [{ type: 4, custom_id: 'voucher_code', label: 'Mã Voucher giảm giá (hoặc ghi DUNGXU)', placeholder: 'Bỏ trống nếu không có', style: 1, required: false }] },
 { type: 1, components: [{ type: 4, custom_id: 'gift_note', label: 'Tặng hộ bạn bè / Ghi chú (nếu có)', placeholder: 'VD: Tặng @BanBe - Chúc mừng sinh nhật!', style: 1, required: false }] }
 ]
@@ -1224,6 +1234,21 @@ saveStore();
 }
 return interaction.reply({ content: '✅ Đã cập nhật mục tư vấn thành công!', ephemeral: true });
 }
+        if (interaction.customId === 'modal_check_link') {
+        const val = interaction.fields.getTextInputValue('check_input').trim();
+        let resultMsg = '';
+        if (isValidSocialLink(val)) {
+          resultMsg = '✅ **Link Mạng Xã Hội hợp lệ!**\n• **Link:** `' + val + '`\n• **Lưu ý:** Đảm bảo tài khoản/bài viết đang bật **Công khai (Public)** trước khi đặt đơn nha!';
+        } else if (/^\d{5,20}$/.test(val)) {
+          resultMsg = '🎮 **UID Game / ID hợp lệ!**\n• **Mã UID/ID:** `' + val + '`\n• **Lưu ý:** Kiểm tra kỹ từng chữ số UID (Liên Quân / Free Fire / TikTok ID) để tránh buff nhầm tài khoản khác!';
+        } else {
+          resultMsg = 'ℹ️ **Dữ liệu đã ghi nhận:** `' + val + '`\n• Nếu đây là **ID TikTok / Tên tài khoản nạp Xu / Ghi chú dịch vụ**, bạn có thể dán thẳng nội dung này vào ô đặt đơn bình thường nhé!';
+        }
+        return interaction.reply({
+          embeds: [new EmbedBuilder().setTitle('🔍 KẾT QUẢ KIỂM TRA LINK / UID').setDescription(resultMsg).setColor(0xf8c8dc)],
+          ephemeral: true
+        });
+      }
 if (interaction.customId === 'modal_calc_price') {
 const unit = parseInt(interaction.fields.getTextInputValue('calc_unit_price').replace(/\D/g, ''), 10) || 0;
 const qty = parseInt(interaction.fields.getTextInputValue('calc_qty').replace(/\D/g, ''), 10) || 0;
@@ -1306,19 +1331,18 @@ baseTotal = parseInt(unitQtyRaw.replace(/\D/g, ''), 10) || 0;
 if (baseTotal < 1000) {
 return interaction.reply({ content: '❌ Số tiền không hợp lệ (tối thiểu 1.000đ). Vui lòng nhập theo dạng 18000 x 2000 hoặc nhập thẳng tổng tiền!', ephemeral: true });
 }
-if (rawLink.toUpperCase().startsWith('GIOHANG')) {
-const cleanLink = rawLink.replace(/^GIOHANG[:\s-]*/i, '').trim();
-if (!isValidSocialLink(cleanLink)) {
-return interaction.reply({ content: '❌ Link không hợp lệ! Để thêm vào giỏ, nhập: GIOHANG https://...', ephemeral: true });
-}
-const cart = userCarts.get(interaction.user.id) || [];
-cart.push({ pkg: pkgName + qtyLabel, link: cleanLink, amount: baseTotal, giftNote });
-userCarts.set(interaction.user.id, cart);
-return interaction.reply({
-content: '🛍️ Đã thêm ' + pkgName + qtyLabel + ' (' + baseTotal.toLocaleString('vi-VN') + 'đ) vào Giỏ Hàng! Bấm nút 🛍️ Giỏ Hàng ở bảng giá chính để thanh toán gộp tất cả nhé.',
-ephemeral: true
-});
-}
+        if (rawLink.toUpperCase().startsWith('GIOHANG')) {
+          const cleanLink = rawLink.replace(/^GIOHANG[:\s-]*/i, '').trim() || 'Không yêu cầu Link/UID';
+          const cart = userCarts.get(interaction.user.id) || [];
+          cart.push({ pkg: pkgName + qtyLabel, link: cleanLink, amount: baseTotal, giftNote });
+          userCarts.set(interaction.user.id, cart);
+          return interaction.reply({
+            content: '🛍️ Đã thêm **' + pkgName + qtyLabel + '** (`' + baseTotal.toLocaleString('vi-VN') + 'đ`) vào Giỏ Hàng! Bấm nút **🛍️ Giỏ Hàng** ở bảng giá chính để thanh toán gộp tất cả nhé.',
+            ephemeral: true
+          });
+        }
+
+        const finalTarget = rawLink || 'Không yêu cầu Link/UID';
 if (!isValidSocialLink(rawLink)) {
 return interaction.reply({
 content: '⚠️ Link không đúng định dạng! Vui lòng dán đầy đủ đường dẫn bắt đầu bằng https:// của Facebook, TikTok, Instagram hoặc YouTube nhé.',
