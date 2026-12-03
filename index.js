@@ -1236,18 +1236,34 @@ saveStore();
 }
 return interaction.reply({ content: '✅ Đã cập nhật mục tư vấn thành công!', ephemeral: true });
 }
-        if (interaction.customId === 'modal_check_link') {
+      if (interaction.customId === 'modal_check_link') {
         const val = interaction.fields.getTextInputValue('check_input').trim();
+        const isSocial = isValidSocialLink(val);
+        const isUidOrId = /^\d{5,20}$/.test(val) || /^@[a-zA-Z0-9._]{2,30}$/.test(val);
+        const isNoLink = ['khong can link', 'không cần link', 'no link', 'none'].includes(val.toLowerCase());
+
         let resultMsg = '';
-        if (isValidSocialLink(val)) {
+        let colorHex = 0x00ff7f;
+
+        if (isSocial) {
           resultMsg = '✅ **Link Mạng Xã Hội hợp lệ!**\n• **Link:** `' + val + '`\n• **Lưu ý:** Đảm bảo tài khoản/bài viết đang bật **Công khai (Public)** trước khi đặt đơn nha!';
-        } else if (/^\d{5,20}$/.test(val)) {
-          resultMsg = '🎮 **UID Game / ID hợp lệ!**\n• **Mã UID/ID:** `' + val + '`\n• **Lưu ý:** Kiểm tra kỹ từng chữ số UID (Liên Quân / Free Fire / TikTok ID) để tránh buff nhầm tài khoản khác!';
+        } else if (isUidOrId) {
+          resultMsg = '✅ **UID Game / ID TikTok hợp lệ!**\n• **Mã:** `' + val + '`\n• **Lưu ý:** Kiểm tra kỹ từng ký tự để tránh buff nhầm tài khoản khác!';
+        } else if (isNoLink) {
+          resultMsg = '✅ **Hợp lệ cho dịch vụ không cần Link!**\n• Bạn có thể dán `' + val + '` vào ô đặt đơn bình thường.';
         } else {
-          resultMsg = 'ℹ️ **Dữ liệu đã ghi nhận:** `' + val + '`\n• Nếu đây là **ID TikTok / Tên tài khoản nạp Xu / Ghi chú dịch vụ**, bạn có thể dán thẳng nội dung này vào ô đặt đơn bình thường nhé!';
+          colorHex = 0xff4d4d;
+          resultMsg =
+            '❌ **Sai định dạng Link / UID!** (`' + val + '`)\n\n' +
+            '**Chỉ chấp nhận 1 trong các dạng chuẩn sau:**\n' +
+            '• **Link MXH:** Phải bắt đầu bằng `https://` *(Facebook, TikTok, Instagram, YouTube)*\n' +
+            '• **UID Game:** Dãy số từ `5–20` chữ số *(VD: `123456789`)*\n' +
+            '• **ID TikTok:** Bắt đầu bằng `@` *(VD: `@sachi_service`)*\n' +
+            '• **Dịch vụ không cần link:** Ghi rõ `Khong can link`';
         }
+
         return interaction.reply({
-          embeds: [new EmbedBuilder().setTitle('🔍 KẾT QUẢ KIỂM TRA LINK / UID').setDescription(resultMsg).setColor(0xf8c8dc)],
+          embeds: [new EmbedBuilder().setTitle('🔍 KẾT QUẢ KIỂM TRA LINK / UID').setDescription(resultMsg).setColor(colorHex)],
           ephemeral: true
         });
       }
