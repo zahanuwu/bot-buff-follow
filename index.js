@@ -1344,13 +1344,21 @@ return interaction.reply({ content: '❌ Số tiền không hợp lệ (tối th
           });
         }
 
-        const finalTarget = rawLink || 'Không yêu cầu Link/UID';
-if (!isValidSocialLink(rawLink)) {
-return interaction.reply({
-content: '⚠️ Link không đúng định dạng! Vui lòng dán đầy đủ đường dẫn bắt đầu bằng https:// của Facebook, TikTok, Instagram hoặc YouTube nhé.',
-ephemeral: true
-});
-}
+        const cleanTarget = rawLink.trim();
+        const isSocial = isValidSocialLink(cleanTarget);
+        const isUidOrId = /^\d{5,20}$/.test(cleanTarget) || /^@[a-zA-Z0-9._]{2,30}$/.test(cleanTarget);
+        const isNoLink = ['khong can link', 'không cần link', 'no link', 'none'].includes(cleanTarget.toLowerCase());
+
+        if (!isSocial && !isUidOrId && !isNoLink) {
+          return interaction.reply({
+            content:
+              '⚠️ **Sai định dạng Link / UID!** Vui lòng nhập đúng 1 trong các dạng sau:\n' +
+              '• **Link MXH:** Phải bắt đầu bằng `https://` *(Facebook, TikTok, Instagram, YouTube)*\n' +
+              '• **UID Game / ID:** Dãy số từ `5–20` chữ số *(VD: `123456789`)* hoặc `@id_tiktok`\n' +
+              '• **Dịch vụ không cần link:** Ghi rõ `Khong can link`',
+            ephemeral: true
+          });
+        }
 let finalTotal = baseTotal;
 let discountNote = '';
 const uData = getUserData(interaction.user.id);
