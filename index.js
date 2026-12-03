@@ -451,11 +451,13 @@ async function sendMainBanggia(channel) {
   const mainEmbed = new EmbedBuilder()
     .setTitle('୨୧ ˖ ࣪ ⊹ 𝐁Ả𝐍𝐆 𝐆𝐈Á 𝐃Ị𝐂𝐇 𝐕Ụ 𝐒𝐀𝐂𝐇𝐈 𝐒𝐄𝐑𝐕𝐈𝐂𝐄 ⊹ ࣪ ˖ ୨୧')
     .setDescription(
-      '• Chọn nền tảng ở thanh menu bên dưới để xem bảng giá chi tiết.\n' +
-      '• Xem <#' + CONFIG.RULE_CHANNEL_ID + '> để nắm rõ quy định trước khi đặt đơn.\n' +
       '• Đặt nhiều dịch vụ cùng lúc bằng nút **🛍️ Giỏ Hàng** hoặc dùng **🧮 Tính Giá Nhanh**.\n' +
       '• Hệ thống tự động cộng **Xu điểm danh** (`/diemdanh`), **Tích 5 Tem tặng 10k**, **Vòng quay tri ân** & gửi thông báo qua tin nhắn riêng (DM)!\n' +
-      '• Sử dụng lệnh `/vi` để kiểm tra Xu, số Tem tích lũy & lịch sử chi tiêu cá nhân.'
+      '• Sử dụng lệnh `/vi` để kiểm tra Xu, số Tem tích lũy & lịch sử chi tiêu cá nhân.\n\n' +
+      '**LƯU Ý TRƯỚC KHI ĐẶT**\n' +
+      '> ♡ Các dịch vụ có bảo hành sẽ được ghi rõ trong mô tả dịch vụ.\n' +
+      '> ♡ Dịch vụ không ghi rõ bảo hành mặc định là không bảo hành.\n' +
+      '> ♡ Các dịch vụ không ghi rõ tình trạng tuột buff mặc định là không hỗ trợ xử lý khi tuột.'
     )
     .setImage(CONFIG.BANNER_URL)
     .setFooter({ text: '・୨ৎ・SACHI SERVICE・୨ৎ・' })
