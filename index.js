@@ -1494,18 +1494,16 @@ total,
 giftNote,
 reminderTimer
 });
-const qrPayload = buildNapasQR(total, 'BUFF' + maGD);
-const qrBuffer = await QRCode.toBuffer(qrPayload, { width: 320, margin: 2 });
-const qrAttachment = new AttachmentBuilder(qrBuffer, { name: 'vietqr.png' });
+const qrUrl = `https://img.`+`vietqr`+`.io/image/${CONFIG.BANK_BIN}-${CONFIG.TIMO_STK}-compact2.png?amount=${total}&addInfo=BUFF${maGD}&accountName=NGO%20GIA%20HAN`;
 const qrEmbed = new EmbedBuilder().setColor('#FFB6C1').setTitle('🌸 HÓA ĐƠN THANH TOÁN TỰ ĐỘNG #BUFF' + maGD).setDescription(`📦 **Dịch vụ:** ${serviceName}
 🔗 **Link/UID:** ${rawLink}
 💰 **Số tiền:** **${total.toLocaleString("vi-VN")}đ**
 🏦 **Ngân hàng:** Timo (BVBank)
 💳 **Số tài khoản:** ${CONFIG.TIMO_STK}
 👤 **Chủ tài khoản:** NGO GIA HAN
-📝 **Nội dung CK:** BUFF${maGD}${giftNote ? nl + "🎁 **Ghi chú:** " + giftNote : ""}`).setImage('attachment://vietqr.png').setFooter({ text: 'Quét mã QR bên trên (đã điền sẵn tiền & nội dung) • Tự động duyệt sau 5-15s' });
+📝 **Nội dung CK:** BUFF${maGD}${giftNote ? nl + "🎁 **Ghi chú:** " + giftNote : ""}`).setImage(qrUrl).setFooter({ text: 'Quét mã QR bên trên (đã điền sẵn tiền & nội dung) • Tự động duyệt sau 5-15s' });
 const row = new ActionRowBuilder().addComponents(new ButtonBuilder().setCustomId('extend_order_' + maGD).setLabel('⏰ Gia Hạn 15p').setStyle(ButtonStyle.Primary), new ButtonBuilder().setCustomId('call_staff').setLabel('🔔 Gọi Nhân Viên').setStyle(ButtonStyle.Secondary), new ButtonBuilder().setCustomId('khach_huy_don').setLabel('❌ Hủy Đơn').setStyle(ButtonStyle.Danger));
-await ticketChannel.send({ content: '🎀 <@' + interaction.user.id + '> ơi, phòng thanh toán của bạn đã sẵn sàng!', embeds: [qrEmbed], files: [qrAttachment], components: [row] });
+await ticketChannel.send({ content: '🎀 <@' + interaction.user.id + '> ơi, phòng thanh toán của bạn đã sẵn sàng!', embeds: [qrEmbed], components: [row] });
 return await interaction.editReply({ content: '✅ Đã tạo phòng thanh toán thành công: <#' + ticketChannel.id + '>', ephemeral: true });
 }
 if (!CONFIG.TOKEN) console.error("[ERR] Thieu bien moi truong DISCORD_TOKEN!");
