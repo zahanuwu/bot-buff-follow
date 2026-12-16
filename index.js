@@ -1,7 +1,7 @@
 const {
   Client,
   GatewayIntentBits,
-  EmbedBuilder,
+  EmbedBuilder, AttachmentBuilder,
   ActionRowBuilder,
   StringSelectMenuBuilder,
   ButtonBuilder,
@@ -1495,7 +1495,7 @@ giftNote,
 reminderTimer
 });
 const qrUrl = `https://img.`+`vietqr`+`.io/image/${CONFIG.BANK_BIN}-${CONFIG.TIMO_STK}-compact2.png?amount=${total}&addInfo=BUFF${maGD}&accountName=NGO%20GIA%20HAN`;
-let qrBuffer; try { const r = await fetch(qrUrl); if (!r.ok) throw new Error(); qrBuffer = Buffer.from(await r.arrayBuffer()); } catch (_) { qrBuffer = await QRCode.toBuffer(buildNapasQR(total, 'BUFF' + maGD), { width: 320, margin: 2 }); }
+const qrBuffer = await QRCode.toBuffer(buildNapasQR(total, 'BUFF' + maGD), { width: 320, margin: 2 });
 const qrAttachment = new AttachmentBuilder(qrBuffer, { name: 'vietqr.png' });
 const qrEmbed = new EmbedBuilder().setColor('#FFB6C1').setTitle('🌸 HÓA ĐƠN THANH TOÁN TỰ ĐỘNG #BUFF' + maGD).setDescription(`📦 **Dịch vụ:** ${serviceName}
 🔗 **Link/UID:** ${rawLink}
