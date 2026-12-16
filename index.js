@@ -1494,4 +1494,5 @@ giftNote,
 reminderTimer
 });
 const qrUrl = 'https://img.'+'vietqr'+'.io/image/' + CONFIG.BANK_BIN + '-' + CONFIG.TIMO_STK + '-compact2.png?amount=' + total + '&addInfo=BUFF' + maGD + '&accountName=' + encodeURIComponent(CONFIG.TIMO_NAME || 'NGO GIA HAN'); const qrRes = await fetch(qrUrl); const qrBuffer = Buffer.from(await qrRes.arrayBuffer());
-;
+const qrAttachment = new AttachmentBuilder(qrBuffer, { name: 'vietqr.png' });
+}
