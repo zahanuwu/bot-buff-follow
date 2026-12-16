@@ -59,14 +59,14 @@
   ],
   "users": {
     "1544762944078876725": {
-      "xu": 260,
+      "xu": 290,
       "stamps": 0,
       "lastDaily": "",
       "refBy": null,
       "refRewarded": false,
       "refCount": 0,
-      "totalSpent": 26000,
-      "ordersCount": 11
+      "totalSpent": 29000,
+      "ordersCount": 12
     }
   },
   "vouchers": {},
@@ -120,11 +120,10 @@
     "71474": {
       "maGD": "71474",
       "userId": "1544762944078876725",
-      "userName": "sarangbadaneun",
       "serviceName": "tim",
       "link": "278493822",
       "total": 3000,
-      "paidAt": "17:38:37 16/12/2026"
+      "paidAt": "17:43:03 16/12/2026"
     },
     "74784": {
       "maGD": "74784",
@@ -181,6 +180,15 @@
       "total": 3000,
       "giftNote": "",
       "createdAt": 1797442436540
+    },
+    "81309": {
+      "userId": "1544762944078876725",
+      "channelId": "1582815195535769670",
+      "serviceName": "tim",
+      "link": "https://www.tiktok.com/@babie_yeu?_r=1&_t=ZS-9CHUW7Zzp7l",
+      "total": 3000,
+      "giftNote": "",
+      "createdAt": 1797442950086
     }
   },
   "spunOrders": []
