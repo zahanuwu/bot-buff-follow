@@ -521,6 +521,8 @@ function buildXoaMucPayload() {
 }
 
 async function processOrderPaid(order, maGD, receivedAmount, methodLabel) {
+  if (STORE.ordersHistory && STORE.ordersHistory[maGD]) return;
+  if (STORE.pending) delete STORE.pending[maGD];
   if (order.reminderTimer) clearTimeout(order.reminderTimer);
 
   const user = getUserData(order.userId);
