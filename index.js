@@ -1506,3 +1506,5 @@ const row = new ActionRowBuilder().addComponents(new ButtonBuilder().setCustomId
 await ticketChannel.send({ content: '🎀 <@' + interaction.user.id + '> ơi, phòng thanh toán của bạn đã sẵn sàng!', embeds: [qrEmbed], components: [row] });
 return await interaction.editReply({ content: '✅ Đã tạo phòng thanh toán thành công: <#' + ticketChannel.id + '>', ephemeral: true });
 }
+if (!CONFIG.TOKEN) console.error("[ERR] Thieu bien moi truong DISCORD_TOKEN!");
+client.login(CONFIG.TOKEN).catch(e => console.error("[LOGIN ERR]", e.message));
