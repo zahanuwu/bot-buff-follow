@@ -1201,76 +1201,52 @@ content: '🎰 KẾT QUẢ QUAY THƯỞNG: Chúc mừng <@' + interaction.user.i
         return interaction.reply({ content: '✅ Đã duyệt thủ công thành công!', ephemeral: true });
       }
       if (interaction.customId.startsWith('dong_kenh_')) {
-        if (!checkStaff(interaction.member)) return interaction.reply({ content: '⛔ Chỉ Admin/Support mới đóng được!', ephemeral: true });
+        if (!checkStaff(interaction.member)) return interaction.reply({ content: '⛔ Chỉ Admin/Support mới đóng được!', ephemeral: true });
         const maGD = interaction.customId.replace('dong_kenh_', '');
-        const histOrder = STORE.ordersHistory[maGD];
-        await interaction.reply('🔒 Đang lưu lịch sử giao dịch và gửi phiếu hoàn thành cho khách...');
-
-                const billCode = 'BUFF' + maGD;
-        const fileName = billCode + '.html';
-        let attachment = null;
-        let viewRow = null;
-
+        const histOrder = (STORE.ordersHistory && STORE.ordersHistory[maGD]) || null;
+        await interaction.deferReply().catch(() => {});
+        await interaction.editReply('🔒 Đang lưu lịch sử giao dịch và gửi phiếu hoàn thành cho khách...').catch(() => {});
         try {
-          attachment = await discordTranscripts.createTranscript(interaction.channel, {
-            limit: -1,
-            returnType: 'attachment',
-            filename: fileName,
-            saveImages: false,
-            poweredBy: false
-          });
-          fs.writeFileSync(path.join(TRANSCRIPT_DIR, fileName), attachment.attachment);
-          if (process.env.GITHUB_TOKEN) { fetch('https://api.github.com/repos/zahanuwu/bot-buff-follow/contents/transcripts/' + fileName, { method: 'PUT', headers: { Authorization: 'token ' + process.env.GITHUB_TOKEN, Accept: 'application/vnd.github.v3+json', 'User-Agent': 'SachiBot' }, body: JSON.stringify({ message: 'Luu bill ' + fileName, content: Buffer.from(attachment.attachment).toString('base64') }) }).catch(() => {}); }
-          const renderDomain = 'https://bill.sachiservice.com';
-          const viewUrl = renderDomain + '/bill/' + billCode;
-          viewRow = new ActionRowBuilder().addComponents(
-            new ButtonBuilder().setLabel('🌐 Xem Transcript Trực Tiếp').setStyle(ButtonStyle.Link).setURL(viewUrl)
-          );
-        } catch (transErr) {
-          console.error('Lỗi tạo file HTML transcript:', transErr);
-        }
-
-        const transChannel = await client.channels.fetch(CONFIG.TRANSCRIPT_CHANNEL_ID).catch(() => null);
-        if (transChannel) {
-          const transEmbed = new EmbedBuilder()
-            .setColor(0xf8c8dc)
-            .setTitle('📄 LƯU TRỮ GIAO DỊCH HOÀN TẤT')
-            .addFields(
-              { name: '📁 Kênh đơn hàng', value: interaction.channel.name, inline: false },
-              { name: '👤 Khách hàng & Gói', value: histOrder ? `<@${histOrder.userId}> • ${histOrder.serviceName} (${Number(histOrder.total || 0).toLocaleString("vi-VN")}đ)` : 'Không rõ', inline: false },
-              { name: '👮 Người đóng đơn', value: `<@${interaction.user.id}>`, inline: false },
-              { name: '⏰ Thời gian đóng', value: `<t:${Math.floor(Date.now() / 1000)}:F>`, inline: false }
-            );
-          const payload = { embeds: [transEmbed] };
-          if (viewRow) payload.components = [viewRow];
-          await transChannel.send(payload).catch(e => console.error('Lỗi gửi kênh transcript:', e));
-        }
-
-        if (histOrder && histOrder.userId) {
-          const thankCode = createAutoVoucher('THANK5-', 'percent', 5, 1, histOrder.userId);
-          const dmPayload = {
-            embeds: [
-              new EmbedBuilder()
-                .setTitle('🎀 ĐƠN HÀNG CỦA BABY ĐÃ HOÀN THÀNH!')
-                .setDescription(
-                  'Cảm ơn baby đã tin tưởng và ủng hộ **Sachi Service**!\n\n' +
-                  '• **Mã đơn:** `BUFF' + maGD + '`\n' +
-                  '• **Gói dịch vụ:** `' + histOrder.serviceName + '`\n' +
-                  '• **Link / UID:** `' + histOrder.link + '`\n\n' +
-                  '🎟️ **Quà tri ân đơn tiếp theo:** Mã giảm **5%** (`' + thankCode + '`)\n' +
-                  '📄 Baby có thể bấm nút bên dưới để xem lại toàn bộ lịch sử giao dịch bất cứ lúc nào nha!'
-                )
-                .setColor(0xf8c8dc)
-            ]
-          };
-          if (viewRow) dmPayload.components = [viewRow];
-          await sendSafeDM(histOrder.userId, dmPayload);
-        }
-
+          const billCode = 'BUFF' + maGD;
+          const fileName = billCode + '.html';
+          const tDir = typeof TRANSCRIPT_DIR !== 'undefined' ? TRANSCRIPT_DIR : path.join(__dirname, 'transcripts');
+          if (!fs.existsSync(tDir)) fs.mkdirSync(tDir, { recursive: true });
+          let viewRow = null;
+          try {
+            const attachment = await discordTranscripts.createTranscript(interaction.channel, { limit: -1, returnType: 'attachment', filename: fileName, saveImages: false, poweredBy: false });
+            fs.writeFileSync(path.join(tDir, fileName), attachment.attachment);
+            if (process.env.GITHUB_TOKEN) {
+              fetch('https://api.github.com/repos/zahanuwu/bot-buff-follow/contents/transcripts/' + fileName, { method: 'PUT', headers: { Authorization: 'token ' + process.env.GITHUB_TOKEN, Accept: 'application/vnd.github.v3+json', 'User-Agent': 'SachiBot' }, body: JSON.stringify({ message: 'Luu bill ' + fileName, content: Buffer.from(attachment.attachment).toString('base64') }) }).catch(() => {});
+            }
+            const viewUrl = 'https://sachiservice.com' + billCode;
+            viewRow = new ActionRowBuilder().addComponents(new ButtonBuilder().setLabel('🌐 Xem Transcript Trực Tiếp').setStyle(ButtonStyle.Link).setURL(viewUrl));
+          } catch (transErr) { console.error('Loi transcript:', transErr.message); }
+          const transChannel = await client.channels.fetch(CONFIG.TRANSCRIPT_CHANNEL_ID).catch(() => null);
+          if (transChannel) {
+            const transEmbed = new EmbedBuilder()
+              .setColor(0xf8c8dc)
+              .setTitle('📄 LƯU TRỮ GIAO DỊCH HOÀN TẤT')
+              .addFields(
+                { name: '📁 Kênh đơn hàng', value: interaction.channel.name, inline: false },
+                { name: '👤 Khách hàng & Gói', value: histOrder ? `<@${histOrder.userId}> • ${histOrder.serviceName} (${Number(histOrder.total || 0).toLocaleString("vi-VN")}đ)` : 'Không rõ', inline: false },
+                { name: '👮 Người đóng đơn', value: `<@${interaction.user.id}>`, inline: false },
+                { name: '⏰ Thời gian đóng', value: `<t:${Math.floor(Date.now() / 1000)}:F>`, inline: false }
+              );
+            const payload = { embeds: [transEmbed] };
+            if (viewRow) payload.components = [viewRow];
+            await transChannel.send(payload).catch(() => {});
+          }
+          if (histOrder && histOrder.userId) {
+            const thankCode = createAutoVoucher('THANK5-', 'percent', 5, 1, histOrder.userId);
+            const dmPayload = { embeds: [ new EmbedBuilder().setTitle('🎀 ĐƠN HÀNG CỦA BABY ĐÃ HOÀN THÀNH!').setDescription('Cảm ơn baby đã tin tưởng và ủng hộ **Sachi Service**!\n\n• **Mã đơn:** `BUFF' + maGD + '`\n• **Gói dịch vụ:** `' + histOrder.serviceName + '`\n• **Link / UID:** `' + histOrder.link + '`\n\n🎟️ **Quà tri ân đơn tiếp theo:** Mã giảm **5%** (`' + thankCode + '`)\n📄 Baby có thể bấm nút bên dưới để xem lại toàn bộ lịch sử giao dịch bất cứ lúc nào nha!').setColor(0xf8c8dc) ] };
+            if (viewRow) dmPayload.components = [viewRow];
+            await sendSafeDM(histOrder.userId, dmPayload);
+          }
+        } catch (err) { console.error('Loi dong_kenh:', err.message); }
         setTimeout(() => interaction.channel.delete().catch(() => {}), 3000);
         return;
       }
-if (interaction.customId === 'khach_huy_don') {
+      if (interaction.customId === 'khach_huy_don') {
 for (const [k, v] of pendingOrders.entries()) { if (v.channelId === interaction.channel.id) { if (v.reminderTimer) clearTimeout(v.reminderTimer); if (v.cancelTimer) clearTimeout(v.cancelTimer); pendingOrders.delete(k); } }
 await interaction.reply('❌ Đơn đã hủy. Phòng sẽ tự đóng sau 5 giây...');
 setTimeout(() => interaction.channel.delete().catch(() => {}), 5000);
