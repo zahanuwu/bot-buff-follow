@@ -18,8 +18,8 @@ const QRCode = require('qrcode');
 
 const CONFIG = {
   TOKEN: process.env.DISCORD_TOKEN,
-  TIMO_STK: '9021825033984',
-  BANK_BIN: '963388',
+TIMO_STK: '9021825033984',
+BANK_BIN: '963388',
   BANNER_URL: 'https://i.postimg.cc/LsDh1rbG/IMG-3555.jpg',
   BANK_IMAGE_URL: 'https://i.postimg.cc/nzLrY0yy/IMG-7659.png',
   RULE_CHANNEL_ID: '1563961920204046526',
@@ -1493,45 +1493,5 @@ total,
 giftNote,
 reminderTimer
 });
-const qrPayload = buildNapasQR(total, 'BUFF' + maGD);
-const qrBuffer = await QRCode.toBuffer(qrPayload, {
-width: 450,
-margin: 2,
-color: { dark: '#000000', light: '#FFFFFF' }
-});
-const giftLine = giftNote ? '• Tặng hộ / Lời nhắn: ' + giftNote + '\n' : '';
-  const qrEmbed = new EmbedBuilder()
-    .setTitle('💳 THANH TOÁN TỰ ĐỘNG — SACHI SERVICE (TIMO)')
-    .setDescription(
-      '• **Gói dịch vụ:** `' + serviceName + '`\n' +
-      '• **Link nhận buff:** `' + rawLink + '`\n' +
-      giftLine +
-      '• **Ngân hàng:** `Timo (BVBank)`\n' +
-      '• **Số tài khoản:** `' + CONFIG.TIMO_STK + '`\n' +
-      '• **Số tiền cần CK:** `' + total.toLocaleString('vi-VN') + 'đ`\n' +
-      '• **Nội dung CK:** `BUFF' + maGD + '`\n\n' +
-      '⚠️ Quét mã QR bên dưới (đã điền sẵn tiền & nội dung) hoặc chạm vào các ô xám để copy!'
-    )
-.setImage('attachment://sachi-qr.png')
-.setThumbnail(CONFIG.BANK_IMAGE_URL)
-.setFooter({ text: '・୨ৎ・SACHI SERVICE・୨ৎ・' })
-.setColor(0xf8c8dc);
-const actionRow = new ActionRowBuilder().addComponents(
-new ButtonBuilder().setCustomId('duyet_tay_' + maGD).setLabel('✅ Duyệt Thủ Công (Staff)').setStyle(ButtonStyle.Success),
-new ButtonBuilder().setCustomId('call_staff_' + maGD).setLabel('🔔 Gọi Staff Gấp').setStyle(ButtonStyle.Primary),
-new ButtonBuilder().setCustomId('khach_huy_don').setLabel('❌ Hủy Đơn').setStyle(ButtonStyle.Secondary)
-);
-await ticketChannel.send({
-content: '🎀 Xin chào <@' + interaction.user.id + '>! Hóa đơn thanh toán tự động của baby ở bên dưới:',
-embeds: [qrEmbed],
-components: [actionRow],
-files: [{ attachment: qrBuffer, name: 'sachi-qr.png' }]
-});
-return interaction.reply({
-content: '✅ Đã tạo phòng thanh toán riêng cho baby tại <#' + ticketChannel.id + '>!',
-ephemeral: true
-});
-}
-client.login(CONFIG.TOKEN);
-
-setInterval(() => { const now = Date.now(); for (const [k, t] of staffCallCooldown.entries()) { if (now - t > 10 * 60 * 1000) staffCallCooldown.delete(k); } }, 30 * 60 * 1000);
+const qrUrl = 'https://img.'+'vietqr'+'.io/image/' + CONFIG.BANK_BIN + '-' + CONFIG.TIMO_STK + '-compact2.png?amount=' + total + '&addInfo=BUFF' + maGD + '&accountName=' + encodeURIComponent(CONFIG.TIMO_NAME || 'NGO GIA HAN'); const qrRes = await fetch(qrUrl); const qrBuffer = Buffer.from(await qrRes.arrayBuffer());
+;
