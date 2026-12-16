@@ -258,9 +258,25 @@ function getUserData(userId) {
 }
 
 function syncPendingToStore() { if (!STORE.pending) STORE.pending = {}; for (const k of Object.keys(STORE.pending)) { if (!pendingOrders.has(k)) delete STORE.pending[k]; } for (const [k, v] of pendingOrders.entries()) { STORE.pending[k] = { userId: v.userId, username: v.username, channelId: v.channelId, serviceName: v.serviceName, link: v.link, total: v.total, giftNote: v.giftNote, isCart: v.isCart, createdAt: v.createdAt || Date.now() }; } }
+let storeSyncTimer = null;
 function saveStore() {
   try {
-    syncPendingToStore(); fs.writeFileSync(STORE_FILE, JSON.stringify(STORE, null, 2), 'utf8');
+    syncPendingToStore();
+    const rawJson = JSON.stringify(STORE, null, 2);
+    fs.writeFileSync(STORE_FILE, rawJson, 'utf8');
+    if (process.env.GITHUB_TOKEN) {
+      if (storeSyncTimer) clearTimeout(storeSyncTimer);
+      storeSyncTimer = setTimeout(async () => {
+        try {
+          const apiUrl = 'https://api.github.com/repos/zahanuwu/bot-buff-follow/contents/sachi_v22_store.json';
+          const hdrs = { Authorization: 'token ' + process.env.GITHUB_TOKEN, Accept: 'application/vnd.github.v3+json', 'User-Agent': 'SachiBot' };
+          let sha = undefined;
+          const g = await fetch(apiUrl, { headers: hdrs });
+          if (g.ok) { const j = await g.json(); sha = j.sha; }
+          await fetch(apiUrl, { method: 'PUT', headers: hdrs, body: JSON.stringify({ message: 'Auto backup store', content: Buffer.from(rawJson, 'utf8').toString('base64'), sha }) });
+        } catch (_) {}
+      }, 3000);
+    }
   } catch (e) {}
 }
 function createAutoVoucher(prefix, type, value, uses, ownerId) {
@@ -626,6 +642,19 @@ async function processOrderPaid(order, maGD, receivedAmount, methodLabel) {
   pendingOrders.delete(maGD);
 }
 client.once('ready', async () => {
+  if (process.env.GITHUB_TOKEN) {
+    try {
+      const g = await fetch('https://api.github.com/repos/zahanuwu/bot-buff-follow/contents/sachi_v22_store.json', { headers: { Authorization: 'token ' + process.env.GITHUB_TOKEN, Accept: 'application/vnd.github.v3+json', 'User-Agent': 'SachiBot' } });
+      if (g.ok) {
+        const j = await g.json();
+        const remote = JSON.parse(Buffer.from(j.content, 'base64').toString('utf8'));
+        STORE = Object.assign(STORE, remote);
+        fs.writeFileSync(STORE_FILE, JSON.stringify(STORE, null, 2), 'utf8');
+        console.log('Da khoi phuc du lieu STORE vinh vien tu GitHub!');
+      }
+    } catch (e) { console.error('Loi tai store tu GitHub:', e.message); }
+  }
+
 try { const bCh = await client.channels.fetch(CONFIG.BACKUP_CHANNEL_ID).catch(() => null); if (bCh) { const msgs = await bCh.messages.fetch({ limit: 10 }); const bMsg = msgs.find(m => m.attachments.size > 0 && m.attachments.first().name.endsWith('.json')); if (bMsg) { const res = await fetch(bMsg.attachments.first().url); const remoteData = await res.json(); if (remoteData && remoteData.users) { STORE = Object.assign(STORE, remoteData); fs.writeFileSync(STORE_FILE, JSON.stringify(STORE, null, 2)); if (STORE.pending) { for (const [k, v] of Object.entries(STORE.pending)) { if (Date.now() - (v.createdAt || 0) < 30 * 60 * 1000) pendingOrders.set(k, v); } } console.log('[RESTORE] Da khoi phuc du lieu tu kenh Backup!'); } } } } catch (e) { console.error('[RESTORE ERR]', e.message); }
 
   console.log('Sachi Service V22 Online: ' + client.user.tag);
