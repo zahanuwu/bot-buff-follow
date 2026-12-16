@@ -1237,7 +1237,7 @@ content: '🎰 KẾT QUẢ QUAY THƯỞNG: Chúc mừng <@' + interaction.user.i
             .setTitle('📄 LƯU TRỮ GIAO DỊCH HOÀN TẤT')
             .addFields(
               { name: '📁 Kênh đơn hàng', value: interaction.channel.name, inline: false },
-              { name: '👤 Khách hàng & Gói', value: histOrder ? `<@${histOrder.userId}> • ${histOrder.serviceName} (${histOrder.total.toLocaleString("vi-VN")}đ)` : 'Không rõ', inline: false },
+              { name: '👤 Khách hàng & Gói', value: histOrder ? `<@${histOrder.userId}> • ${histOrder.serviceName} (${Number(histOrder.total || 0).toLocaleString("vi-VN")}đ)` : 'Không rõ', inline: false },
               { name: '👮 Người đóng đơn', value: `<@${interaction.user.id}>`, inline: false },
               { name: '⏰ Thời gian đóng', value: `<t:${Math.floor(Date.now() / 1000)}:F>`, inline: false }
             );
