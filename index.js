@@ -1268,7 +1268,7 @@ content: '🎰 KẾT QUẢ QUAY THƯỞNG: Chúc mừng <@' + interaction.user.i
             const thankCode = createAutoVoucher('THANK5-', 'percent', 5, 1, targetUserId);
             const dmPayload = { embeds: [ new EmbedBuilder().setTitle('🎀 ĐƠN HÀNG CỦA BABY ĐÃ HOÀN THÀNH!').setDescription('Cảm ơn baby đã tin tưởng và ủng hộ **Sachi Service**!\n\n• **Mã đơn:** `BUFF' + maGD + '`\n• **Gói dịch vụ:** `' + safeSvc + '`\n• **Link / UID:** `' + safeLnk + '`\n\n🎟️ **Quà tri ân đơn tiếp theo:** Mã giảm **5%** (`' + thankCode + '`)\n📄 Baby có thể bấm nút bên dưới để xem lại toàn bộ lịch sử giao dịch bất cứ lúc nào nha!').setColor(0xf8c8dc) ] };
             if (viewRow) dmPayload.components = [viewRow];
-            const dmUser = await client.users.fetch(targetUserId).catch(() => null); if (dmUser) await dmUser.send(dmPayload).catch(e => console.error('Loi gui DM khach:', e.message));
+            await sendSafeDM(targetUserId, dmPayload);
           }
         } catch (err) { console.error('Loi dong_kenh:', err.message); }
         setTimeout(() => interaction.channel.delete().catch(() => {}), 3000);
