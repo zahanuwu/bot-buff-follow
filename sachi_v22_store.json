@@ -59,31 +59,28 @@
   ],
   "users": {
     "1544762944078876725": {
-      "xu": 180,
+      "xu": 200,
       "stamps": 0,
       "lastDaily": "",
       "refBy": null,
       "refRewarded": false,
       "refCount": 0,
-      "totalSpent": 18000,
-      "ordersCount": 8
+      "totalSpent": 20000,
+      "ordersCount": 9
     }
   },
   "vouchers": {},
-  "pending": {
-    "15063": {
-      "userId": "1544762944078876725",
-      "channelId": "1582810394626498611",
-      "serviceName": "tim",
-      "link": "28840493",
-      "total": 2000,
-      "giftNote": "",
-      "createdAt": 1797441805447
-    }
-  },
-  "spunOrders": [],
   "blacklist": [],
   "ordersHistory": {
+    "14030": {
+      "maGD": "14030",
+      "userId": "1544762944078876725",
+      "userName": "sarangbadaneun",
+      "serviceName": "tim",
+      "link": "383947482",
+      "total": 2000,
+      "paidAt": "17:30:35 16/12/2026"
+    },
     "14707": {
       "maGD": "14707",
       "userId": "1544762944078876725",
@@ -129,5 +126,26 @@
       "total": 1000,
       "paidAt": "01:09:28 3/12/2026"
     }
-  }
+  },
+  "pending": {
+    "14030": {
+      "userId": "1544762944078876725",
+      "channelId": "1582812088441512117",
+      "serviceName": "tim",
+      "link": "383947482",
+      "total": 2000,
+      "giftNote": "",
+      "createdAt": 1797442209452
+    },
+    "15063": {
+      "userId": "1544762944078876725",
+      "channelId": "1582810394626498611",
+      "serviceName": "tim",
+      "link": "28840493",
+      "total": 2000,
+      "giftNote": "",
+      "createdAt": 1797441805447
+    }
+  },
+  "spunOrders": []
 }
