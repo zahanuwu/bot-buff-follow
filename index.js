@@ -1237,7 +1237,7 @@ content: '🎰 KẾT QUẢ QUAY THƯỞNG: Chúc mừng <@' + interaction.user.i
               .setTitle('📄 LƯU TRỮ GIAO DỊCH HOÀN TẤT')
               .addFields(
                 { name: '📁 Kênh đơn hàng', value: interaction.channel.name, inline: false },
-                { name: '👤 Khách hàng & Gói', value: histOrder ? `<@${histOrder.userId}> • ${safeSvc} (${Number(histOrder.total || 0).toLocaleString("vi-VN")}đ)` : 'Không rõ', inline: false },
+                { name: '👤 Khách hàng & Gói', value: histOrder ? `<@${histOrder.userId}> • ${histOrder.serviceName} (${Number(histOrder.total || 0).toLocaleString("vi-VN")}đ)` : 'Không rõ', inline: false },
                 { name: '👮 Người đóng đơn', value: `<@${interaction.user.id}>`, inline: false },
                 { name: '⏰ Thời gian đóng', value: `<t:${Math.floor(Date.now() / 1000)}:F>`, inline: false }
               );
@@ -1251,8 +1251,8 @@ content: '🎰 KẾT QUẢ QUAY THƯỞNG: Chúc mừng <@' + interaction.user.i
             if (userOw) targetUserId = userOw.id;
           }
           if (targetUserId) {
-            const safeSvc = histOrder ? safeSvc : 'Dịch vụ Sachi Service';
-            const safeLnk = histOrder ? safeLnk : 'Trong phiếu đơn hàng';
+            const safeSvc = histOrder ? histOrder.serviceName : 'Dịch vụ Sachi Service';
+            const safeLnk = histOrder ? histOrder.link : 'Trong phiếu đơn hàng';
             const thankCode = createAutoVoucher('THANK5-', 'percent', 5, 1, targetUserId);
             const dmPayload = { embeds: [ new EmbedBuilder().setTitle('🎀 ĐƠN HÀNG CỦA BABY ĐÃ HOÀN THÀNH!').setDescription('Cảm ơn baby đã tin tưởng và ủng hộ **Sachi Service**!\n\n• **Mã đơn:** `BUFF' + maGD + '`\n• **Gói dịch vụ:** `' + safeSvc + '`\n• **Link / UID:** `' + safeLnk + '`\n\n🎟️ **Quà tri ân đơn tiếp theo:** Mã giảm **5%** (`' + thankCode + '`)\n📄 Baby có thể bấm nút bên dưới để xem lại toàn bộ lịch sử giao dịch bất cứ lúc nào nha!').setColor(0xf8c8dc) ] };
             if (viewRow) dmPayload.components = [viewRow];
