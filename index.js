@@ -279,16 +279,6 @@ function saveStore() {
     }
   } catch (e) {}
 }
-function createAutoVoucher(prefix, type, value, uses, ownerId) {
-  const code = prefix + Math.random().toString(36).substring(2, 6).toUpperCase();
-  STORE.vouchers[code] = { type, value, uses, ownerId: ownerId || null };
-  saveStore();
-  return code;
-}
-
-const app = express();
-const TRANSCRIPT_DIR = path.join(__dirname, 'transcripts');
-if (!fs.existsSync(TRANSCRIPT_DIR)) fs.mkdirSync(TRANSCRIPT_DIR, { recursive: true });
 
 app.get('/', (req, res) => res.send('Sachi Service Bot V22 is Running!'));
 app.get('/bill/:code', (req, res) => {
