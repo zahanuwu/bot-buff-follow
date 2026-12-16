@@ -1218,7 +1218,7 @@ content: '🎰 KẾT QUẢ QUAY THƯỞNG: Chúc mừng <@' + interaction.user.i
             if (process.env.GITHUB_TOKEN) {
               fetch('https://api.github.com/repos/zahanuwu/bot-buff-follow/contents/transcripts/' + fileName, { method: 'PUT', headers: { Authorization: 'token ' + process.env.GITHUB_TOKEN, Accept: 'application/vnd.github.v3+json', 'User-Agent': 'SachiBot' }, body: JSON.stringify({ message: 'Luu bill ' + fileName, content: Buffer.from(attachment.attachment).toString('base64') }) }).catch(() => {});
             }
-            const viewUrl = 'https://sachiservice.com' + billCode;
+            const viewUrl = 'https://bill.' + 'sachiservice' + '.com/bill/' + billCode;
             viewRow = new ActionRowBuilder().addComponents(new ButtonBuilder().setLabel('🌐 Xem Transcript Trực Tiếp').setStyle(ButtonStyle.Link).setURL(viewUrl));
           } catch (transErr) { console.error('Loi transcript:', transErr.message); }
           const transChannel = await client.channels.fetch(CONFIG.TRANSCRIPT_CHANNEL_ID).catch(() => null);
