@@ -258,14 +258,12 @@ function getUserData(userId) {
 }
 
 function syncPendingToStore() { if (!STORE.pending) STORE.pending = {}; for (const k of Object.keys(STORE.pending)) { if (!pendingOrders.has(k)) delete STORE.pending[k]; } for (const [k, v] of pendingOrders.entries()) { STORE.pending[k] = { userId: v.userId, username: v.username, channelId: v.channelId, serviceName: v.serviceName, link: v.link, total: v.total, giftNote: v.giftNote, isCart: v.isCart, createdAt: v.createdAt || Date.now() }; } }
-let isStoreReady = false;
 let storeSyncTimer = null;
 function saveStore() {
   try {
     syncPendingToStore();
-    const rawJson = JSON.stringify(STORE, null, 2);
-    fs.writeFileSync(STORE_FILE, rawJson, 'utf8');
-    if (process.env.GITHUB_TOKEN && isStoreReady) {
+    fs.writeFileSync(STORE_FILE, JSON.stringify(STORE, null, 2), 'utf8');
+    if (process.env.GITHUB_TOKEN) {
       if (storeSyncTimer) clearTimeout(storeSyncTimer);
       storeSyncTimer = setTimeout(async () => {
         try {
@@ -273,15 +271,27 @@ function saveStore() {
           const hdrs = { Authorization: 'token ' + process.env.GITHUB_TOKEN, Accept: 'application/vnd.github.v3+json', 'User-Agent': 'SachiBot' };
           let sha = undefined;
           const g = await fetch(apiUrl, { headers: hdrs });
-          if (g.ok) { const j = await g.json(); sha = j.sha; }
-          await fetch(apiUrl, { method: 'PUT', headers: hdrs, body: JSON.stringify({ message: 'Auto backup store', content: Buffer.from(rawJson, 'utf8').toString('base64'), sha }) });
+          if (g.ok) {
+            const j = await g.json(); sha = j.sha;
+            try {
+              const rem = JSON.parse(Buffer.from(j.content, 'base64').toString('utf8'));
+              if (Array.isArray(rem.customItems)) {
+                const map = new Map();
+                for (const it of rem.customItems) map.set(it.label.toLowerCase(), it);
+                for (const it of STORE.customItems) map.set(it.label.toLowerCase(), it);
+                STORE.customItems = Array.from(map.values());
+              }
+            } catch (_) {}
+          }
+          const finalJson = JSON.stringify(STORE, null, 2);
+          fs.writeFileSync(STORE_FILE, finalJson, 'utf8');
+          await fetch(apiUrl, { method: 'PUT', headers: hdrs, body: JSON.stringify({ message: 'Auto merge backup store', content: Buffer.from(finalJson, 'utf8').toString('base64'), sha }) });
         } catch (_) {}
-      }, 3000);
+      }, 2000);
     }
   } catch (e) {}
 }
 
-const app = express();
 app.get('/', (req, res) => res.send('Sachi Service Bot V22 is Running!'));
 app.get('/bill/:code', async (req, res) => {
   try {
