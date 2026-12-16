@@ -1263,12 +1263,20 @@ content: '🎰 KẾT QUẢ QUAY THƯỞNG: Chúc mừng <@' + interaction.user.i
             if (userOw) targetUserId = userOw.id;
           }
           if (targetUserId) {
-            const safeSvc = histOrder ? histOrder.serviceName : 'Dịch vụ Sachi Service';
-            const safeLnk = histOrder ? histOrder.link : 'Trong phiếu đơn hàng';
-            const thankCode = createAutoVoucher('THANK5-', 'percent', 5, 1, targetUserId);
-            const dmPayload = { embeds: [ new EmbedBuilder().setTitle('🎀 ĐƠN HÀNG CỦA BABY ĐÃ HOÀN THÀNH!').setDescription('Cảm ơn baby đã tin tưởng và ủng hộ **Sachi Service**!\n\n• **Mã đơn:** `BUFF' + maGD + '`\n• **Gói dịch vụ:** `' + safeSvc + '`\n• **Link / UID:** `' + safeLnk + '`\n\n🎟️ **Quà tri ân đơn tiếp theo:** Mã giảm **5%** (`' + thankCode + '`)\n📄 Baby có thể bấm nút bên dưới để xem lại toàn bộ lịch sử giao dịch bất cứ lúc nào nha!').setColor(0xf8c8dc) ] };
+            const safeSvc = String((histOrder && histOrder.serviceName) || 'Dịch vụ Sachi Service').replace(/\x60/g, '');
+            const safeLnk = String((histOrder && histOrder.link) || 'Trong phiếu đơn hàng').replace(/\x60/g, '');
+            let thankCode = 'SACHI5';
+            try { thankCode = createAutoVoucher('THANK5-', 'percent', 5, 1, targetUserId); } catch (_) {}
+            const dmEmbed = new EmbedBuilder()
+              .setTitle('🎀 ĐƠN HÀNG CỦA BABY ĐÃ HOÀN THÀNH!')
+              .setDescription('Cảm ơn baby đã tin tưởng và ủng hộ **Sachi Service**!\n\n• **Mã đơn:** BUFF' + maGD + '\n• **Gói dịch vụ:** ' + safeSvc + '\n• **Link / UID:** ' + safeLnk + '\n\n🎟️ **Quà tri ân đơn tiếp theo:** Mã giảm **5%** (' + thankCode + ')\n📄 Baby có thể bấm nút bên dưới để xem lại toàn bộ lịch sử giao dịch bất cứ lúc nào nha!')
+              .setColor(0xf8c8dc);
+            const dmPayload = { embeds: [dmEmbed] };
             if (viewRow) dmPayload.components = [viewRow];
-            await sendSafeDM(targetUserId, dmPayload);
+            await client.users.send(targetUserId, dmPayload).catch(async (dmErr) => {
+              console.error('Loi DM:', dmErr.message);
+              if (transChannel) await transChannel.send('⚠️ Không gửi được DM cho <@' + targetUserId + '>: ' + dmErr.message).catch(() => {});
+            });
           }
         } catch (err) { console.error('Loi dong_kenh:', err.message); }
         setTimeout(() => interaction.channel.delete().catch(() => {}), 3000);
