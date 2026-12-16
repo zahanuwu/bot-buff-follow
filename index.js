@@ -1247,6 +1247,16 @@ content: '🎰 KẾT QUẢ QUAY THƯỞNG: Chúc mừng <@' + interaction.user.i
           }
           let targetUserId = histOrder && histOrder.userId ? histOrder.userId : null;
           if (!targetUserId) {
+            const initMsgs = await interaction.channel.messages.fetch({ limit: 15 }).catch(() => null);
+            if (initMsgs) {
+              for (const [, m] of initMsgs) {
+                const txt = (m.content || '') + ' ' + (m.embeds && m.embeds[0] ? (m.embeds[0].description || '') : '');
+                const matchU = txt.match(/<@!?(\d{17,20})>/);
+                if (matchU && matchU[1] !== client.user.id) { targetUserId = matchU[1]; break; }
+              }
+            }
+          }
+          if (!targetUserId) {
             const userOw = interaction.channel.permissionOverwrites.cache.find(ow => ow.type === 1 && ow.id !== client.user.id);
             if (userOw) targetUserId = userOw.id;
           }
@@ -1256,7 +1266,7 @@ content: '🎰 KẾT QUẢ QUAY THƯỞNG: Chúc mừng <@' + interaction.user.i
             const thankCode = createAutoVoucher('THANK5-', 'percent', 5, 1, targetUserId);
             const dmPayload = { embeds: [ new EmbedBuilder().setTitle('🎀 ĐƠN HÀNG CỦA BABY ĐÃ HOÀN THÀNH!').setDescription('Cảm ơn baby đã tin tưởng và ủng hộ **Sachi Service**!\n\n• **Mã đơn:** `BUFF' + maGD + '`\n• **Gói dịch vụ:** `' + safeSvc + '`\n• **Link / UID:** `' + safeLnk + '`\n\n🎟️ **Quà tri ân đơn tiếp theo:** Mã giảm **5%** (`' + thankCode + '`)\n📄 Baby có thể bấm nút bên dưới để xem lại toàn bộ lịch sử giao dịch bất cứ lúc nào nha!').setColor(0xf8c8dc) ] };
             if (viewRow) dmPayload.components = [viewRow];
-            await sendSafeDM(targetUserId, dmPayload);
+            const dmUser = await client.users.fetch(targetUserId).catch(() => null); if (dmUser) await dmUser.send(dmPayload).catch(e => console.error('Loi gui DM khach:', e.message));
           }
         } catch (err) { console.error('Loi dong_kenh:', err.message); }
         setTimeout(() => interaction.channel.delete().catch(() => {}), 3000);
