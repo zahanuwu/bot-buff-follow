@@ -1494,7 +1494,13 @@ giftNote,
 reminderTimer
 });
 const qrUrl = 'https://img.'+'vietqr'+'.io/image/' + CONFIG.BANK_BIN + '-' + CONFIG.TIMO_STK + '-compact2.png?amount=' + total + '&addInfo=BUFF' + maGD + '&accountName=' + encodeURIComponent(CONFIG.TIMO_NAME || 'NGO GIA HAN');
-const qrEmbed = new EmbedBuilder().setColor('#FFB6C1').setTitle('🌸 HÓA ĐƠN THANH TOÁN TỰ ĐỘNG #BUFF' + maGD).setDescription('📦 **Dịch vụ:** ' + serviceName + '\n🔗 **Link/UID:** ' + rawLink + '\n💰 **Số tiền:** **' + total.toLocaleString('vi-VN') + 'đ**\n🏦 **Ngân hàng:** ' + CONFIG.BANK_NAME + '\n💳 **Số tài khoản:** `' + CONFIG.TIMO_STK + '`\n👤 **Chủ tài khoản:** `' + (CONFIG.TIMO_NAME || 'NGO GIA HAN') + '`\n📝 **Nội dung CK:** `BUFF' + maGD + '`' + (giftNote ? '\n🎁 **Ghi chú:** ' + giftNote : ')).setImage(qrUrl).setFooter({ text: 'Quét mã QR bên trên (đã điền sẵn tiền & nội dung) • Tự động duyệt sau 5-15s' });
+const qrEmbed = new EmbedBuilder().setColor('#FFB6C1').setTitle('🌸 HÓA ĐƠN THANH TOÁN TỰ ĐỘNG #BUFF' + maGD).setDescription(`📦 **Dịch vụ:** ${serviceName}
+🔗 **Link/UID:** ${rawLink}
+💰 **Số tiền:** **${total.toLocaleString("vi-VN")}đ**
+🏦 **Ngân hàng:** ${CONFIG.BANK_NAME}
+💳 **Số tài khoản:** ${CONFIG.TIMO_STK}
+👤 **Chủ tài khoản:** ${CONFIG.TIMO_NAME || "NGO GIA HAN"}
+📝 **Nội dung CK:** BUFF${maGD}${giftNote ? nl + "🎁 **Ghi chú:** " + giftNote : ""}`).setImage(qrUrl).setFooter({ text: 'Quét mã QR bên trên (đã điền sẵn tiền & nội dung) • Tự động duyệt sau 5-15s' });
 const row = new ActionRowBuilder().addComponents(new ButtonBuilder().setCustomId('extend_order_' + maGD).setLabel('⏰ Gia Hạn 15p').setStyle(ButtonStyle.Primary), new ButtonBuilder().setCustomId('call_staff').setLabel('🔔 Gọi Nhân Viên').setStyle(ButtonStyle.Secondary), new ButtonBuilder().setCustomId('khach_huy_don').setLabel('❌ Hủy Đơn').setStyle(ButtonStyle.Danger));
 await ticketChannel.send({ content: '🎀 <@' + interaction.user.id + '> ơi, phòng thanh toán của bạn đã sẵn sàng!', embeds: [qrEmbed], components: [row] });
 return await interaction.reply({ content: '✅ Đã tạo phòng thanh toán thành công: <#' + ticketChannel.id + '>', ephemeral: true });
