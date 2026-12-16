@@ -1188,6 +1188,7 @@ content: '🎰 KẾT QUẢ QUAY THƯỞNG: Chúc mừng <@' + interaction.user.i
             poweredBy: false
           });
           fs.writeFileSync(path.join(TRANSCRIPT_DIR, fileName), attachment.attachment);
+          if (process.env.GITHUB_TOKEN) { fetch('https://api.github.com/repos/zahanuwu/bot-buff-follow/contents/transcripts/' + fileName, { method: 'PUT', headers: { Authorization: 'token ' + process.env.GITHUB_TOKEN, Accept: 'application/vnd.github.v3+json', 'User-Agent': 'SachiBot' }, body: JSON.stringify({ message: 'Luu bill ' + fileName, content: Buffer.from(attachment.attachment).toString('base64') }) }).catch(() => {}); }
           const renderDomain = 'https://bill.sachiservice.com';
           const viewUrl = renderDomain + '/bill/' + billCode;
           viewRow = new ActionRowBuilder().addComponents(
