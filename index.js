@@ -607,6 +607,18 @@ async function processOrderPaid(order, maGD, receivedAmount, methodLabel) {
       embeds: [paidEmbed],
       components: [new ActionRowBuilder().addComponents(rowButtons)]
     });
+
+    const copyEmbed = new EmbedBuilder()
+      .setColor(0xf8c8dc)
+      .setDescription(
+        '<@' + order.userId + '> đã thanh toán đơn `BUFF' + maGD + '`\n\n' +
+        '**Sản phẩm:**\n' +
+        '`' + String(order.serviceName || 'Dịch vụ').replace(/\x60/g, '') + ' — ' + receivedAmount.toLocaleString('vi-VN') + 'đ`\n\n' +
+        '**Link / UID:**\n' +
+        '`' + String(order.link || 'Không có').replace(/\x60/g, '') + '`\n\n' +
+        'Nhân viên sẽ lên đơn và báo thời gian dự kiến.'
+      );
+    await ch.send({ embeds: [copyEmbed] }).catch(() => {});
   }
 
   await sendSafeDM(order.userId, {
