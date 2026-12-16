@@ -1112,12 +1112,12 @@ content: '🔔 KHÁCH HÀNG CẦN HỖ TRỢ GẤP ĐƠN BUFF' + maGD + '! <@&' 
 });
 }
 if (interaction.customId.startsWith('extend_order_')) {
-const maGD = interaction.customId.replace('extend_order_', '');
-const order = pendingOrders.get(maGD);
-if (!order) if (order.cancelTimer) clearTimeout(order.cancelTimer);
-order.cancelTimer = setTimeout(() => { if (pendingOrders.has(maGD)) { pendingOrders.delete(maGD); interaction.channel.delete().catch(() => {}); } }, 15 * 60 * 1000);
-return interaction.reply({ content: '⚠️ Đơn hàng đã được duyệt hoặc đã hủy.', ephemeral: true });
-return interaction.reply({ content: '⏰ Đã gia hạn giữ chỗ đơn BUFF' + maGD + ' thêm 15 phút! Baby tranh thủ chuyển khoản nha.' });
+  const maGD = interaction.customId.replace('extend_order_', '');
+  const order = pendingOrders.get(maGD);
+  if (!order) return interaction.reply({ content: '⚠️ Đơn hàng đã được duyệt hoặc đã hủy.', ephemeral: true });
+  if (order.cancelTimer) clearTimeout(order.cancelTimer);
+  order.cancelTimer = setTimeout(() => { if (pendingOrders.has(maGD)) { pendingOrders.delete(maGD); interaction.channel.delete().catch(() => {}); } }, 15 * 60 * 1000);
+  return interaction.reply({ content: '⏰ Đã gia hạn giữ chỗ đơn BUFF' + maGD + ' thêm 15 phút! Baby tranh thủ chuyển khoản nha.' });
 }
 if (interaction.customId.startsWith('spin_wheel_')) {
 const maGD = interaction.customId.replace('spin_wheel_', '');
