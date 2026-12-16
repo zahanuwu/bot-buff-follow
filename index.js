@@ -280,6 +280,7 @@ function saveStore() {
   } catch (e) {}
 }
 
+const app = express();
 app.get('/', (req, res) => res.send('Sachi Service Bot V22 is Running!'));
 app.get('/bill/:code', (req, res) => {
   const safeCode = req.params.code.replace(/[^a-zA-Z0-9-]/g, '');
