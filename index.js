@@ -1391,8 +1391,10 @@ const label = interaction.fields.getTextInputValue('item_name').trim();
 const emoji = interaction.fields.getTextInputValue('item_emoji').trim() || '🎀';
 const description = interaction.fields.getTextInputValue('item_desc').trim() || 'Bấm để xem bảng giá & đặt đơn';
 const content = interaction.fields.getTextInputValue('item_content').trim();
-STORE.customItems.push({ id: 'custom_' + Date.now(), position, label, emoji, description, content });
+const safeEmoji = /^(\p{Extended_Pictographic}|<a?:\w+:\d+>)$/u.test(emoji) ? emoji : '🎀';
+STORE.customItems.push({ id: 'custom_' + Date.now(), position, label, emoji: safeEmoji, description, content });
 saveStore();
+if (process.env.GITHUB_TOKEN) { const rawNow = JSON.stringify(STORE, null, 2); const apiNow = 'https://api.github.com/repos/zahanuwu/bot-buff-follow/contents/sachi_v22_store.json'; const hNow = { Authorization: 'token ' + process.env.GITHUB_TOKEN, Accept: 'application/vnd.github.v3+json', 'User-Agent': 'SachiBot' }; fetch(apiNow, { headers: hNow }).then(r => r.ok ? r.json() : null).then(j => fetch(apiNow, { method: 'PUT', headers: hNow, body: JSON.stringify({ message: 'Save custom item ' + label, content: Buffer.from(rawNow, 'utf8').toString('base64'), sha: j ? j.sha : undefined }) })).catch(() => {}); }
 return interaction.reply({ content: '✅ Đã tạo mục ' + label + '! Gõ lại /banggia để cập nhật.', ephemeral: true });
 }
 if (interaction.customId.startsWith('modal_save_price_')) {
