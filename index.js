@@ -1113,7 +1113,11 @@ content: '🔔 KHÁCH HÀNG CẦN HỖ TRỢ GẤP ĐƠN BUFF' + maGD + '! <@&' 
 }
 if (interaction.customId.startsWith('extend_order_')) {
   const maGD = interaction.customId.replace('extend_order_', '');
-  const order = pendingOrders.get(maGD);
+  let order = pendingOrders.get(maGD);
+  if (!order && interaction.channel && interaction.channel.name.endsWith(maGD)) {
+    order = { createdAt: Date.now(), channelId: interaction.channel.id, userId: interaction.user.id, userName: interaction.user.username, serviceName: 'Đơn khôi phục', link: 'Trong phòng', total: 0 };
+    pendingOrders.set(maGD, order);
+  }
   if (!order) return interaction.reply({ content: '⚠️ Đơn hàng đã được duyệt hoặc đã hủy.', ephemeral: true });
   if (order.cancelTimer) clearTimeout(order.cancelTimer);
   order.cancelTimer = setTimeout(() => { if (pendingOrders.has(maGD)) { pendingOrders.delete(maGD); interaction.channel.delete().catch(() => {}); } }, 15 * 60 * 1000);
