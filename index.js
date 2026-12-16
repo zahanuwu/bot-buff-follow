@@ -216,7 +216,7 @@ const DEFAULT_STORE = {
   customItems: [],
   tips: JSON.parse(JSON.stringify(DEFAULT_TIPS)),
   users: {},
-  vouchers: {},
+  vouchers: {}, pending: {}, spunOrders: [],
   blacklist: [],
   ordersHistory: {}
 };
@@ -257,9 +257,10 @@ function getUserData(userId) {
   return STORE.users[userId];
 }
 
+function syncPendingToStore() { if (!STORE.pending) STORE.pending = {}; for (const k of Object.keys(STORE.pending)) { if (!pendingOrders.has(k)) delete STORE.pending[k]; } for (const [k, v] of pendingOrders.entries()) { STORE.pending[k] = { userId: v.userId, username: v.username, channelId: v.channelId, serviceName: v.serviceName, link: v.link, total: v.total, giftNote: v.giftNote, isCart: v.isCart, createdAt: v.createdAt || Date.now() }; } }
 function saveStore() {
   try {
-    fs.writeFileSync(STORE_FILE, JSON.stringify(STORE, null, 2), 'utf8');
+    syncPendingToStore(); fs.writeFileSync(STORE_FILE, JSON.stringify(STORE, null, 2), 'utf8');
   } catch (e) {}
 }
 function createAutoVoucher(prefix, type, value, uses, ownerId) {
@@ -625,6 +626,8 @@ async function processOrderPaid(order, maGD, receivedAmount, methodLabel) {
   pendingOrders.delete(maGD);
 }
 client.once('ready', async () => {
+try { const bCh = await client.channels.fetch(CONFIG.BACKUP_CHANNEL_ID).catch(() => null); if (bCh) { const msgs = await bCh.messages.fetch({ limit: 10 }); const bMsg = msgs.find(m => m.attachments.size > 0 && m.attachments.first().name.endsWith('.json')); if (bMsg) { const res = await fetch(bMsg.attachments.first().url); const remoteData = await res.json(); if (remoteData && remoteData.users) { STORE = Object.assign(STORE, remoteData); fs.writeFileSync(STORE_FILE, JSON.stringify(STORE, null, 2)); if (STORE.pending) { for (const [k, v] of Object.entries(STORE.pending)) { if (Date.now() - (v.createdAt || 0) < 30 * 60 * 1000) pendingOrders.set(k, v); } } console.log('[RESTORE] Da khoi phuc du lieu tu kenh Backup!'); } } } } catch (e) { console.error('[RESTORE ERR]', e.message); }
+
   console.log('Sachi Service V22 Online: ' + client.user.tag);
   const commands = [
     new SlashCommandBuilder().setName('banggia').setDescription('[Admin] Gửi bảng giá chính Sachi Service'),
@@ -1111,13 +1114,15 @@ content: '🔔 KHÁCH HÀNG CẦN HỖ TRỢ GẤP ĐƠN BUFF' + maGD + '! <@&' 
 if (interaction.customId.startsWith('extend_order_')) {
 const maGD = interaction.customId.replace('extend_order_', '');
 const order = pendingOrders.get(maGD);
-if (!order) return interaction.reply({ content: '⚠️ Đơn hàng đã được duyệt hoặc đã hủy.', ephemeral: true });
+if (!order) if (order.cancelTimer) clearTimeout(order.cancelTimer);
+order.cancelTimer = setTimeout(() => { if (pendingOrders.has(maGD)) { pendingOrders.delete(maGD); interaction.channel.delete().catch(() => {}); } }, 15 * 60 * 1000);
+return interaction.reply({ content: '⚠️ Đơn hàng đã được duyệt hoặc đã hủy.', ephemeral: true });
 return interaction.reply({ content: '⏰ Đã gia hạn giữ chỗ đơn BUFF' + maGD + ' thêm 15 phút! Baby tranh thủ chuyển khoản nha.' });
 }
 if (interaction.customId.startsWith('spin_wheel_')) {
 const maGD = interaction.customId.replace('spin_wheel_', '');
-if (spunOrders.has(maGD)) return interaction.reply({ content: '⚠️ Đơn hàng này đã quay thưởng rồi!', ephemeral: true });
-spunOrders.add(maGD);
+if (spunOrders.has(maGD) || (STORE.spunOrders && STORE.spunOrders.includes(maGD))) return interaction.reply({ content: '⚠️ Đơn hàng này đã quay thưởng rồi!', ephemeral: true });
+spunOrders.add(maGD); if (!STORE.spunOrders) STORE.spunOrders = []; if (!STORE.spunOrders.includes(maGD)) { STORE.spunOrders.push(maGD); if (STORE.spunOrders.length > 500) STORE.spunOrders.shift(); }
 const prizes = [
 { label: '🎟️ Voucher giảm 5% cho đơn sau!', type: 'voucher_pct', val: 5 },
 { label: '🎟️ Voucher giảm 5.000đ cho đơn sau!', type: 'voucher_fix', val: 5000 },
@@ -1226,6 +1231,7 @@ content: '🎰 KẾT QUẢ QUAY THƯỞNG: Chúc mừng <@' + interaction.user.i
         return;
       }
 if (interaction.customId === 'khach_huy_don') {
+for (const [k, v] of pendingOrders.entries()) { if (v.channelId === interaction.channel.id) { if (v.reminderTimer) clearTimeout(v.reminderTimer); if (v.cancelTimer) clearTimeout(v.cancelTimer); pendingOrders.delete(k); } }
 await interaction.reply('❌ Đơn đã hủy. Phòng sẽ tự đóng sau 5 giây...');
 setTimeout(() => interaction.channel.delete().catch(() => {}), 5000);
 return;
@@ -1432,7 +1438,7 @@ saveStore();
 } else if (vCode) {
 return interaction.reply({ content: '❌ Mã giảm giá ' + vCode + ' không tồn tại! Hãy xóa trống ô này hoặc nhập mã đúng.', ephemeral: true });
 }
-        return await createOrderTicketAndQR(interaction, pkgName + qtyLabel + discountNote, rawLink, finalTotal, giftNote, false);
+        return await createOrderTicketAndQR(interaction, pkgName + qtyLabel + discountNote, rawLink, finalTotal, giftNote, false, { usedXu: typeof usedXu !== 'undefined' ? usedXu : 0, vCode });
       }
     }
   } catch (err) {
@@ -1442,7 +1448,7 @@ await interaction.reply({ content: '❌ Lỗi xử lý: ' + err.message, ephemer
 }
 }
 });
-async function createOrderTicketAndQR(interaction, serviceName, rawLink, total, giftNote, isCart) {
+async function createOrderTicketAndQR(interaction, serviceName, rawLink, total, giftNote, isCart, commitData = {}) {
 const maGD = Math.floor(10000 + Math.random() * 90000).toString();
 const cleanName = interaction.user.username.toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 10) || 'khach';
 const ticketChannel = await interaction.guild.channels.create({
@@ -1456,6 +1462,10 @@ permissionOverwrites: [
 { id: CONFIG.SUPPORT_ROLE_ID, allow: [PermissionsBitField.Flags.ViewChannel, PermissionsBitField.Flags.SendMessages] }
 ]
 });
+if (isCart) userCarts.delete(interaction.user.id);
+if (commitData.usedXu > 0) { getUserData(interaction.user.id).xu -= commitData.usedXu; saveStore(); }
+if (commitData.vCode && STORE.vouchers[commitData.vCode]) { STORE.vouchers[commitData.vCode].uses -= 1; saveStore(); }
+
 const reminderTimer = setTimeout(async () => {
 if (pendingOrders.has(maGD)) {
 const ch = await client.channels.fetch(ticketChannel.id).catch(() => null);
@@ -1469,15 +1479,11 @@ content: '🎀 <@' + interaction.user.id + '> ơi, đơn hàng BUFF' + maGD + ' 
 components: [extRow]
 }).catch(() => {});
 }
-setTimeout(() => {
-if (pendingOrders.has(maGD)) {
-pendingOrders.delete(maGD);
-ticketChannel.delete().catch(() => {});
-}
-}, 15 * 60 * 1000);
+const ord = pendingOrders.get(maGD);
+if (ord) ord.cancelTimer = setTimeout(() => { if (pendingOrders.has(maGD)) { pendingOrders.delete(maGD); ticketChannel.delete().catch(() => {}); } }, 15 * 60 * 1000);
 }
 }, 10 * 60 * 1000);
-pendingOrders.set(maGD, {
+pendingOrders.set(maGD, { createdAt: Date.now(),
 channelId: ticketChannel.id,
 userId: interaction.user.id,
 userName: interaction.user.username,
@@ -1527,3 +1533,5 @@ ephemeral: true
 });
 }
 client.login(CONFIG.TOKEN);
+
+setInterval(() => { const now = Date.now(); for (const [k, t] of staffCallCooldown.entries()) { if (now - t > 10 * 60 * 1000) staffCallCooldown.delete(k); } }, 30 * 60 * 1000);
