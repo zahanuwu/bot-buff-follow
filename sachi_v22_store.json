@@ -59,14 +59,14 @@
   ],
   "users": {
     "1544762944078876725": {
-      "xu": 340,
+      "xu": 390,
       "stamps": 0,
       "lastDaily": "",
       "refBy": null,
       "refRewarded": false,
       "refCount": 0,
-      "totalSpent": 34000,
-      "ordersCount": 13
+      "totalSpent": 39000,
+      "ordersCount": 14
     }
   },
   "vouchers": {},
@@ -134,6 +134,15 @@
       "total": 3000,
       "paidAt": "17:43:03 16/12/2026"
     },
+    "71547": {
+      "maGD": "71547",
+      "userId": "1544762944078876725",
+      "userName": "sarangbadaneun",
+      "serviceName": "cute",
+      "link": "7292947483",
+      "total": 5000,
+      "paidAt": "17:58:00 16/12/2026"
+    },
     "74784": {
       "maGD": "74784",
       "userId": "1544762944078876725",
@@ -163,15 +172,6 @@
       "giftNote": "",
       "createdAt": 1797442209452
     },
-    "15063": {
-      "userId": "1544762944078876725",
-      "channelId": "1582810394626498611",
-      "serviceName": "tim",
-      "link": "28840493",
-      "total": 2000,
-      "giftNote": "",
-      "createdAt": 1797441805447
-    },
     "63531": {
       "userId": "1544762944078876725",
       "channelId": "1582817631155789874",
@@ -189,6 +189,15 @@
       "total": 3000,
       "giftNote": "",
       "createdAt": 1797442691320
+    },
+    "71547": {
+      "userId": "1544762944078876725",
+      "channelId": "1582818923697410069",
+      "serviceName": "cute",
+      "link": "7292947483",
+      "total": 5000,
+      "giftNote": "",
+      "createdAt": 1797443838906
     },
     "74784": {
       "userId": "1544762944078876725",
