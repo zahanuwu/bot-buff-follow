@@ -258,13 +258,14 @@ function getUserData(userId) {
 }
 
 function syncPendingToStore() { if (!STORE.pending) STORE.pending = {}; for (const k of Object.keys(STORE.pending)) { if (!pendingOrders.has(k)) delete STORE.pending[k]; } for (const [k, v] of pendingOrders.entries()) { STORE.pending[k] = { userId: v.userId, username: v.username, channelId: v.channelId, serviceName: v.serviceName, link: v.link, total: v.total, giftNote: v.giftNote, isCart: v.isCart, createdAt: v.createdAt || Date.now() }; } }
+let isStoreReady = false;
 let storeSyncTimer = null;
 function saveStore() {
   try {
     syncPendingToStore();
     const rawJson = JSON.stringify(STORE, null, 2);
     fs.writeFileSync(STORE_FILE, rawJson, 'utf8');
-    if (process.env.GITHUB_TOKEN) {
+    if (process.env.GITHUB_TOKEN && isStoreReady) {
       if (storeSyncTimer) clearTimeout(storeSyncTimer);
       storeSyncTimer = setTimeout(async () => {
         try {
@@ -662,7 +663,7 @@ client.once('ready', async () => {
       if (g.ok) {
         const j = await g.json();
         const remote = JSON.parse(Buffer.from(j.content, 'base64').toString('utf8'));
-        STORE = Object.assign(STORE, remote);
+        STORE = Object.assign(STORE, remote); isStoreReady = true;
         fs.writeFileSync(STORE_FILE, JSON.stringify(STORE, null, 2), 'utf8');
         console.log('Da khoi phuc du lieu STORE vinh vien tu GitHub!');
       }
