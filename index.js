@@ -292,6 +292,7 @@ function saveStore() {
   } catch (e) {}
 }
 
+const app = express();
 app.get('/', (req, res) => res.send('Sachi Service Bot V22 is Running!'));
 app.get('/bill/:code', async (req, res) => {
   try {
