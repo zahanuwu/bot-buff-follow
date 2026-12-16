@@ -23,8 +23,8 @@ const CONFIG = {
   BANNER_URL: 'https://i.postimg.cc/LsDh1rbG/IMG-3555.jpg',
   BANK_IMAGE_URL: 'https://i.postimg.cc/nzLrY0yy/IMG-7659.png',
   RULE_CHANNEL_ID: '1563961920204046526',
-  CATEGORY_ID: '1565577575454081034',
-  WARRANTY_CATEGORY_ID: '1565577575454081034',
+  CATEGORY_ID: '1577950491197968484',
+  WARRANTY_CATEGORY_ID: '1577950491197968484',
   LOG_BANK_ID: '1577715423808589945',
   PUBLIC_ORDER_CHANNEL_ID: '1577816318605000874',
   TRANSCRIPT_CHANNEL_ID: '1565577581775032341',
@@ -664,7 +664,7 @@ try { const bCh = await client.channels.fetch(CONFIG.BACKUP_CHANNEL_ID).catch(()
       .addStringOption(o => o.setName('magd').setDescription('Mã đơn (VD: BUFF12345 hoặc 12345)').setRequired(true))
       .addIntegerOption(o => o.setName('sotien').setDescription('Số tiền nhận được (VNĐ)').setRequired(true))
   ];
-  await client.application.commands.set(commands);
+  for (const g of client.guilds.cache.values()) { await g.commands.set(commands).catch(e => console.error(e)); } await client.application.commands.set([]);
 });
 
 client.on('messageCreate', async (message) => {
@@ -1305,7 +1305,7 @@ const wReason = interaction.fields.getTextInputValue('w_reason').trim();
 const wChannel = await interaction.guild.channels.create({
 name: 'baohanh-' + interaction.user.username.toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 10),
 type: ChannelType.GuildText,
-parent: CONFIG.WARRANTY_CATEGORY_ID,
+parent: interaction.guild.channels.cache.get(CONFIG.WARRANTY_CATEGORY_ID)?.type === 4 ? CONFIG.WARRANTY_CATEGORY_ID : null,
 permissionOverwrites: [
 { id: interaction.guild.id, deny: [PermissionsBitField.Flags.ViewChannel] },
 { id: interaction.user.id, allow: [PermissionsBitField.Flags.ViewChannel, PermissionsBitField.Flags.SendMessages] },
@@ -1454,7 +1454,7 @@ const cleanName = interaction.user.username.toLowerCase().replace(/[^a-z0-9]/g, 
 const ticketChannel = await interaction.guild.channels.create({
 name: 'don-' + cleanName + '-' + maGD,
 type: ChannelType.GuildText,
-parent: CONFIG.CATEGORY_ID,
+parent: interaction.guild.channels.cache.get(CONFIG.CATEGORY_ID)?.type === 4 ? CONFIG.CATEGORY_ID : null,
 permissionOverwrites: [
 { id: interaction.guild.id, deny: [PermissionsBitField.Flags.ViewChannel] },
 { id: interaction.user.id, allow: [PermissionsBitField.Flags.ViewChannel, PermissionsBitField.Flags.SendMessages] },
