@@ -1387,18 +1387,27 @@ components: [closeBtn]
 return interaction.reply({ content: '✅ Đã mở phòng bảo hành tại <#' + wChannel.id + '>!', ephemeral: true });
 }
 if (interaction.customId.startsWith('modal_add_item_')) {
-const position = interaction.customId.replace('modal_add_item_', '');
-const label = interaction.fields.getTextInputValue('item_name').trim();
-const emoji = interaction.fields.getTextInputValue('item_emoji').trim() || '🎀';
-const description = interaction.fields.getTextInputValue('item_desc').trim() || 'Bấm để xem bảng giá & đặt đơn';
-const content = interaction.fields.getTextInputValue('item_content').trim();
-const safeEmoji = /^(\p{Extended_Pictographic}|<a?:\w+:\d+>)$/u.test(emoji) ? emoji : '🎀';
-STORE.customItems.push({ id: 'custom_' + Date.now(), position, label, emoji: safeEmoji, description, content });
-saveStore();
-if (process.env.GITHUB_TOKEN) { const rawNow = JSON.stringify(STORE, null, 2); const apiNow = 'https://api.github.com/repos/zahanuwu/bot-buff-follow/contents/sachi_v22_store.json'; const hNow = { Authorization: 'token ' + process.env.GITHUB_TOKEN, Accept: 'application/vnd.github.v3+json', 'User-Agent': 'SachiBot' }; fetch(apiNow, { headers: hNow }).then(r => r.ok ? r.json() : null).then(j => fetch(apiNow, { method: 'PUT', headers: hNow, body: JSON.stringify({ message: 'Save custom item ' + label, content: Buffer.from(rawNow, 'utf8').toString('base64'), sha: j ? j.sha : undefined }) })).catch(() => {}); }
-return interaction.reply({ content: '✅ Đã tạo mục ' + label + '! Gõ lại /banggia để cập nhật.', ephemeral: true });
-}
-if (interaction.customId.startsWith('modal_save_price_')) {
+        const position = interaction.customId.replace('modal_add_item_', '');
+        const label = interaction.fields.getTextInputValue('item_name').trim();
+        const emoji = interaction.fields.getTextInputValue('item_emoji').trim() || '🎀';
+        const description = interaction.fields.getTextInputValue('item_desc').trim() || 'Bấm để xem bảng giá & đặt đơn';
+        const content = interaction.fields.getTextInputValue('item_content').trim();
+        const safeEmoji = /^(\p{Extended_Pictographic}|<a?:\w+:\d+>)$/u.test(emoji) ? emoji : '🎀';
+        if (process.env.GITHUB_TOKEN) {
+          try {
+            const apiNow = 'https://api.github.com/repos/zahanuwu/bot-buff-follow/contents/sachi_v22_store.json';
+            const hNow = { Authorization: 'token ' + process.env.GITHUB_TOKEN, Accept: 'application/vnd.github.v3+json', 'User-Agent': 'SachiBot' };
+            const gRes = await fetch(apiNow, { headers: hNow });
+            if (gRes.ok) { const j = await gRes.json(); const rem = JSON.parse(Buffer.from(j.content, 'base64').toString('utf8')); if (Array.isArray(rem.customItems)) STORE.customItems = rem.customItems; }
+          } catch (_) {}
+        }
+        STORE.customItems = STORE.customItems.filter(i => i.label.toLowerCase() !== label.toLowerCase());
+        STORE.customItems.push({ id: 'custom_' + Date.now(), position, label, emoji: safeEmoji, description, content });
+        isStoreReady = true;
+        saveStore();
+        return interaction.reply({ content: '✅ Đã tạo mục ' + label + '! Gõ lại /banggia để cập nhật.', ephemeral: true });
+      }
+      if (interaction.customId.startsWith('modal_save_price_')) {
 const targetId = interaction.customId.replace('modal_save_price_', '');
 const newContent = interaction.fields.getTextInputValue('new_price_content').trim();
 const customObj = STORE.customItems.find(i => i.id === targetId);
