@@ -1187,23 +1187,26 @@ content: '🎰 KẾT QUẢ QUAY THƯỞNG: Chúc mừng <@' + interaction.user.i
           const renderDomain = 'https://bill.sachiservice.com';
           const viewUrl = renderDomain + '/bill/' + billCode;
           viewRow = new ActionRowBuilder().addComponents(
-            new ButtonBuilder().setLabel('🌐 Xem Hóa Đơn (' + billCode + ')').setStyle(ButtonStyle.Link).setURL(viewUrl)
+            new ButtonBuilder().setLabel('🌐 Xem Transcript Trực Tiếp').setStyle(ButtonStyle.Link).setURL(viewUrl)
           );
         } catch (transErr) {
-          console.error('Lỗi tạo file HTML transcript:', transErr);
+          console.error('Lỗi tạo file HTML transcript:', transErr);
         }
 
         const transChannel = await client.channels.fetch(CONFIG.TRANSCRIPT_CHANNEL_ID).catch(() => null);
         if (transChannel) {
-          const logSummary = histOrder
-            ? '\n• **Khách:** <@' + histOrder.userId + '> | **Gói:** ' + histOrder.serviceName + ' (`' + histOrder.total.toLocaleString('vi-VN') + 'đ`)\n• **Link/UID:** `' + histOrder.link + '`'
-            : '';
-          const payload = {
-            content: '📁 **LỊCH SỬ ĐƠN HOÀN THÀNH:** `' + interaction.channel.name + '` | Duyệt đóng bởi <@' + interaction.user.id + '>' + logSummary
-          };
-          if (attachment) payload.files = [attachment];
+          const transEmbed = new EmbedBuilder()
+            .setColor(0xf8c8dc)
+            .setTitle('📄 LƯU TRỮ GIAO DỊCH HOÀN TẤT')
+            .addFields(
+              { name: '📁 Kênh đơn hàng', value: interaction.channel.name, inline: false },
+              { name: '👤 Khách hàng & Gói', value: histOrder ? `<@${histOrder.userId}> • ${histOrder.serviceName} (${histOrder.total.toLocaleString("vi-VN")}đ)` : 'Không rõ', inline: false },
+              { name: '👮 Người đóng đơn', value: `<@${interaction.user.id}>`, inline: false },
+              { name: '⏰ Thời gian đóng', value: `<t:${Math.floor(Date.now() / 1000)}:F>`, inline: false }
+            );
+          const payload = { embeds: [transEmbed] };
           if (viewRow) payload.components = [viewRow];
-          await transChannel.send(payload).catch(e => console.error('Lỗi gửi kênh transcript:', e));
+          await transChannel.send(payload).catch(e => console.error('Lỗi gửi kênh transcript:', e));
         }
 
         if (histOrder && histOrder.userId) {
