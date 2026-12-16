@@ -1449,6 +1449,7 @@ await interaction.reply({ content: '❌ Lỗi xử lý: ' + err.message, ephemer
 }
 });
 async function createOrderTicketAndQR(interaction, serviceName, rawLink, total, giftNote, isCart, commitData = {}) {
+if (!interaction.deferred && !interaction.replied) await interaction.deferReply({ ephemeral: true }).catch(() => {});
 const maGD = Math.floor(10000 + Math.random() * 90000).toString();
 const cleanName = interaction.user.username.toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 10) || 'khach';
 const ticketChannel = await interaction.guild.channels.create({
@@ -1503,5 +1504,5 @@ const qrEmbed = new EmbedBuilder().setColor('#FFB6C1').setTitle('🌸 HÓA ĐO�
 📝 **Nội dung CK:** BUFF${maGD}${giftNote ? nl + "🎁 **Ghi chú:** " + giftNote : ""}`).setImage(qrUrl).setFooter({ text: 'Quét mã QR bên trên (đã điền sẵn tiền & nội dung) • Tự động duyệt sau 5-15s' });
 const row = new ActionRowBuilder().addComponents(new ButtonBuilder().setCustomId('extend_order_' + maGD).setLabel('⏰ Gia Hạn 15p').setStyle(ButtonStyle.Primary), new ButtonBuilder().setCustomId('call_staff').setLabel('🔔 Gọi Nhân Viên').setStyle(ButtonStyle.Secondary), new ButtonBuilder().setCustomId('khach_huy_don').setLabel('❌ Hủy Đơn').setStyle(ButtonStyle.Danger));
 await ticketChannel.send({ content: '🎀 <@' + interaction.user.id + '> ơi, phòng thanh toán của bạn đã sẵn sàng!', embeds: [qrEmbed], components: [row] });
-return await interaction.reply({ content: '✅ Đã tạo phòng thanh toán thành công: <#' + ticketChannel.id + '>', ephemeral: true });
+return await interaction.editReply({ content: '✅ Đã tạo phòng thanh toán thành công: <#' + ticketChannel.id + '>', ephemeral: true });
 }
