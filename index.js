@@ -1501,7 +1501,7 @@ const qrEmbed = new EmbedBuilder().setColor('#FFB6C1').setTitle('🌸 HÓA ĐO�
 🏦 **Ngân hàng:** ${CONFIG.BANK_NAME}
 💳 **Số tài khoản:** ${CONFIG.TIMO_STK}
 👤 **Chủ tài khoản:** ${CONFIG.TIMO_NAME || "NGO GIA HAN"}
-📝 **Nội dung CK:** BUFF${maGD}${giftNote ? nl + "🎁 **Ghi chú:** " + giftNote : ""}`).setImage(qrUrl).setFooter({ text: 'Quét mã QR bên trên (đã điền sẵn tiền & nội dung) • Tự động duyệt sau 5-15s' });
+📝 **Nội dung CK:** BUFF${maGD}${giftNote ? "\\n" + "🎁 **Ghi chú:** " + giftNote : ""}`).setImage(qrUrl).setFooter({ text: 'Quét mã QR bên trên (đã điền sẵn tiền & nội dung) • Tự động duyệt sau 5-15s' });
 const row = new ActionRowBuilder().addComponents(new ButtonBuilder().setCustomId('extend_order_' + maGD).setLabel('⏰ Gia Hạn 15p').setStyle(ButtonStyle.Primary), new ButtonBuilder().setCustomId('call_staff').setLabel('🔔 Gọi Nhân Viên').setStyle(ButtonStyle.Secondary), new ButtonBuilder().setCustomId('khach_huy_don').setLabel('❌ Hủy Đơn').setStyle(ButtonStyle.Danger));
 await ticketChannel.send({ content: '🎀 <@' + interaction.user.id + '> ơi, phòng thanh toán của bạn đã sẵn sàng!', embeds: [qrEmbed], components: [row] });
 return await interaction.editReply({ content: '✅ Đã tạo phòng thanh toán thành công: <#' + ticketChannel.id + '>', ephemeral: true });
