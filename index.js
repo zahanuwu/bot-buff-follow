@@ -282,14 +282,23 @@ function saveStore() {
 
 const app = express();
 app.get('/', (req, res) => res.send('Sachi Service Bot V22 is Running!'));
-app.get('/bill/:code', (req, res) => {
-  const safeCode = req.params.code.replace(/[^a-zA-Z0-9-]/g, '');
-  const filePath = path.join(TRANSCRIPT_DIR, safeCode + '.html');
-  if (fs.existsSync(filePath)) {
-    res.setHeader('Content-Type', 'text/html; charset=utf-8');
-    res.sendFile(filePath);
-  } else {
-    res.status(404).send('<h3>Không tìm thấy lịch sử giao dịch này!</h3>');
+app.get('/bill/:code', async (req, res) => {
+  try {
+    const safeCode = req.params.code.replace(/[^a-zA-Z0-9-]/g, '');
+    const tDir = path.join(__dirname, 'transcripts');
+    if (!fs.existsSync(tDir)) fs.mkdirSync(tDir, { recursive: true });
+    const filePath = path.join(tDir, safeCode + '.html');
+    if (!fs.existsSync(filePath) && process.env.GITHUB_TOKEN) {
+      const ghRes = await fetch('https://api.github.com/repos/zahanuwu/bot-buff-follow/contents/transcripts/' + safeCode + '.html', { headers: { Authorization: 'token ' + process.env.GITHUB_TOKEN, Accept: 'application/vnd.github.v3+json', 'User-Agent': 'SachiBot' } });
+      if (ghRes.ok) { const j = await ghRes.json(); fs.writeFileSync(filePath, Buffer.from(j.content, 'base64')); }
+    }
+    if (fs.existsSync(filePath)) {
+      res.setHeader('Content-Type', 'text/html; charset=utf-8');
+      return res.sendFile(filePath);
+    }
+    return res.status(404).send('<h3>Không tìm thấy lịch sử giao dịch này!</h3>');
+  } catch (err) {
+    return res.status(500).send('<h3>Lỗi tải bill: ' + err.message + '</h3>');
   }
 });
 
@@ -1228,7 +1237,7 @@ content: '🎰 KẾT QUẢ QUAY THƯỞNG: Chúc mừng <@' + interaction.user.i
               .setTitle('📄 LƯU TRỮ GIAO DỊCH HOÀN TẤT')
               .addFields(
                 { name: '📁 Kênh đơn hàng', value: interaction.channel.name, inline: false },
-                { name: '👤 Khách hàng & Gói', value: histOrder ? `<@${histOrder.userId}> • ${histOrder.serviceName} (${Number(histOrder.total || 0).toLocaleString("vi-VN")}đ)` : 'Không rõ', inline: false },
+                { name: '👤 Khách hàng & Gói', value: histOrder ? `<@${histOrder.userId}> • ${safeSvc} (${Number(histOrder.total || 0).toLocaleString("vi-VN")}đ)` : 'Không rõ', inline: false },
                 { name: '👮 Người đóng đơn', value: `<@${interaction.user.id}>`, inline: false },
                 { name: '⏰ Thời gian đóng', value: `<t:${Math.floor(Date.now() / 1000)}:F>`, inline: false }
               );
@@ -1236,11 +1245,18 @@ content: '🎰 KẾT QUẢ QUAY THƯỞNG: Chúc mừng <@' + interaction.user.i
             if (viewRow) payload.components = [viewRow];
             await transChannel.send(payload).catch(() => {});
           }
-          if (histOrder && histOrder.userId) {
-            const thankCode = createAutoVoucher('THANK5-', 'percent', 5, 1, histOrder.userId);
-            const dmPayload = { embeds: [ new EmbedBuilder().setTitle('🎀 ĐƠN HÀNG CỦA BABY ĐÃ HOÀN THÀNH!').setDescription('Cảm ơn baby đã tin tưởng và ủng hộ **Sachi Service**!\n\n• **Mã đơn:** `BUFF' + maGD + '`\n• **Gói dịch vụ:** `' + histOrder.serviceName + '`\n• **Link / UID:** `' + histOrder.link + '`\n\n🎟️ **Quà tri ân đơn tiếp theo:** Mã giảm **5%** (`' + thankCode + '`)\n📄 Baby có thể bấm nút bên dưới để xem lại toàn bộ lịch sử giao dịch bất cứ lúc nào nha!').setColor(0xf8c8dc) ] };
+          let targetUserId = histOrder && histOrder.userId ? histOrder.userId : null;
+          if (!targetUserId) {
+            const userOw = interaction.channel.permissionOverwrites.cache.find(ow => ow.type === 1 && ow.id !== client.user.id);
+            if (userOw) targetUserId = userOw.id;
+          }
+          if (targetUserId) {
+            const safeSvc = histOrder ? safeSvc : 'Dịch vụ Sachi Service';
+            const safeLnk = histOrder ? safeLnk : 'Trong phiếu đơn hàng';
+            const thankCode = createAutoVoucher('THANK5-', 'percent', 5, 1, targetUserId);
+            const dmPayload = { embeds: [ new EmbedBuilder().setTitle('🎀 ĐƠN HÀNG CỦA BABY ĐÃ HOÀN THÀNH!').setDescription('Cảm ơn baby đã tin tưởng và ủng hộ **Sachi Service**!\n\n• **Mã đơn:** `BUFF' + maGD + '`\n• **Gói dịch vụ:** `' + safeSvc + '`\n• **Link / UID:** `' + safeLnk + '`\n\n🎟️ **Quà tri ân đơn tiếp theo:** Mã giảm **5%** (`' + thankCode + '`)\n📄 Baby có thể bấm nút bên dưới để xem lại toàn bộ lịch sử giao dịch bất cứ lúc nào nha!').setColor(0xf8c8dc) ] };
             if (viewRow) dmPayload.components = [viewRow];
-            await sendSafeDM(histOrder.userId, dmPayload);
+            await sendSafeDM(targetUserId, dmPayload);
           }
         } catch (err) { console.error('Loi dong_kenh:', err.message); }
         setTimeout(() => interaction.channel.delete().catch(() => {}), 3000);
