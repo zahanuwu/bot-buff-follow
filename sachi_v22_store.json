@@ -8,20 +8,12 @@
   },
   "customItems": [
     {
-      "id": "custom_1797445876494",
+      "id": "custom_1797446867784",
       "position": "top",
       "label": "Free Fire",
       "emoji": "🎀",
-      "description": "✦ 𝑷𝒓𝒐𝒇𝒊𝒍𝒆 𝑳𝒊𝒌𝒆",
-      "content": "୨୧ ── 𝐅𝐑𝐄𝐄 𝐅𝐈𝐑𝐄 ── ୨୧\n\n╭・🍓・SERVICE DETAILS\n│ Giá dịch vụ　: 1.000đ / 1k like\n╰━━━━━━━━━━━"
-    },
-    {
-      "id": "custom_1797445906774",
-      "position": "top",
-      "label": "Liên Quân",
-      "emoji": "🎀",
-      "description": "୰ 𝑯𝒐𝒕 𝑩𝒖𝒇𝒇 ୰",
-      "content": "꒰ა 🎮 ໒꒱ 𝐋𝐈Ê𝐍 𝐐𝐔Â𝐍 𝐌𝐎𝐁𝐈𝐋𝐄\n\n┌・୨ৎ・PRICE LIST\n│\n│ ✧ Giá: 5.000đ / 1k độ hot\n│ ✧ Yêu cầu: Acc trên 15 khoảnh khắc\n│\n└━━━━━━━━━━━━"
+      "description": "𝑷𝒓𝒐𝒇𝒊𝒍𝒆 𝑳𝒊𝒌𝒆",
+      "content": "╭ ୨୧・𝐅𝐑𝐄𝐄 𝐅𝐈𝐑𝐄\n\n  ♡  Giá dịch vụ  ⌗ 1.000đ"
     }
   ],
   "tips": [
@@ -188,16 +180,6 @@
       "paidAt": "01:09:28 3/12/2026"
     }
   },
-  "pending": {
-    "49868": {
-      "userId": "1544762944078876725",
-      "channelId": "1582820603398717601",
-      "serviceName": "tim",
-      "link": "373929288484",
-      "total": 2000,
-      "giftNote": "",
-      "createdAt": 1797444239381
-    }
-  },
+  "pending": {},
   "spunOrders": []
 }
