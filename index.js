@@ -719,6 +719,21 @@ try { const bCh = await client.channels.fetch(CONFIG.BACKUP_CHANNEL_ID).catch(()
       .addStringOption(o => o.setName('magd').setDescription('Mã đơn (VD: BUFF12345 hoặc 12345)').setRequired(true))
       .addIntegerOption(o => o.setName('sotien').setDescription('Số tiền nhận được (VNĐ)').setRequired(true))
   ];
+  if (process.env.GITHUB_TOKEN) {
+    try {
+      const rGh = await fetch('https://api.github.com/repos/zahanuwu/bot-buff-follow/contents/sachi_v22_store.json', { headers: { Authorization: 'token ' + process.env.GITHUB_TOKEN, Accept: 'application/vnd.github.v3+json', 'User-Agent': 'SachiBot' } });
+      if (rGh.ok) {
+        const jGh = await rGh.json();
+        const rem = JSON.parse(Buffer.from(jGh.content, 'base64').toString('utf8'));
+        if (rem.prices) Object.assign(STORE.prices, rem.prices);
+        if (Array.isArray(rem.customItems)) STORE.customItems = rem.customItems;
+        if (rem.users) Object.assign(STORE.users, rem.users);
+        if (rem.vouchers) Object.assign(STORE.vouchers, rem.vouchers);
+        if (rem.ordersHistory) Object.assign(STORE.ordersHistory, rem.ordersHistory);
+        fs.writeFileSync(STORE_FILE, JSON.stringify(STORE, null, 2), 'utf8');
+      }
+    } catch (_) {}
+  }
   for (const g of client.guilds.cache.values()) { await g.commands.set(commands).catch(e => console.error(e)); } await client.application.commands.set([]);
 });
 
