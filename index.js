@@ -1184,7 +1184,7 @@ content: '🎰 KẾT QUẢ QUAY THƯỞNG: Chúc mừng <@' + interaction.user.i
             poweredBy: false
           });
           fs.writeFileSync(path.join(TRANSCRIPT_DIR, fileName), attachment.attachment);
-          const renderDomain = process.env.RENDER_EXTERNAL_URL || ('http://localhost:' + PORT);
+          const renderDomain = 'https://bill.sachiservice.com';
           const viewUrl = renderDomain + '/bill/' + billCode;
           viewRow = new ActionRowBuilder().addComponents(
             new ButtonBuilder().setLabel('🌐 Xem Hóa Đơn (' + billCode + ')').setStyle(ButtonStyle.Link).setURL(viewUrl)
