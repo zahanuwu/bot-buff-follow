@@ -178,7 +178,7 @@ client.on('messageCreate', async (message) => {
                 }
 
                 replyText = await callOpenAICompatible(
-                    `https://cloudflare.com{process.env.CF_ACCOUNT_ID}/ai/v1/chat/completions`,
+                    `https://cloudflare.com{process.env.CF_ACCOUNT_ID}/ai/v1/chat/completions`
                     process.env.CF_API_TOKEN,
                     "@cf/meta/llama-3.1-8b-instruct-fp8-fast",
                     openAIMessages
@@ -192,7 +192,7 @@ client.on('messageCreate', async (message) => {
                 }
 
                 replyText = await callOpenAICompatible(
-                    "https://groq.com",
+                    "https://groq.com"
                     process.env.GROQ_API_KEY,
                     "qwen/qwen3.8-27b",
                     openAIMessages
