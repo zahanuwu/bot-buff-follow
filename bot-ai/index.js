@@ -125,8 +125,11 @@ module.exports = (client) => {
 
         if (history.length > 8) history.splice(0, history.length - 8);
 
-        const serverEmojis = message.guild 
-            ? message.guild.emojis.cache.map(e => e.toString()).slice(0, 20).join(', ')
+        const serverEmojis = message.guild
+            ? [
+                ...message.guild.emojis.cache.filter(e => e.animated).values(),
+                ...message.guild.emojis.cache.filter(e => !e.animated).values()
+              ].map(e => e.toString()).slice(0, 25).join(', ')
             : '';
 
         let serverStickersText = '';
@@ -140,13 +143,13 @@ module.exports = (client) => {
                 .join('\n');
         }
 
-        const dynamicInstruction = `${SYSTEM_INSTRUCTION}\n` +
-            `QUY TẮC BẮT BUỘC VỀ EMOJI VÀ STICKER (RẤT QUAN TRỌNG):\n` +
+            const dynamicInstruction = `${SYSTEM_INSTRUCTION}\n` +
+            `QUY TẮC VỀ EMOJI VÀ STICKER:\n` +
             `- KHÔNG tự ý thêm dấu ngoặc vuông trống [] vào câu trả lời.\n` +
-            `- MẶC ĐỊNH KHÔNG DÙNG EMOJI VÀ KHÔNG DÙNG STICKER cho các câu chào hỏi bình thường (như "hi", "alo", "ừ") hoặc câu hỏi đáp thông tin ngắn.\n` +
-            `- Trong 1 câu trả lời, chỉ được chọn MỘT trong hai: hoặc dùng tối đa 1 emoji, hoặc dùng 1 sticker — TUYỆT ĐỐI KHÔNG vừa thả emoji vừa thả sticker trong cùng một tin nhắn.\n` +
-            `- Chỉ thả Sticker (qua cú pháp [STICKER:ID]) khi tình huống thực sự hài hước, cà khịa, bất lực hoặc cảm xúc mạnh (tỷ lệ dùng dưới 20% số tin nhắn).\n` +
-            (serverEmojis ? `- Emoji của server (chỉ dùng khi cực hợp): ${serverEmojis}\n` : '') +
+            `- Nếu người dùng trực tiếp yêu cầu thả emoji hoặc thả sticker (ví dụ: "thả emoji coi", "gửi sticker đi"), HÃY LÀM THEO NGAY.\n` +
+            `- Trong cuộc trò chuyện bình thường: KHÔNG ép buộc câu nào cũng phải nhồi emoji/sticker, nhưng hãy chủ động thả 1 emoji (tĩnh hoặc động của server, hoặc emoji mặc định như 🌀, 💎, 🤡, 😭, ✨) hoặc 1 sticker ([STICKER:ID]) khi câu chuyện vui, trêu đùa hoặc hợp cảm xúc.\n` +
+            `- Không vừa thả emoji vừa thả sticker trong cùng 1 tin nhắn.\n` +
+            (serverEmojis ? `- Danh sách emoji của server (copy nguyên mã <a:ten:id> hoặc <:ten:id> khi dùng): ${serverEmojis}\n` : '') +
             (serverStickersText ? `- Danh sách Sticker của server:\n${serverStickersText}` : '');
 
         let replyText = '';
