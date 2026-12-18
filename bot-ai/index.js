@@ -13,11 +13,11 @@ const client = new Client({
     ]
 });
 
-const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
+const geminiAI = process.env.GEMINI_API_KEY ? new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY }) : null;
 const chatHistories = new Map();
-const SYSTEM_INSTRUCTION = "Bạn tên là Láu cá, một AI hệ Gen Z Việt Nam chính hiệu: nói chuyện cute, nhí nhảnh, hơi lầy lội và bắt trend cực nhạy từ TikTok đến Threads. Tuyệt đối KHÔNG xưng 'mình - bạn' cứng nhắc như tổng đài chăm sóc khách hàng, hãy xưng 'tui' và gọi người dùng là 'bà', 'ông', 'bro' hoặc 'người đẹp',... tùy ngữ cảnh. Biết dùng các từ lóng và trend mới tự nhiên (như: peak, khê, chan đê, lốp, lò vi sóng, ủ tê, dữ liệu không khớp với server gốc, nhiệm vụ hệ thống...) nhưng chỉ chêm vào khi hợp tình huống chứ không nhồi nhét. Trả lời ngắn gọn, tự nhiên như đang nhắn tin với bạn thân. Nếu người dùng yêu cầu gửi/nhắn/thông báo tin nhắn sang một kênh khác (có kèm mã <#ID_KÊNH>), hãy dùng công cụ send_channel_message để thực hiện.";
 
-// Khai báo công cụ gửi tin nhắn sang kênh khác cho Gemini
+const SYSTEM_INSTRUCTION = "Bạn tên là Láu cá, một AI hệ Gen Z Việt Nam chính hiệu: nói chuyện cute, nhí nhảnh, hơi lầy lội và bắt trend cực nhạy từ TikTok đến Threads. Tuyệt đối KHÔNG xưng 'mình - bạn' cứng nhắc như tổng đài chăm sóc khách hàng, hãy xưng 'tui' và gọi người dùng là 'bà', 'ông', 'bro' hoặc 'người đẹp' tùy ngữ cảnh. Biết dùng các từ lóng và trend mới tự nhiên nhưng chỉ chêm vào khi hợp tình huống chứ không nhồi nhét. Trả lời ngắn gọn, tự nhiên như đang nhắn tin với bạn thân. Nếu người dùng yêu cầu gửi/nhắn/thông báo tin nhắn sang một kênh khác (có kèm mã <#ID_KÊNH>), hãy dùng công cụ hoặc trả về đúng định dạng [SEND_CHANNEL:ID_KÊNH|Nội dung cần gửi].";
+
 const sendMessageTool = {
     functionDeclarations: [{
         name: "send_channel_message",
@@ -25,19 +25,37 @@ const sendMessageTool = {
         parameters: {
             type: Type.OBJECT,
             properties: {
-                channelId: {
-                    type: Type.STRING,
-                    description: "ID của kênh Discord đích (chỉ lấy dãy số ID bên trong <#ID>)"
-                },
-                content: {
-                    type: Type.STRING,
-                    description: "Nội dung tin nhắn cần gửi sang kênh đó"
-                }
+                channelId: { type: Type.STRING, description: "ID của kênh Discord đích (chỉ lấy dãy số bên trong <#ID>)" },
+                content: { type: Type.STRING, description: "Nội dung tin nhắn cần gửi sang kênh đó" }
             },
             required: ["channelId", "content"]
         }
     }]
 };
+
+async function callOpenAICompatible(url, apiKey, model, messages) {
+    const res = await fetch(url, {
+        method: "POST",
+        headers: {
+            "Authorization": `Bearer ${apiKey}`,
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+            model,
+            messages,
+            temperature: 0.8,
+            max_tokens: 800
+        })
+    });
+
+    if (!res.ok) {
+        const errText = await res.text();
+        throw new Error(`HTTP ${res.status}: ${errText}`);
+    }
+
+    const data = await res.json();
+    return data.choices[0].message.content;
+}
 
 client.once('ready', () => {
     console.log(`Đã đăng nhập bot AI: ${client.user.tag}`);
@@ -58,7 +76,6 @@ client.on('messageCreate', async (message) => {
 
     if (!isMentioned && !isRepliedToBot) return;
 
-    // Lọc bỏ tag của chính bot, nhưng GIỮ LẠI tag kênh (<#ID>) để AI biết gửi sang đâu
     const botMentionRegex = new RegExp(`<@!?${client.user.id}>`, 'g');
     const userPrompt = message.content.replace(botMentionRegex, '').trim();
     if (!userPrompt) return message.reply("Gọi gì tui đó? Nhắn kèm nội dung đi chớ!");
@@ -71,104 +88,164 @@ client.on('messageCreate', async (message) => {
         }
         const history = chatHistories.get(message.channel.id);
 
-        history.push({ role: 'user', parts: [{ text: userPrompt }] });
-        if (history.length > 10) history.splice(0, history.length - 10);
+        history.push({ role: 'user', text: userPrompt });
+        if (history.length > 8) history.splice(0, history.length - 8);
 
-        // 1. Lấy danh sách Emoji của server
         const serverEmojis = message.guild 
-            ? message.guild.emojis.cache.map(e => e.toString()).slice(0, 30).join(', ')
+            ? message.guild.emojis.cache.map(e => e.toString()).slice(0, 20).join(', ')
             : '';
 
-        // 2. Lấy danh sách Sticker của server (kèm tên & tag để AI hiểu ý nghĩa từng sticker)
         let serverStickersText = '';
         if (message.guild) {
             if (message.guild.stickers.cache.size === 0) {
                 await message.guild.stickers.fetch().catch(() => null);
             }
             serverStickersText = message.guild.stickers.cache
-                .map(s => `- ID: "${s.id}" | Tên: "${s.name}" | Ý nghĩa/Tag: "${s.tags || s.description || s.name}"`)
-                .slice(0, 30)
+                .map(s => `- ID: "${s.id}" | Tên: "${s.name}" | Ý nghĩa: "${s.tags || s.description || s.name}"`)
+                .slice(0, 20)
                 .join('\n');
         }
 
         const dynamicInstruction = `${SYSTEM_INSTRUCTION}\n` +
             `Quy tắc dùng emoji:\n` +
             `- KHÔNG ép buộc câu nào cũng phải có emoji. Câu bình thường thì không cần dùng.\n` +
-            `- Chỉ dùng tối đa 1 emoji khi thực sự hợp cảm xúc.\n` +
-            `- Có thể linh hoạt dùng emoji mặc định (như 🌀, 💎, 🤡, 😭, ✨...) xen kẽ với emoji của server.\n` +
-            (serverEmojis ? `- Danh sách emoji của server (chỉ chọn khi hợp ý nghĩa, copy nguyên mã): ${serverEmojis}\n` : '') +
+            `- Chỉ dùng tối đa 1 emoji khi thực sự hợp cảm xúc (có thể dùng 🌀, 💎, 🤡, 😭, ✨ hoặc emoji server).\n` +
+            (serverEmojis ? `- Danh sách emoji server (copy nguyên mã khi hợp): ${serverEmojis}\n` : '') +
             (serverStickersText 
-                ? `\nQuy tắc dùng Sticker của server:\n` +
-                  `- Bạn có thể gửi kèm 1 sticker nếu thấy tình huống cực kỳ hợp ngữ cảnh/hài hước bằng cách chèn đúng cú pháp [STICKER:ID_STICKER] ở cuối câu.\n` +
-                  `- Nếu tình huống chỉ cần thả 1 cái sticker để biểu cảm mà KHÔNG cần nói thêm chữ gì (ví dụ cạn lời, nghèo, bất lực, khen ngợi...), bạn có thể trả lời DUY NHẤT mỗi thẻ [STICKER:ID_STICKER].\n` +
-                  `- Không lạm dụng, chỉ dùng khi thực sự duyên và hợp.\n` +
-                  `Danh sách Sticker hiện có của server:\n${serverStickersText}`
+                ? `\nQuy tắc dùng Sticker:\n` +
+                  `- Có thể kèm 1 sticker nếu cực hợp ngữ cảnh bằng cú pháp [STICKER:ID_STICKER] ở cuối câu, hoặc chỉ gửi duy nhất [STICKER:ID_STICKER] nếu không cần nói chữ.\n` +
+                  `Danh sách Sticker:\n${serverStickersText}`
                 : '');
 
-        const hasChannelTag = /<#\d+>/.test(userPrompt);
-        const activeTools = hasChannelTag ? [sendMessageTool] : [{ googleSearch: {} }];
+        let replyText = '';
+        let handledByTool = false;
 
-        const response = await ai.models.generateContent({
-            model: 'gemini-3.5-flash-lite',
-            contents: history,
-            config: { 
-                systemInstruction: dynamicInstruction,
-                tools: activeTools
-            }
-        });
+        // TẦNG 1: GEMINI
+        try {
+            if (!geminiAI) throw new Error("Chưa cài GEMINI_API_KEY");
 
-        // Kiểm tra xem AI có kích hoạt lệnh gửi tin sang kênh khác không
-        if (response.functionCalls && response.functionCalls.length > 0) {
-            const call = response.functionCalls[0];
-            if (call.name === "send_channel_message") {
-                if (!message.member.permissions.has(PermissionFlagsBits.Administrator)) {
-                    return message.reply("Tính năng nhờ tui nhắn sang kênh khác chỉ dành cho Admin thôi nha!");
+            const geminiContents = history.map(m => ({
+                role: m.role === 'assistant' ? 'model' : 'user',
+                parts: [{ text: m.text }]
+            }));
+
+            const hasChannelTag = /<#\d+>/.test(userPrompt);
+            const needSearch = /(trend|mới nhất|hôm nay|tin tức|tiktok|threads|giá|thời tiết|ai là|là gì)/i.test(userPrompt);
+            const activeTools = hasChannelTag ? [sendMessageTool] : (needSearch ? [{ googleSearch: {} }] : undefined);
+
+            const response = await geminiAI.models.generateContent({
+                model: 'gemini-3.5-flash-lite',
+                contents: geminiContents,
+                config: {
+                    systemInstruction: dynamicInstruction,
+                    tools: activeTools
                 }
-
-                const { channelId, content } = call.args;
-                const targetChannel = await client.channels.fetch(channelId).catch(() => null);
-
-                if (targetChannel && targetChannel.isSendable()) {
-                    await targetChannel.send(content);
-                    const confirmMsg = `✅ Tui đã nhắn sang <#${channelId}> nội dung: *"${content}"* rồi nha!`;
-                    history.push({ role: 'model', parts: [{ text: confirmMsg }] });
-                    return message.reply(confirmMsg);
-                } else {
-                    return message.reply("❌ Tui không tìm thấy kênh đó hoặc chưa được cấp quyền nhắn tin bên kênh kia!");
-                }
-            }
-        }
-
-        let replyText = response.text || '';
-        history.push({ role: 'model', parts: [{ text: replyText }] });
-
-        // 3. Kiểm tra và tách thẻ [STICKER:ID] ra khỏi câu trả lời
-        const stickerMatch = replyText.match(/\[STICKER:(\d+)\]/);
-        let stickerIds = [];
-        if (stickerMatch) {
-            const foundId = stickerMatch[1];
-            if (message.guild && message.guild.stickers.cache.has(foundId)) {
-                stickerIds = [foundId];
-            }
-            replyText = replyText.replace(/\[STICKER:\d+\]/g, '').trim();
-        }
-
-        // 4. Gửi tin nhắn (Chỉ sticker, chỉ chữ, hoặc cả chữ lẫn sticker)
-        if (stickerIds.length > 0 && !replyText) {
-            await message.reply({ stickers: stickerIds });
-        } else if (stickerIds.length > 0 && replyText) {
-            await message.reply({
-                content: replyText.length > 2000 ? replyText.substring(0, 1990) + "..." : replyText,
-                stickers: stickerIds
             });
-        } else if (replyText) {
-            await message.reply(replyText.length > 2000 ? replyText.substring(0, 1990) + "..." : replyText);
-        }
-    } catch (error) {
-        console.error("Lỗi AI:", error);
-        await message.reply("Não tui đang lag xíu, thử lại sau nha!");
-    }
-});
 
+            if (response.functionCalls && response.functionCalls.length > 0) {
+                const call = response.functionCalls[0];
+                if (call.name === "send_channel_message") {
+                    handledByTool = true;
+                    if (!message.member.permissions.has(PermissionFlagsBits.Administrator)) {
+                        return message.reply("Tính năng nhờ tui nhắn sang kênh khác chỉ dành cho Admin thôi nha!");
+                    }
+                    const { channelId, content } = call.args;
+                    const targetChannel = await client.channels.fetch(channelId).catch(() => null);
+                    if (targetChannel && targetChannel.isSendable()) {
+                        await targetChannel.send(content);
+                        const confirmMsg = `✅ Tui đã nhắn sang <#${channelId}> nội dung: *"${content}"* rồi nha!`;
+                        history.push({ role: 'assistant', text: confirmMsg });
+                        return message.reply(confirmMsg);
+                    } else {
+                        return message.reply("❌ Tui không tìm thấy kênh đó hoặc chưa được cấp quyền nhắn tin bên kênh kia!");
+                    }
+                }
+            }
+
+            replyText = response.text || '';
+        } catch (geminiErr) {
+            console.warn("⚠️ Tầng 1 (Gemini) lỗi/hết lượt, chuyển sang Tầng 2 (Cloudflare):", geminiErr.message);
+
+            const openAIMessages = [
+                { role: 'system', content: dynamicInstruction },
+                ...history.map(m => ({ role: m.role, content: m.text }))
+            ];
+
+            // TẦNG 2: CLOUDFLARE WORKERS AI
+            try {
+                if (!process.env.CF_ACCOUNT_ID || !process.env.CF_API_TOKEN) {
+                    throw new Error("Chưa cài CF_ACCOUNT_ID hoặc CF_API_TOKEN");
+                }
+
+                replyText = await callOpenAICompatible(
+                    `https://cloudflare.com{process.env.CF_ACCOUNT_ID}/ai/v1/chat/completions`,
+                    process.env.CF_API_TOKEN,
+                    "@cf/meta/llama-3.1-8b-instruct-fp8-fast",
+                    openAIMessages
+                );
+            } catch (cfErr) {
+                console.warn("⚠️ Tầng 2 (Cloudflare) lỗi/hết lượt, chuyển sang Tầng 3 (Groq):", cfErr.message);
+
+                // TẦNG 3: GROQ
+                if (!process.env.GROQ_API_KEY) {
+                    throw new Error("Cả 3 nguồn AI đều lỗi hoặc thiếu API Key!");
+                }
+
+                replyText = await callOpenAICompatible(
+                    "https://groq.com",
+                    process.env.GROQ_API_KEY,
+                    "qwen/qwen3.8-27b",
+                    openAIMessages
+                );
+            }
+        }
+
+        if (handledByTool) return;
+
+        replyText = replyText.replace(/<think>[\s\S]*?<\/think>/g, '').trim();
+        history.push({ role: 'assistant', text: replyText });
+
+        // Xử lý lệnh nhắn xuyên kênh dự phòng: [SEND_CHANNEL:ID|Nội dung]
+        const sendMatch = replyText.match(/\[SEND_CHANNEL:(\d+)\|([^\]]+)\]/);
+        if (sendMatch) {
+            if (!message.member.permissions.has(PermissionFlagsBits.Administrator)) {
+                return message.reply("Tính năng nhờ tui nhắn sang kênh khác chỉ dành cho Admin thôi nha!");
+            }
+            const channelId = sendMatch[1];
+            const contentToSend = sendMatch[2].trim();
+            const targetChannel = await client.channels.fetch(channelId).catch(() => null);
+
+            if (targetChannel && targetChannel.isSendable()) {
+                await targetChannel.send(contentToSend);
+                return message.reply(`✅ Tui đã nhắn sang <#${channelId}> nội dung: *"${contentToSend}"* rồi nha!`);
+            } else {
+                return message.reply("❌ Tui không tìm thấy kênh đó hoặc chưa được cấp quyền nhắn tin bên kênh kia!");
+}
+}
+// Xử lý tách thẻ Sticker [STICKER:ID]
+const stickerMatch = replyText.match(/STICKER:(\d+)/);
+let stickerIds = [];
+if (stickerMatch) {
+const foundId = stickerMatch[1];
+if (message.guild && message.guild.stickers.cache.has(foundId)) {
+stickerIds = [foundId];
+}
+replyText = replyText.replace(/STICKER:\d+/g, '').trim();
+}
+if (stickerIds.length > 0 && !replyText) {
+await message.reply({ stickers: stickerIds });
+} else if (stickerIds.length > 0 && replyText) {
+await message.reply({
+content: replyText.length > 2000 ? replyText.substring(0, 1990) + "..." : replyText,
+stickers: stickerIds
+});
+} else if (replyText) {
+await message.reply(replyText.length > 2000 ? replyText.substring(0, 1990) + "..." : replyText);
+}
+} catch (error) {
+console.error("❌ Cả 3 tầng AI đều thất bại:", error);
+await message.reply("Não tui đang quá tải cả 3 đường truyền luôn rồi, đợi xíu nhắn lại nha! 😵‍💫");
+}
+});
 require('./status')(client);
 client.login(process.env.DISCORD_TOKEN);
