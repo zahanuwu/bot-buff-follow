@@ -221,15 +221,18 @@ client.on('messageCreate', async (message) => {
 }
 }
 // Xử lý tách thẻ Sticker [STICKER:ID]
-const stickerMatch = replyText.match(/STICKER:(\d+)/);
-let stickerIds = [];
-if (stickerMatch) {
-const foundId = stickerMatch[1];
-if (message.guild && message.guild.stickers.cache.has(foundId)) {
-stickerIds = [foundId];
-}
-replyText = replyText.replace(/STICKER:\d+/g, '').trim();
-}
+        const stickerMatch = replyText.match(/\[STICKER:(\d+)\]/);
+        let stickerIds = [];
+        if (stickerMatch) {
+            const foundId = stickerMatch[1];
+            if (message.guild && message.guild.stickers.cache.has(foundId)) {
+                stickerIds = [foundId];
+            }
+            replyText = replyText.replace(/\[STICKER:\d+\]/g, '');
+        }
+
+        // Xóa sạch mọi cặp ngoặc vuông trống [] hoặc [STICKER:...] bị AI viết sai định dạng
+        replyText = replyText.replace(/\[STICKER:[^\]]*\]/g, '').replace(/\[\s*\]/g, '').trim();
 if (stickerIds.length > 0 && !replyText) {
 await message.reply({ stickers: stickerIds });
 } else if (stickerIds.length > 0 && replyText) {
