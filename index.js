@@ -353,7 +353,8 @@ const client = new Client({
     GatewayIntentBits.Guilds,
     GatewayIntentBits.GuildMessages,
     GatewayIntentBits.MessageContent,
-    GatewayIntentBits.DirectMessages
+    GatewayIntentBits.DirectMessages,
+    GatewayIntentBits.GuildEmojisAndStickers
   ]
 });
 
@@ -1600,3 +1601,4 @@ return await interaction.editReply({ content: '✅ Đã tạo phòng thanh toa
 }
 if (!CONFIG.TOKEN) console.error("[ERR] Thieu bien moi truong DISCORD_TOKEN!");
 client.login(CONFIG.TOKEN).catch(e => console.error("[LOGIN ERR]", e.message));
+require('./bot-ai/index.js')(client);
