@@ -155,7 +155,7 @@ module.exports = (client) => {
             `- Mỗi tin nhắn đều ghi ngầm [Người nhắn: Tên] để bạn phân biệt rõ ai đang nói câu nào và trả lời đúng người nhắn cuối cùng, tuyệt đối KHÔNG nhầm ý của người này sang người kia.\n` +
             `- KHÔNG viết lặp lại chữ [Người nhắn: ...] hay cố tình gọi tên/tag tên người dùng trong câu trả lời, cứ xưng hô tự nhiên (tui - bà/ông/bro,...) như bình thường.\n` +
             (serverEmojis ? `- Danh sách emoji server (chỉ chọn khi tên emoji hợp cảm xúc): ${serverEmojis}\n` : '') +
-            (serverStickersText ? `- Danh sách Sticker server (chỉ chọn khi tên/ý nghĩa sticker khớp tình huống):\n${serverStickersText}` : '');
+            (serverStickersText ? `- Danh sách Sticker server (khi gửi BẮT BUỘC viết đúng cú pháp [STICKER:ID] ở cuối câu, ví dụ [STICKER:1571937040566587493]):\n${serverStickersText}` : '');
 
         let replyText = '';
         let handledByTool = false;
@@ -301,26 +301,27 @@ module.exports = (client) => {
             await target.ban({ reason: info.trim() });
             return message.reply(`🔨 Đã tiễn <@${targetId}> bay màu khỏi server (${info.trim()})!`);
         }
-// Xử lý tách thẻ Sticker [STICKER:ID]
-        const stickerMatch = replyText.match(/\[STICKER:(\d+)\]/);
+        // Xử lý tách thẻ Sticker (bắt cả [STICKER:ID] lẫn <sticker:ID>)
+        const stickerMatch = replyText.match(/(?:\[|<)STICKER:(\d+)(?:\]|>)/i);
         let stickerIds = [];
         if (stickerMatch) {
-            const foundId = stickerMatch[1];
+                        const foundId = stickerMatch[1];
             if (message.guild && message.guild.stickers.cache.has(foundId)) {
                 stickerIds = [foundId];
             }
-            replyText = replyText.replace(/\[STICKER:\d+\]/g, '');
+            replyText = replyText.replace(/(?:\[|<)STICKER:\d+(?:\]|>)/gi, '');
         }
 
-        // Xóa sạch mọi cặp ngoặc vuông trống [] hoặc [STICKER:...] bị AI viết sai định dạng
-        replyText = replyText.replace(/\[STICKER:[^\]]*\]/g, '').replace(/\[\s*\]/g, '').trim();
-if (stickerIds.length > 0 && !replyText) {
-await message.reply({ stickers: stickerIds });
-} else if (stickerIds.length > 0 && replyText) {
-await message.reply({
-content: replyText.length > 2000 ? replyText.substring(0, 1990) + "..." : replyText,
-stickers: stickerIds
-});
+        // Xóa sạch mọi cặp ngoặc trống [] hoặc thẻ sticker viết sai định dạng
+        replyText = replyText.replace(/(?:\[|<)STICKER:[^\]>]*(\]|>)/gi, '').replace(/\[\s*\]/g, '').trim();
+
+        if (stickerIds.length > 0 && !replyText) {
+            await message.reply({ stickers: stickerIds });
+        } else if (stickerIds.length > 0 && replyText) {
+            await message.reply({
+                content: replyText.length > 2000 ? replyText.substring(0, 1990) + "..." : replyText,
+                stickers: stickerIds
+            });
 } else if (replyText) {
 await message.reply(replyText.length > 2000 ? replyText.substring(0, 1990) + "..." : replyText);
 }
