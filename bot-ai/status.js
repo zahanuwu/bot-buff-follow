@@ -5,9 +5,7 @@ let intervalSeconds = 10; // Mặc định 10 giây
 let currentIndex = 0;
 let timer = null;
 
-// Hàm tự động tách Emoji Nitro/Server (<a:ten:id> hoặc <:ten:id>) ra khỏi câu chữ
 function parseStatusItem(rawText) {
-    // Tìm mã emoji động hoặc tĩnh của Discord trong câu
     const customEmojiRegex = /<(a)?:([a-zA-Z0-9_]+):(\d+)>/;
     const match = rawText.match(customEmojiRegex);
 
@@ -15,18 +13,16 @@ function parseStatusItem(rawText) {
         const isAnimated = Boolean(match[1]);
         const name = match[2];
         const id = match[3];
-        // Xóa đoạn mã <:ten:id> khỏi phần chữ để không bị hiện mã thô
         const cleanText = rawText.replace(customEmojiRegex, '').trim();
 
         return {
             name: cleanText || name,
             type: ActivityType.Custom,
             state: cleanText || undefined,
-            emoji: { id, name, animated: isAnimated } // Gắn chuẩn emoji động/tĩnh vào tiểu sử
+            emoji: { id, name, animated: isAnimated }
         };
     }
 
-    // Nếu dùng emoji mặc định của điện thoại (🔥, 🤖...)
     return {
         name: rawText,
         type: ActivityType.Custom,
@@ -111,7 +107,7 @@ module.exports = (client) => {
             startRotatingStatus(client);
 
             await interaction.reply({
-                content: `✅ Đã thêm **${parsedItems.length}** tiểu sử (tự động nhận diện Emoji Nitro/Server)!\n⏱️ Tốc độ đổi: **${intervalSeconds} giây/lần** (Tổng: ${statusList.length} câu)`,
+                content: `✅ Đã thêm **${parsedItems.length}** tiểu sử!\n⏱️ Tốc độ đổi: **${intervalSeconds} giây/lần** (Tổng: ${statusList.length} câu)`,
                 ephemeral: true
             });
         } 
