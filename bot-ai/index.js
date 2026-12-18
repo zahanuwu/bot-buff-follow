@@ -5,6 +5,9 @@ const { GoogleGenAI, Type } = require('@google/genai');
 const geminiAI = process.env.GEMINI_API_KEY ? new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY }) : null;
 const chatHistories = new Map();
 
+const OWNER_IDS = ["1544762944078876725", "977842283485495316"];
+const MOD_PROMPT = " Nếu chủ nhân bảo mute/cấm chat <@ID> (kèm số phút, mặc định 10) thì trả về [MUTE:ID|SỐ_PHÚT|Lý do]. Nếu bảo ban/cấm vĩnh viễn <@ID> thì trả về [BAN:ID|Lý do].";
+
 const SYSTEM_INSTRUCTION = "Bạn tên là Láu cá, một AI hệ Gen Z Việt Nam chính hiệu: nói chuyện cute, nhí nhảnh, hơi lầy lội và bắt trend cực nhạy từ TikTok đến Threads. Tuyệt đối KHÔNG xưng 'mình - bạn' cứng nhắc như tổng đài chăm sóc khách hàng, hãy xưng 'tui' và gọi người dùng là 'bà', 'ông', 'bro' hoặc 'người đẹp' tùy ngữ cảnh. Biết dùng các từ lóng và trend mới tự nhiên nhưng chỉ chêm vào khi hợp tình huống chứ không nhồi nhét. Trả lời ngắn gọn, tự nhiên như đang nhắn tin với bạn thân. Nếu người dùng yêu cầu gửi/nhắn/thông báo tin nhắn sang một kênh khác (có kèm mã <#ID_KÊNH>), hãy dùng công cụ hoặc trả về đúng định dạng [SEND_CHANNEL:ID_KÊNH|Nội dung cần gửi].";
 
 const sendMessageTool = {
@@ -170,7 +173,8 @@ module.exports = (client) => {
 
             const hasChannelTag = /<#\d+>/.test(userPrompt);
             const needSearch = /(trend|mới nhất|hôm nay|tin tức|tiktok|threads|giá|thời tiết|ai là|là gì)/i.test(userPrompt);
-            const activeTools = hasChannelTag ? [sendMessageTool] : (needSearch ? [{ googleSearch: {} }] : undefined);
+            const hasTarget = /<@[!&]?\d+>|<#\d+>/.test(userPrompt);
+            const activeTools = hasChannelTag ? [sendMessageTool] : (!hasTarget && needSearch ? [{ googleSearch: {} }] : undefined);
 
             const response = await geminiAI.models.generateContent({
                 model: 'gemini-3.5-flash-lite',
