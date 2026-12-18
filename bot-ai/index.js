@@ -107,15 +107,13 @@ client.on('messageCreate', async (message) => {
         }
 
         const dynamicInstruction = `${SYSTEM_INSTRUCTION}\n` +
-            `Quy tắc dùng emoji:\n` +
-            `- KHÔNG ép buộc câu nào cũng phải có emoji. Câu bình thường thì không cần dùng.\n` +
-            `- Chỉ dùng tối đa 1 emoji khi thực sự hợp cảm xúc (có thể dùng 🌀, 💎, 🤡, 😭, ✨ hoặc emoji server).\n` +
-            (serverEmojis ? `- Danh sách emoji server (copy nguyên mã khi hợp): ${serverEmojis}\n` : '') +
-            (serverStickersText 
-                ? `\nQuy tắc dùng Sticker:\n` +
-                  `- Có thể kèm 1 sticker nếu cực hợp ngữ cảnh bằng cú pháp [STICKER:ID_STICKER] ở cuối câu, hoặc chỉ gửi duy nhất [STICKER:ID_STICKER] nếu không cần nói chữ.\n` +
-                  `Danh sách Sticker:\n${serverStickersText}`
-                : '');
+            `QUY TẮC BẮT BUỘC VỀ EMOJI VÀ STICKER (RẤT QUAN TRỌNG):\n` +
+            `- KHÔNG tự ý thêm dấu ngoặc vuông trống [] vào câu trả lời.\n` +
+            `- MẶC ĐỊNH KHÔNG DÙNG EMOJI VÀ KHÔNG DÙNG STICKER cho các câu chào hỏi bình thường (như "hi", "alo", "ừ") hoặc câu hỏi đáp thông tin ngắn.\n` +
+            `- Trong 1 câu trả lời, chỉ được chọn MỘT trong hai: hoặc dùng tối đa 1 emoji, hoặc dùng 1 sticker — TUYỆT ĐỐI KHÔNG vừa thả emoji vừa thả sticker trong cùng một tin nhắn.\n` +
+            `- Chỉ thả Sticker (qua cú pháp [STICKER:ID]) khi tình huống thực sự hài hước, cà khịa, bất lực hoặc cảm xúc mạnh (tỷ lệ dùng dưới 20% số tin nhắn).\n` +
+            (serverEmojis ? `- Emoji của server (chỉ dùng khi cực hợp): ${serverEmojis}\n` : '') +
+            (serverStickersText ? `- Danh sách Sticker của server:\n${serverStickersText}` : '');
 
         let replyText = '';
         let handledByTool = false;
