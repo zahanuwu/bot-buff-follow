@@ -49,10 +49,20 @@ client.on('messageCreate', async (message) => {
         history.push({ role: 'user', parts: [{ text: userPrompt }] });
         if (history.length > 10) history.splice(0, history.length - 10);
 
+        // Lấy danh sách tối đa 30 emoji của server hiện tại để AI tự chọn dùng
+        const serverEmojis = message.guild 
+            ? message.guild.emojis.cache.map(e => e.toString()).slice(0, 30).join(', ')
+            : '';
+
+        const dynamicInstruction = `${SYSTEM_INSTRUCTION}\n` +
+            (serverEmojis 
+                ? `Bạn có thể dùng các emoji tùy chỉnh sau của server trong câu trả lời cho tự nhiên (chỉ dùng khi hợp ngữ cảnh, copy nguyên mã kể cả dấu ngoặc nhọn): ${serverEmojis}` 
+                : '');
+
         const response = await ai.models.generateContent({
             model: 'gemini-3.5-flash-lite',
             contents: history,
-            config: { systemInstruction: SYSTEM_INSTRUCTION }
+            config: { systemInstruction: dynamicInstruction }
         });
 
         const replyText = response.text;
@@ -69,5 +79,5 @@ client.on('messageCreate', async (message) => {
     }
 });
 
-client.login(process.env.DISCORD_TOKEN);
 require('./status')(client);
+client.login(process.env.DISCORD_TOKEN);
