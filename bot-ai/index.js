@@ -50,7 +50,7 @@ client.on('messageCreate', async (message) => {
         if (history.length > 10) history.splice(0, history.length - 10);
 
         const response = await ai.models.generateContent({
-            model: 'gemini-2.5-flash',
+            model: 'gemini-3.5-flash-lite',
             contents: history,
             config: { systemInstruction: SYSTEM_INSTRUCTION }
         });
