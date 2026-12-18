@@ -120,7 +120,8 @@ module.exports = (client) => {
             }
             const history = chatHistories.get(message.channel.id);
 
-            history.push({ role: 'user', text: userPrompt });
+            const senderName = message.member?.displayName || message.author.username;
+            history.push({ role: 'user', text: `[Người nhắn: ${senderName}]: ${userPrompt}` });
             if (history.length > 8) history.splice(0, history.length - 8);
 
         if (history.length > 8) history.splice(0, history.length - 8);
@@ -149,6 +150,8 @@ module.exports = (client) => {
             `- KHÔNG tự ý thêm dấu ngoặc vuông trống [] vào câu trả lời.\n` +
             `- CHỈ dùng emoji hoặc sticker khi biểu cảm của nó KHỚP 100% với ý nghĩa câu nói (ví dụ: vui mới dùng mặt cười/tim, bất ngờ mới dùng hốt hoảng). Nếu không có emoji/sticker nào thực sự khớp ý nghĩa, HÃY BỎ QUA không dùng, tuyệt đối không chọn đại.\n` +
             `- Trong 1 tin nhắn, chỉ chọn tối đa 1 emoji HOẶC 1 sticker, KHÔNG bao giờ dùng cả hai cùng lúc.\n` +
+            `- Mỗi tin nhắn đều ghi ngầm [Người nhắn: Tên] để bạn phân biệt rõ ai đang nói câu nào và trả lời đúng người nhắn cuối cùng, tuyệt đối KHÔNG nhầm ý của người này sang người kia.\n` +
+            `- KHÔNG viết lặp lại chữ [Người nhắn: ...] hay cố tình gọi tên/tag tên người dùng trong câu trả lời, cứ xưng hô tự nhiên (tui - bà/ông/bro,...) như bình thường.\n` +
             (serverEmojis ? `- Danh sách emoji server (chỉ chọn khi tên emoji hợp cảm xúc): ${serverEmojis}\n` : '') +
             (serverStickersText ? `- Danh sách Sticker server (chỉ chọn khi tên/ý nghĩa sticker khớp tình huống):\n${serverStickersText}` : '');
 
@@ -239,6 +242,7 @@ module.exports = (client) => {
         if (handledByTool) return;
 
         replyText = replyText.replace(/<think>[\s\S]*?<\/think>/g, '').trim();
+        replyText = replyText.replace(/\[Người nhắn:[^\]]+\]:?\s*/gi, '').trim();
         history.push({ role: 'assistant', text: replyText });
 
         // Xử lý lệnh nhắn xuyên kênh dự phòng: [SEND_CHANNEL:ID|Nội dung]
