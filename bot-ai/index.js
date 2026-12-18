@@ -74,17 +74,35 @@ client.on('messageCreate', async (message) => {
         history.push({ role: 'user', parts: [{ text: userPrompt }] });
         if (history.length > 10) history.splice(0, history.length - 10);
 
+        // 1. Lấy danh sách Emoji của server
         const serverEmojis = message.guild 
             ? message.guild.emojis.cache.map(e => e.toString()).slice(0, 30).join(', ')
             : '';
 
+        // 2. Lấy danh sách Sticker của server (kèm tên & tag để AI hiểu ý nghĩa từng sticker)
+        let serverStickersText = '';
+        if (message.guild) {
+            if (message.guild.stickers.cache.size === 0) {
+                await message.guild.stickers.fetch().catch(() => null);
+            }
+            serverStickersText = message.guild.stickers.cache
+                .map(s => `- ID: "${s.id}" | Tên: "${s.name}" | Ý nghĩa/Tag: "${s.tags || s.description || s.name}"`)
+                .slice(0, 30)
+                .join('\n');
+        }
+
         const dynamicInstruction = `${SYSTEM_INSTRUCTION}\n` +
             `Quy tắc dùng emoji:\n` +
-            `- KHÔNG ép buộc câu nào cũng phải có emoji. Nếu câu trả lời bình thường, nghiêm túc hoặc ngắn gọn thì không cần dùng emoji.\n` +
-            `- Chỉ dùng tối đa 1 emoji khi thực sự hợp cảm xúc (vui, trêu đùa, ngạc nhiên).\n` +
-            `- Có thể linh hoạt dùng emoji mặc định (như 🌀, 💎, 🤡, 😭, ✨...) kết hợp hoặc xen kẽ với emoji của server sao cho tự nhiên nhất.\n` +
-            (serverEmojis 
-                ? `- Danh sách emoji của server (chỉ chọn khi thấy hợp ý nghĩa, copy nguyên mã): ${serverEmojis}` 
+            `- KHÔNG ép buộc câu nào cũng phải có emoji. Câu bình thường thì không cần dùng.\n` +
+            `- Chỉ dùng tối đa 1 emoji khi thực sự hợp cảm xúc.\n` +
+            `- Có thể linh hoạt dùng emoji mặc định (như 🌀, 💎, 🤡, 😭, ✨...) xen kẽ với emoji của server.\n` +
+            (serverEmojis ? `- Danh sách emoji của server (chỉ chọn khi hợp ý nghĩa, copy nguyên mã): ${serverEmojis}\n` : '') +
+            (serverStickersText 
+                ? `\nQuy tắc dùng Sticker của server:\n` +
+                  `- Bạn có thể gửi kèm 1 sticker nếu thấy tình huống cực kỳ hợp ngữ cảnh/hài hước bằng cách chèn đúng cú pháp [STICKER:ID_STICKER] ở cuối câu.\n` +
+                  `- Nếu tình huống chỉ cần thả 1 cái sticker để biểu cảm mà KHÔNG cần nói thêm chữ gì (ví dụ cạn lời, nghèo, bất lực, khen ngợi...), bạn có thể trả lời DUY NHẤT mỗi thẻ [STICKER:ID_STICKER].\n` +
+                  `- Không lạm dụng, chỉ dùng khi thực sự duyên và hợp.\n` +
+                  `Danh sách Sticker hiện có của server:\n${serverStickersText}`
                 : '');
 
         const hasChannelTag = /<#\d+>/.test(userPrompt);
@@ -103,7 +121,6 @@ client.on('messageCreate', async (message) => {
         if (response.functionCalls && response.functionCalls.length > 0) {
             const call = response.functionCalls[0];
             if (call.name === "send_channel_message") {
-                // Chỉ cho phép Admin dùng tính năng nhờ bot nhắn sang kênh thông báo để tránh bị member phá
                 if (!message.member.permissions.has(PermissionFlagsBits.Administrator)) {
                     return message.reply("Tính năng nhờ tui nhắn sang kênh khác chỉ dành cho Admin thôi nha!");
                 }
@@ -122,13 +139,30 @@ client.on('messageCreate', async (message) => {
             }
         }
 
-        const replyText = response.text;
+        let replyText = response.text || '';
         history.push({ role: 'model', parts: [{ text: replyText }] });
 
-        if (replyText.length > 2000) {
-            await message.reply(replyText.substring(0, 1990) + "...");
-        } else {
-            await message.reply(replyText);
+        // 3. Kiểm tra và tách thẻ [STICKER:ID] ra khỏi câu trả lời
+        const stickerMatch = replyText.match(/\[STICKER:(\d+)\]/);
+        let stickerIds = [];
+        if (stickerMatch) {
+            const foundId = stickerMatch[1];
+            if (message.guild && message.guild.stickers.cache.has(foundId)) {
+                stickerIds = [foundId];
+            }
+            replyText = replyText.replace(/\[STICKER:\d+\]/g, '').trim();
+        }
+
+        // 4. Gửi tin nhắn (Chỉ sticker, chỉ chữ, hoặc cả chữ lẫn sticker)
+        if (stickerIds.length > 0 && !replyText) {
+            await message.reply({ stickers: stickerIds });
+        } else if (stickerIds.length > 0 && replyText) {
+            await message.reply({
+                content: replyText.length > 2000 ? replyText.substring(0, 1990) + "..." : replyText,
+                stickers: stickerIds
+            });
+        } else if (replyText) {
+            await message.reply(replyText.length > 2000 ? replyText.substring(0, 1990) + "..." : replyText);
         }
     } catch (error) {
         console.error("Lỗi AI:", error);
