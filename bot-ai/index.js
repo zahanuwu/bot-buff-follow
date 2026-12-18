@@ -144,13 +144,13 @@ module.exports = (client) => {
         }
 
             const dynamicInstruction = `${SYSTEM_INSTRUCTION}\n` +
-            `QUY TẮC VỀ EMOJI VÀ STICKER:\n` +
+            `QUY TẮC QUAN TRỌNG VỀ NGỮ CẢNH, EMOJI VÀ STICKER:\n` +
+            `- Mỗi tin nhắn của người dùng đều có gắn [Tên người nhắn] ở đầu. Hãy phân biệt rõ ai đang nói chuyện với ai, tuyệt đối KHÔNG nhầm người này sang người kia.\n` +
             `- KHÔNG tự ý thêm dấu ngoặc vuông trống [] vào câu trả lời.\n` +
-            `- Nếu người dùng trực tiếp yêu cầu thả emoji hoặc thả sticker (ví dụ: "thả emoji coi", "gửi sticker đi"), HÃY LÀM THEO NGAY.\n` +
-            `- Trong cuộc trò chuyện bình thường: KHÔNG ép buộc câu nào cũng phải nhồi emoji/sticker, nhưng hãy chủ động thả 1 emoji (tĩnh hoặc động của server, hoặc emoji mặc định như 🌀, 💎, 🤡, 😭, ✨) hoặc 1 sticker ([STICKER:ID]) khi câu chuyện vui, trêu đùa hoặc hợp cảm xúc.\n` +
-            `- Không vừa thả emoji vừa thả sticker trong cùng 1 tin nhắn.\n` +
-            (serverEmojis ? `- Danh sách emoji của server (copy nguyên mã <a:ten:id> hoặc <:ten:id> khi dùng): ${serverEmojis}\n` : '') +
-            (serverStickersText ? `- Danh sách Sticker của server:\n${serverStickersText}` : '');
+            `- CHỈ dùng emoji hoặc sticker khi biểu cảm của nó KHỚP 100% với ý nghĩa câu nói (ví dụ: vui mới dùng mặt cười/tim, bất ngờ mới dùng hốt hoảng). Nếu không có emoji/sticker nào thực sự khớp ý nghĩa, HÃY BỎ QUA không dùng, tuyệt đối không chọn đại.\n` +
+            `- Trong 1 tin nhắn, chỉ chọn tối đa 1 emoji HOẶC 1 sticker, KHÔNG bao giờ dùng cả hai cùng lúc.\n` +
+            (serverEmojis ? `- Danh sách emoji server (chỉ chọn khi tên emoji hợp cảm xúc): ${serverEmojis}\n` : '') +
+            (serverStickersText ? `- Danh sách Sticker server (chỉ chọn khi tên/ý nghĩa sticker khớp tình huống):\n${serverStickersText}` : '');
 
         let replyText = '';
         let handledByTool = false;
