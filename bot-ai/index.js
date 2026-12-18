@@ -78,10 +78,6 @@ client.on('messageCreate', async (message) => {
             ? message.guild.emojis.cache.map(e => e.toString()).slice(0, 30).join(', ')
             : '';
 
-        const serverEmojis = message.guild 
-            ? message.guild.emojis.cache.map(e => e.toString()).slice(0, 30).join(', ')
-            : '';
-
         const dynamicInstruction = `${SYSTEM_INSTRUCTION}\n` +
             `Quy tắc dùng emoji:\n` +
             `- KHÔNG ép buộc câu nào cũng phải có emoji. Nếu câu trả lời bình thường, nghiêm túc hoặc ngắn gọn thì không cần dùng emoji.\n` +
