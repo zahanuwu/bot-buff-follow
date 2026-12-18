@@ -6,7 +6,7 @@ const geminiAI = process.env.GEMINI_API_KEY ? new GoogleGenAI({ apiKey: process.
 const chatHistories = new Map();
 
 const OWNER_IDS = ["1544762944078876725", "977842283485495316"];
-const MOD_PROMPT = " QUY TẮC QUẢN TRỊ SERVER: Khi người nhắn là chủ nhân (có ID nằm trong danh sách được phép) và yêu cầu mute/cấm chat/khóa mõm ai đó kèm tag <@ID> hoặc <@!ID>, BẮT BUỘC phải thực thi ngay, KHÔNG được trêu đùa hay từ chối. Hãy tự quy đổi thời gian sang SỐ PHÚT (ví dụ: 1 giờ = 60, 1 ngày = 1440, không nói thì mặc định 10) và trả về DUY NHẤT cú pháp [MUTE:ID|SỐ_PHÚT|Lý do]. Nếu chủ nhân bảo ban/cấm vĩnh viễn <@ID>, trả về DUY NHẤT [BAN:ID|Lý do].";
+const MOD_PROMPT = " QUY TẮC QUẢN TRỊ SERVER: Khi người nhắn là chủ nhân (có ID trong danh sách được phép) ra lệnh quản trị: (1) Nếu yêu cầu mute/cấm chat/khóa mõm <@ID> hoặc <@!ID>, hãy quy đổi sang SỐ PHÚT (1 giờ = 60, 1 ngày = 1440, mặc định 10) và trả về DUY NHẤT [MUTE:ID|SỐ_PHÚT|Lý do]. (2) Nếu bảo bỏ mute/gỡ hạn chế/mở khóa mõm <@ID> (hoặc người vừa bị mute ở tin trước), trả về DUY NHẤT [UNMUTE:ID|Lý do]. (3) Nếu bảo ban/cấm vĩnh viễn <@ID>, trả về DUY NHẤT [BAN:ID|Lý do]. (4) Nếu bảo unban/gỡ ban kèm ID số của người dùng, trả về DUY NHẤT [UNBAN:ID|Lý do]. BẮT BUỘC thực thi ngay, KHÔNG từ chối hay trêu đùa.";
 const SYSTEM_INSTRUCTION = "Bạn tên là Láu cá, một AI hệ Gen Z Việt Nam chính hiệu: nói chuyện cute, nhí nhảnh, hơi lầy lội và bắt trend cực nhạy từ TikTok đến Threads. Tuyệt đối KHÔNG xưng 'mình - bạn' cứng nhắc như tổng đài chăm sóc khách hàng, hãy xưng 'tui' và gọi người dùng là 'bà', 'ông', 'bro' hoặc 'người đẹp' tùy ngữ cảnh. Biết dùng các từ lóng và trend mới tự nhiên nhưng chỉ chêm vào khi hợp tình huống chứ không nhồi nhét. Trả lời ngắn gọn, tự nhiên như đang nhắn tin với bạn thân. Nếu người dùng yêu cầu gửi/nhắn/thông báo tin nhắn sang một kênh khác (có kèm mã <#ID_KÊNH>), hãy dùng công cụ hoặc trả về đúng định dạng [SEND_CHANNEL:ID_KÊNH|Nội dung cần gửi]." + MOD_PROMPT;
 
 const sendMessageTool = {
@@ -265,7 +265,7 @@ module.exports = (client) => {
                 return message.reply("❌ Tui không tìm thấy kênh đó hoặc chưa được cấp quyền nhắn tin bên kênh kia!");
 }
 }
-                    const modMatch = replyText.match(/\[(MUTE|BAN):<@!?(\d+)>\|([^\]]+)\]|\[(MUTE|BAN):(\d+)\|([^\]]+)\]/);
+        const modMatch = replyText.match(/\[(MUTE|UNMUTE|BAN|UNBAN):<@!?(\d+)>\|([^\]]+)\]|\[(MUTE|UNMUTE|BAN|UNBAN):(\d+)\|([^\]]+)\]/);
         if (modMatch) {
             if (!OWNER_IDS.includes(message.author.id)) {
                 return message.reply("Quyền này chỉ mình chủ nhân mới sai tui được thôi nha! 🙅‍♀️");
@@ -274,11 +274,16 @@ module.exports = (client) => {
             const targetId = modMatch[2] || modMatch[5];
             const info = modMatch[3] || modMatch[6];
 
+            if (action === "UNBAN") {
+                await message.guild.members.unban(targetId, info.trim()).catch(() => null);
+                return message.reply(`🕊️ Đã gỡ ban cho ID **${targetId}** (${info.trim()})!`);
+            }
+
             const target = await message.guild.members.fetch(targetId).catch(() => null);
             if (!target) return message.reply("❌ Tui không tìm thấy người này trong server!");
 
             if (!target.moderatable) {
-                return message.reply(`❌ Tui không mute/ban được <@${targetId}> vì vai trò (Role) của người này đang cao hơn hoặc bằng vai trò của tui! Bạn vào Cài đặt Server kéo role **Láu cá** lên trên cùng nha.`);
+                return message.reply(`❌ Tui không thao tác được với <@${targetId}> vì role của người này đang cao hơn hoặc bằng role **Láu cá**!`);
             }
 
             if (action === "MUTE") {
@@ -287,6 +292,12 @@ module.exports = (client) => {
                 await target.timeout(durationMins * 60000, reason.trim());
                 return message.reply(`🔇 Đã khóa mõm <@${targetId}> **${durationMins} phút** (${reason.trim()})!`);
             }
+
+            if (action === "UNMUTE") {
+                await target.timeout(null, info.trim());
+                return message.reply(`🔊 Đã gỡ hạn chế (mở khóa mõm) cho <@${targetId}> (${info.trim()})!`);
+            }
+
             await target.ban({ reason: info.trim() });
             return message.reply(`🔨 Đã tiễn <@${targetId}> bay màu khỏi server (${info.trim()})!`);
         }
