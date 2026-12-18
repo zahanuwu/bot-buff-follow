@@ -78,9 +78,17 @@ client.on('messageCreate', async (message) => {
             ? message.guild.emojis.cache.map(e => e.toString()).slice(0, 30).join(', ')
             : '';
 
+        const serverEmojis = message.guild 
+            ? message.guild.emojis.cache.map(e => e.toString()).slice(0, 30).join(', ')
+            : '';
+
         const dynamicInstruction = `${SYSTEM_INSTRUCTION}\n` +
+            `Quy tắc dùng emoji:\n` +
+            `- KHÔNG ép buộc câu nào cũng phải có emoji. Nếu câu trả lời bình thường, nghiêm túc hoặc ngắn gọn thì không cần dùng emoji.\n` +
+            `- Chỉ dùng tối đa 1 emoji khi thực sự hợp cảm xúc (vui, trêu đùa, ngạc nhiên).\n` +
+            `- Có thể linh hoạt dùng emoji mặc định (như 🌀, 💎, 🤡, 😭, ✨...) kết hợp hoặc xen kẽ với emoji của server sao cho tự nhiên nhất.\n` +
             (serverEmojis 
-                ? `Bạn có thể dùng các emoji tùy chỉnh sau của server (dùng vừa phải, tự nhiên): ${serverEmojis}` 
+                ? `- Danh sách emoji của server (chỉ chọn khi thấy hợp ý nghĩa, copy nguyên mã): ${serverEmojis}` 
                 : '');
 
         const response = await ai.models.generateContent({
