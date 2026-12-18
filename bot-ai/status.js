@@ -119,7 +119,11 @@ module.exports = (client) => {
                     .setDescription('Xóa sạch toàn bộ tiểu sử hiện tại')
             );
 
-        await client.application.commands.create(command).catch(console.error);
+                setTimeout(async () => {
+            for (const g of client.guilds.cache.values()) {
+                await g.commands.create(command.toJSON()).catch(console.error);
+            }
+        }, 3000);
     });
 
     client.on('interactionCreate', async (interaction) => {
