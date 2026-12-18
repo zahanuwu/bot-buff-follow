@@ -41,6 +41,9 @@ async function callOpenAICompatible(url, apiKey, model, messages) {
         const errText = await res.text();
         throw new Error(`HTTP ${res.status}: ${errText}`);
     }
+    const data = await res.json();
+    return data.choices[0].message.content;
+}
 async function urlToInlineData(url, fallbackMime = 'image/png') {
     try {
         const res = await fetch(url);
@@ -64,10 +67,6 @@ async function fetchLinkSummary(text) {
         const body = html.replace(/<script[\s\S]*?<\/script>/gi, '').replace(/<style[\s\S]*?<\/style>/gi, '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 1000);
         return (title || body) ? `\n[Nội dung link (${urlMatch[0]}): Tiêu đề: "${title.trim()}" | Mô tả: "${desc.trim()}" | Trích: "${body}"]` : '';
     } catch { return ''; }
-}
-    
-    const data = await res.json();
-    return data.choices[0].message.content;
 }
 
 module.exports = (client) => {
