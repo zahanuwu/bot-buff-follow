@@ -87,12 +87,15 @@ client.on('messageCreate', async (message) => {
                 ? `- Danh sách emoji của server (chỉ chọn khi thấy hợp ý nghĩa, copy nguyên mã): ${serverEmojis}` 
                 : '');
 
+        const hasChannelTag = /<#\d+>/.test(userPrompt);
+        const activeTools = hasChannelTag ? [sendMessageTool] : [{ googleSearch: {} }];
+
         const response = await ai.models.generateContent({
             model: 'gemini-3.5-flash-lite',
             contents: history,
             config: { 
                 systemInstruction: dynamicInstruction,
-                tools: [sendMessageTool]
+                tools: activeTools
             }
         });
 
