@@ -5,24 +5,50 @@ let intervalSeconds = 10; // Mặc định 10 giây
 let currentIndex = 0;
 let timer = null;
 
-function parseStatusItem(rawText) {
-    const customEmojiRegex = /<(a)?:([a-zA-Z0-9_]+):(\d+)>/;
-    const match = rawText.match(customEmojiRegex);
+// Hàm phân tích chữ và tìm Emoji Server / Nitro
+function parseStatusItem(rawText, client) {
+    // Trường hợp 1: Chuỗi có dạng đầy đủ <a:ten:id> hoặc <:ten:id>
+    const fullRegex = /<(a)?:([a-zA-Z0-9_]+):(\d+)>/;
+    const fullMatch = rawText.match(fullRegex);
 
-    if (match) {
-        const isAnimated = Boolean(match[1]);
-        const name = match[2];
-        const id = match[3];
-        const cleanText = rawText.replace(customEmojiRegex, '').trim();
+    if (fullMatch) {
+        const animated = Boolean(fullMatch[1]);
+        const name = fullMatch[2];
+        const id = fullMatch[3];
+        const cleanText = rawText.replace(fullRegex, '').trim();
 
         return {
             name: cleanText || name,
-            type: ActivityType.Custom,
+            type: ActivityType.Custom, // Giá trị 4
             state: cleanText || undefined,
-            emoji: { id, name, animated: isAnimated }
+            emoji: { id, name, animated }
         };
     }
 
+    // Trường hợp 2: Khi nhập vào ô Slash chỉ còn lại dạng :ten_emoji: -> tự tra cứu ID trong các server bot đang ở
+    const shortRegex = /:([a-zA-Z0-9_]+):/;
+    const shortMatch = rawText.match(shortRegex);
+
+    if (shortMatch) {
+        const emojiName = shortMatch[1];
+        const foundEmoji = client.emojis.cache.find(e => e.name === emojiName);
+
+        if (foundEmoji) {
+            const cleanText = rawText.replace(shortRegex, '').trim();
+            return {
+                name: cleanText || foundEmoji.name,
+                type: ActivityType.Custom,
+                state: cleanText || undefined,
+                emoji: {
+                    id: foundEmoji.id,
+                    name: foundEmoji.name,
+                    animated: foundEmoji.animated
+                }
+            };
+        }
+    }
+
+    // Trường hợp 3: Chữ thường hoặc emoji mặc định của điện thoại (🔥, 🤖...)
     return {
         name: rawText,
         type: ActivityType.Custom,
@@ -42,10 +68,19 @@ function startRotatingStatus(client) {
         if (statusList.length === 0) return;
         const activityObj = statusList[currentIndex];
 
-        client.user.setPresence({
-            activities: [activityObj],
-            status: 'online'
-        });
+        // Gửi thẳng gói tin Gateway Opcode 3 để Discord giữ nguyên object emoji tùy chỉnh
+        const shard = client.ws.shards.first();
+        if (shard) {
+            shard.send({
+                op: 3,
+                d: {
+                    since: null,
+                    activities: [activityObj],
+                    status: 'online',
+                    afk: false
+                }
+            });
+        }
 
         currentIndex = (currentIndex + 1) % statusList.length;
     };
@@ -69,7 +104,7 @@ module.exports = (client) => {
                     .setDescription('Thêm 1 hoặc nhiều tiểu sử (ngăn cách bằng dấu |)')
                     .addStringOption(opt =>
                         opt.setName('noidung')
-                            .setDescription('Nhập chữ + chọn thẳng emoji server/Nitro')
+                            .setDescription('VD: :ten_emoji: Đang online | 🔥 Đang chill')
                             .setRequired(true)
                     )
                     .addIntegerOption(opt =>
@@ -101,13 +136,14 @@ module.exports = (client) => {
             }
 
             const rawItems = rawText.split('|').map(s => s.trim()).filter(s => s.length > 0);
-            const parsedItems = rawItems.map(item => parseStatusItem(item));
+            const parsedItems = rawItems.map(item => parseStatusItem(item, client));
             statusList.push(...parsedItems);
 
             startRotatingStatus(client);
 
+            const hasCustomEmoji = parsedItems.some(i => i.emoji);
             await interaction.reply({
-                content: `✅ Đã thêm **${parsedItems.length}** tiểu sử!\n⏱️ Tốc độ đổi: **${intervalSeconds} giây/lần** (Tổng: ${statusList.length} câu)`,
+                content: `✅ Đã thêm **${parsedItems.length}** tiểu sử! ${hasCustomEmoji ? '(Đã nhận diện Emoji Server/Nitro ✨)' : ''}\n⏱️ Tốc độ đổi: **${intervalSeconds} giây/lần** (Tổng: ${statusList.length} câu)`,
                 ephemeral: true
             });
         } 
