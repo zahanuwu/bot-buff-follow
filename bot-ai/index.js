@@ -1,5 +1,3 @@
-const http = require("http");
-http.createServer((req, res) => res.end("Bot AI dang song!")).listen(process.env.PORT || 3000);
 
 const { Client, GatewayIntentBits, PermissionFlagsBits } = require('discord.js');
 const { GoogleGenAI, Type } = require('@google/genai');
