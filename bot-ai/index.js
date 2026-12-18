@@ -41,7 +41,31 @@ async function callOpenAICompatible(url, apiKey, model, messages) {
         const errText = await res.text();
         throw new Error(`HTTP ${res.status}: ${errText}`);
     }
+async function urlToInlineData(url, fallbackMime = 'image/png') {
+    try {
+        const res = await fetch(url);
+        if (!res.ok) return null;
+        const mimeType = res.headers.get('content-type') || fallbackMime;
+        if (mimeType.includes('json')) return null;
+        const arrayBuffer = await res.arrayBuffer();
+        return { inlineData: { data: Buffer.from(arrayBuffer).toString('base64'), mimeType } };
+    } catch { return null; }
+}
 
+async function fetchLinkSummary(text) {
+    const urlMatch = text.match(/https?:\/\/[^\s<>]+/);
+    if (!urlMatch) return '';
+    try {
+        const res = await fetch(urlMatch[0], { headers: { 'User-Agent': 'Mozilla/5.0' } });
+        if (!res.ok) return '';
+        const html = await res.text();
+        const title = (html.match(/<title[^>]*>([^<]+)<\/title>/i) || [])[1] || '';
+        const desc = (html.match(/<meta[^>]+name=["']description["'][^>]+content=["']([^"']+)["']/i) || [])[1] || '';
+        const body = html.replace(/<script[\s\S]*?<\/script>/gi, '').replace(/<style[\s\S]*?<\/style>/gi, '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 1000);
+        return (title || body) ? `\n[Nội dung link (${urlMatch[0]}): Tiêu đề: "${title.trim()}" | Mô tả: "${desc.trim()}" | Trích: "${body}"]` : '';
+    } catch { return ''; }
+}
+    
     const data = await res.json();
     return data.choices[0].message.content;
 }
@@ -64,19 +88,42 @@ module.exports = (client) => {
 
     if (!isMentioned && !isRepliedToBot) return;
 
-    const botMentionRegex = new RegExp(`<@!?${client.user.id}>`, 'g');
-    const userPrompt = message.content.replace(botMentionRegex, '').trim();
-    if (!userPrompt) return message.reply("Gọi gì tui đó? Nhắn kèm nội dung đi chớ!");
+            const botMentionRegex = new RegExp(`<@!?${client.user.id}>`, 'g');
+        let rawText = message.content.replace(botMentionRegex, '').trim().replace(/<a?:([a-zA-Z0-9_]+):\d+>/g, ' (emoji: $1) ');
 
-    try {
-        await message.channel.sendTyping();
+        const userStickers = [...message.stickers.values()];
+        const stickerText = userStickers.length > 0 ? `[Người dùng thả sticker: ${userStickers.map(s => `${s.name}${s.tags ? ` (${s.tags})` : ''}`).join(', ')}]` : '';
 
-        if (!chatHistories.has(message.channel.id)) {
-            chatHistories.set(message.channel.id, []);
-        }
-        const history = chatHistories.get(message.channel.id);
+        const imageAttachments = [...message.attachments.values()].filter(att => att.contentType && att.contentType.startsWith('image/'));
+        const imageText = imageAttachments.length > 0 ? `[Người dùng gửi ${imageAttachments.length} hình ảnh]` : '';
 
-        history.push({ role: 'user', text: userPrompt });
+        const basePrompt = [rawText, stickerText, imageText].filter(Boolean).join(' ').trim();
+        if (!basePrompt) return message.reply("Gọi gì tui đó? Nhắn kèm nội dung, thả sticker, gửi ảnh hay dán link đi chớ!");
+
+        try {
+            await message.channel.sendTyping();
+
+            const linkContext = await fetchLinkSummary(rawText);
+            const userPrompt = `${basePrompt}${linkContext}`;
+
+            const mediaParts = [];
+            for (const att of imageAttachments.slice(0, 2)) {
+                const part = await urlToInlineData(att.url, att.contentType);
+                if (part) mediaParts.push(part);
+            }
+            if (mediaParts.length === 0 && userStickers.length > 0) {
+                const part = await urlToInlineData(userStickers[0].url, 'image/png');
+                if (part) mediaParts.push(part);
+            }
+
+            if (!chatHistories.has(message.channel.id)) {
+                chatHistories.set(message.channel.id, []);
+            }
+            const history = chatHistories.get(message.channel.id);
+
+            history.push({ role: 'user', text: userPrompt });
+            if (history.length > 8) history.splice(0, history.length - 8);
+
         if (history.length > 8) history.splice(0, history.length - 8);
 
         const serverEmojis = message.guild 
@@ -110,10 +157,11 @@ module.exports = (client) => {
         try {
             if (!geminiAI) throw new Error("Chưa cài GEMINI_API_KEY");
 
-            const geminiContents = history.map(m => ({
-                role: m.role === 'assistant' ? 'model' : 'user',
-                parts: [{ text: m.text }]
-            }));
+                const geminiContents = history.map((m, idx) => {
+                const parts = [{ text: m.text }];
+                if (idx === history.length - 1 && mediaParts.length > 0) parts.push(...mediaParts);
+                return { role: m.role === 'assistant' ? 'model' : 'user', parts };
+            });
 
             const hasChannelTag = /<#\d+>/.test(userPrompt);
             const needSearch = /(trend|mới nhất|hôm nay|tin tức|tiktok|threads|giá|thời tiết|ai là|là gì)/i.test(userPrompt);
