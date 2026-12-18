@@ -1,8 +1,8 @@
 const http = require("http");
 http.createServer((req, res) => res.end("Bot AI dang song!")).listen(process.env.PORT || 3000);
 
-const { Client, GatewayIntentBits } = require('discord.js');
-const { GoogleGenAI } = require('@google/genai');
+const { Client, GatewayIntentBits, PermissionFlagsBits } = require('discord.js');
+const { GoogleGenAI, Type } = require('@google/genai');
 
 const client = new Client({
     intents: [
@@ -15,7 +15,29 @@ const client = new Client({
 
 const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
 const chatHistories = new Map();
-const SYSTEM_INSTRUCTION = "Bạn là trợ lý AI thông minh, nói chuyện tự nhiên, thân thiện như Meta AI trên Messenger. Trả lời ngắn gọn, súc tích.";
+const SYSTEM_INSTRUCTION = "Bạn là trợ lý AI thông minh, nói chuyện tự nhiên, thân thiện như Meta AI trên Messenger. Trả lời ngắn gọn, súc tích. Nếu người dùng yêu cầu gửi/nhắn/thông báo tin nhắn sang một kênh khác (có kèm mã <#ID_KÊNH>), hãy dùng công cụ send_channel_message để thực hiện.";
+
+// Khai báo công cụ gửi tin nhắn sang kênh khác cho Gemini
+const sendMessageTool = {
+    functionDeclarations: [{
+        name: "send_channel_message",
+        description: "Gửi một tin nhắn văn bản sang một kênh Discord khác theo ID kênh.",
+        parameters: {
+            type: Type.OBJECT,
+            properties: {
+                channelId: {
+                    type: Type.STRING,
+                    description: "ID của kênh Discord đích (chỉ lấy dãy số ID bên trong <#ID>)"
+                },
+                content: {
+                    type: Type.STRING,
+                    description: "Nội dung tin nhắn cần gửi sang kênh đó"
+                }
+            },
+            required: ["channelId", "content"]
+        }
+    }]
+};
 
 client.once('ready', () => {
     console.log(`Đã đăng nhập bot AI: ${client.user.tag}`);
@@ -36,7 +58,9 @@ client.on('messageCreate', async (message) => {
 
     if (!isMentioned && !isRepliedToBot) return;
 
-    const userPrompt = message.content.replace(/<@!?\d+>/g, '').trim();
+    // Lọc bỏ tag của chính bot, nhưng GIỮ LẠI tag kênh (<#ID>) để AI biết gửi sang đâu
+    const botMentionRegex = new RegExp(`<@!?${client.user.id}>`, 'g');
+    const userPrompt = message.content.replace(botMentionRegex, '').trim();
     if (!userPrompt) return message.reply("Gọi gì tui đó? Nhắn kèm nội dung đi chớ!");
 
     try {
@@ -50,21 +74,46 @@ client.on('messageCreate', async (message) => {
         history.push({ role: 'user', parts: [{ text: userPrompt }] });
         if (history.length > 10) history.splice(0, history.length - 10);
 
-        // Lấy danh sách tối đa 30 emoji của server hiện tại để AI tự chọn dùng
         const serverEmojis = message.guild 
             ? message.guild.emojis.cache.map(e => e.toString()).slice(0, 30).join(', ')
             : '';
 
         const dynamicInstruction = `${SYSTEM_INSTRUCTION}\n` +
             (serverEmojis 
-                ? `Bạn có thể dùng các emoji tùy chỉnh sau của server trong câu trả lời cho tự nhiên (chỉ dùng khi hợp ngữ cảnh, copy nguyên mã kể cả dấu ngoặc nhọn): ${serverEmojis}` 
+                ? `Bạn có thể dùng các emoji tùy chỉnh sau của server (dùng vừa phải, tự nhiên): ${serverEmojis}` 
                 : '');
 
         const response = await ai.models.generateContent({
             model: 'gemini-3.5-flash-lite',
             contents: history,
-            config: { systemInstruction: dynamicInstruction }
+            config: { 
+                systemInstruction: dynamicInstruction,
+                tools: [sendMessageTool]
+            }
         });
+
+        // Kiểm tra xem AI có kích hoạt lệnh gửi tin sang kênh khác không
+        if (response.functionCalls && response.functionCalls.length > 0) {
+            const call = response.functionCalls[0];
+            if (call.name === "send_channel_message") {
+                // Chỉ cho phép Admin dùng tính năng nhờ bot nhắn sang kênh thông báo để tránh bị member phá
+                if (!message.member.permissions.has(PermissionFlagsBits.Administrator)) {
+                    return message.reply("Tính năng nhờ tui nhắn sang kênh khác chỉ dành cho Admin thôi nha!");
+                }
+
+                const { channelId, content } = call.args;
+                const targetChannel = await client.channels.fetch(channelId).catch(() => null);
+
+                if (targetChannel && targetChannel.isSendable()) {
+                    await targetChannel.send(content);
+                    const confirmMsg = `✅ Tui đã nhắn sang <#${channelId}> nội dung: *"${content}"* rồi nha!`;
+                    history.push({ role: 'model', parts: [{ text: confirmMsg }] });
+                    return message.reply(confirmMsg);
+                } else {
+                    return message.reply("❌ Tui không tìm thấy kênh đó hoặc chưa được cấp quyền nhắn tin bên kênh kia!");
+                }
+            }
+        }
 
         const replyText = response.text;
         history.push({ role: 'model', parts: [{ text: replyText }] });
