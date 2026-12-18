@@ -46,17 +46,16 @@ async function callOpenAICompatible(url, apiKey, model, messages) {
     return data.choices[0].message.content;
 }
 
-client.once('ready', () => {
-    console.log(`Đã đăng nhập bot AI: ${client.user.tag}`);
-});
+module.exports = (client) => {
+    require('./status')(client);
 
-client.on('messageCreate', async (message) => {
-    if (message.author.bot) return;
+    client.on('messageCreate', async (message) => {
+        if (message.author.bot) return;
 
-    const isMentioned = message.mentions.has(client.user);
-    let isRepliedToBot = false;
+        const isMentioned = message.mentions.has(client.user);
+        let isRepliedToBot = false;
 
-    if (message.reference) {
+        if (message.reference) {
         const repliedMessage = await message.channel.messages.fetch(message.reference.messageId).catch(() => null);
         if (repliedMessage && repliedMessage.author.id === client.user.id) {
             isRepliedToBot = true;
@@ -237,5 +236,4 @@ console.error("❌ Cả 3 tầng AI đều thất bại:", error);
 await message.reply("Não tui đang quá tải cả 3 đường truyền luôn rồi, đợi xíu nhắn lại nha! 😵‍💫");
 }
 });
-require('./status')(client);
-client.login(process.env.DISCORD_TOKEN);
+};
