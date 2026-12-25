@@ -1544,12 +1544,21 @@ const ticketChannel = await interaction.guild.channels.create({
 name: 'don-' + cleanName + '-' + maGD,
 type: ChannelType.GuildText,
 parent: interaction.guild.channels.cache.get(CONFIG.CATEGORY_ID)?.type === 4 ? CONFIG.CATEGORY_ID : null,
-permissionOverwrites: [
-{ id: interaction.guild.id, deny: [PermissionsBitField.Flags.ViewChannel] },
-{ id: interaction.user.id, allow: [PermissionsBitField.Flags.ViewChannel, PermissionsBitField.Flags.SendMessages] },
-{ id: CONFIG.ADMIN_ROLE_ID, allow: [PermissionsBitField.Flags.ViewChannel, PermissionsBitField.Flags.SendMessages] },
-{ id: CONFIG.SUPPORT_ROLE_ID, allow: [PermissionsBitField.Flags.ViewChannel, PermissionsBitField.Flags.SendMessages] }
-]
+    permissionOverwrites: (() => {
+      const isSf = v => typeof v === "string" && /^\d{17,20}$/.test(v.trim()) ? v.trim() : null;
+      const ow = [
+        { id: interaction.guild.id, deny: [PermissionsBitField.Flags.ViewChannel] },
+        { id: interaction.user.id, allow: [PermissionsBitField.Flags.ViewChannel, PermissionsBitField.Flags.SendMessages] }
+      ];
+      for (const raw of [CONFIG.ADMIN_ROLE_ID, CONFIG.SUPPORT_ROLE_ID]) {
+        const id = isSf(raw);
+        if (id && interaction.guild.roles.cache.has(id) && !ow.some(x => x.id === id)) {
+          ow.push({ id, allow: [PermissionsBitField.Flags.ViewChannel, PermissionsBitField.Flags.SendMessages] });
+        }
+      }
+      console.log("TICKET_OW_IDS:", ow.map(x => x.id));
+      return ow;
+    })(),
 });
 if (isCart) userCarts.delete(interaction.user.id);
 if (commitData.usedXu > 0) { getUserData(interaction.user.id).xu -= commitData.usedXu; saveStore(); }
