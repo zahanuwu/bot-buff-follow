@@ -3,8 +3,28 @@ const {
   ActionRowBuilder, ButtonBuilder, ButtonStyle, ModalBuilder,
   TextInputBuilder, TextInputStyle,
 } = require('discord.js');
-const cfg = require('./config/vip.json');
+const baseCfg = require('./config/vip.json');
 const { loadCustomers, saveCustomers } = require('./storage');
+const { readJson, writeJson, patchKey } = require('./state-store');
+
+const overrides = readJson('overrides', {});
+const cfg = {
+  ...baseCfg,
+  ...overrides,
+  channels: { ...baseCfg.channels, ...(overrides.channels || {}) },
+  retention: { ...baseCfg.retention, ...(overrides.retention || {}) },
+};
+
+const EMPTY_BANGGIA = {
+  header: {
+    title: 'Bảng Giá Dịch Vụ',
+    description: 'Chọn mục bên dưới.',
+    color: '#EFCAD6',
+    thumbnailUrl: '',
+    tosChannelId: cfg.channels.tos,
+  },
+  items: {},
+};
 
 const ALL_VIP_ROLES = [
   ...cfg.tiers.map((t) => t.roleId),
@@ -15,6 +35,31 @@ const ALL_VIP_ROLES = [
 
 const isOwner = (id) => cfg.owners.includes(String(id));
 const formatVnd = (n) => `${(Number(n) || 0).toLocaleString('vi-VN')}đ`;
+
+function getCatalog() {
+  return readJson('banggia', EMPTY_BANGGIA);
+}
+
+function upsertCatalogItem(key, itemPatch) {
+  return patchKey('banggia', 'items', (items) => ({
+    ...items,
+    [key]: { ...(items[key] || {}), ...itemPatch, updatedAt: new Date().toISOString() },
+  }), EMPTY_BANGGIA);
+}
+
+function deleteCatalogItem(key) {
+  return patchKey('banggia', 'items', (items) => {
+    const copy = { ...items };
+    delete copy[key];
+    return copy;
+  }, EMPTY_BANGGIA);
+}
+
+function appendGiftLog(entry) {
+  const log = readJson('gifts_log', { entries: [] });
+  log.entries.unshift({ ...entry, savedAt: new Date().toISOString() });
+  writeJson('gifts_log', log);
+}
 
 function parseSignedAmount(raw) {
   const cleaned = String(raw || '').replace(/[\s_,đĐ]/g, '');
@@ -220,7 +265,9 @@ function registerBotKhach(client) {
     const res = applyBillDelta(userId, amount, code, title, ' (Web)');
     if (res.error) return;
     await syncVipRole(message.guild, userId, res.targetRoleId);
-    await message.channel.send(`✅ [AUTO WEB] ${res.isRefund ? '-' : '+'}${formatVnd(res.abs)} cho <@${userId}> (${code}) • Tổng: ${formatVnd(res.newTotal)} | <@&${res.targetRoleId}>`);
+    await message.channel.send(
+      `✅ [AUTO WEB] ${res.isRefund ? '-' : '+'}${formatVnd(res.abs)} cho <@${userId}> (${code}) • Tổng: ${formatVnd(res.newTotal)} | <@&${res.targetRoleId}>`
+    );
   });
 
   client.on(Events.InteractionCreate, async (interaction) => {
@@ -249,16 +296,18 @@ function registerBotKhach(client) {
     if (interaction.isModalSubmit() && interaction.customId.startsWith('gift_sub_')) {
       const [, , slot, buyerId, tierNum] = interaction.customId.split('_');
       const tier = cfg.tiers.find((t) => String(t.tier) === tierNum);
+      const acc = interaction.fields.getTextInputValue('acc');
+      const exp = interaction.fields.getTextInputValue('exp');
+      const note = interaction.fields.getTextInputValue('note') || 'Không có';
       const u = await client.users.fetch(buyerId).catch(() => null);
       if (u) {
         await u.send(
           `🎁 Quà **${tier?.name || 'VIP'}** (Gói ${slot})\n` +
-          `TK/MK: \`${interaction.fields.getTextInputValue('acc')}\`\n` +
-          `Hạn: ${interaction.fields.getTextInputValue('exp')}\n` +
-          `Ghi chú: ${interaction.fields.getTextInputValue('note') || 'Không có'}`
+          `TK/MK: \`${acc}\`\nHạn: ${exp}\nGhi chú: ${note}`
         ).catch(() => {});
       }
-      return interaction.reply({ content: `✅ Đã gửi quà cho <@${buyerId}>.`, flags: MessageFlags.Ephemeral });
+      appendGiftLog({ buyerId, slot, tier: tier?.name || tierNum, exp, note, sentBy: interaction.user.id });
+      return interaction.reply({ content: `✅ Đã gửi & lưu log quà cho <@${buyerId}>.`, flags: MessageFlags.Ephemeral });
     }
 
     if (!interaction.isChatInputCommand()) return;
@@ -281,7 +330,10 @@ function registerBotKhach(client) {
       delete db[user.id];
       saveCustomers(db);
       await syncVipRole(interaction.guild, user.id, cfg.defaultRoleId);
-      return interaction.reply({ content: existed ? `🧹 Đã xóa dữ liệu <@${user.id}>.` : `ℹ️ Chưa có dữ liệu <@${user.id}>.`, flags: MessageFlags.Ephemeral });
+      return interaction.reply({
+        content: existed ? `🧹 Đã xóa dữ liệu <@${user.id}>.` : `ℹ️ Chưa có dữ liệu <@${user.id}>.`,
+        flags: MessageFlags.Ephemeral,
+      });
     }
 
     if (commandName === 'giaoacc') {
@@ -313,7 +365,10 @@ function registerBotKhach(client) {
       await syncVipRole(interaction.guild, user.id, res.targetRoleId);
 
       if (res.isRefund) {
-        return interaction.reply({ content: `🔄 Đã trừ -${formatVnd(res.abs)} cho <@${user.id}> • Còn: ${formatVnd(res.newTotal)} | <@&${res.targetRoleId}>`, flags: MessageFlags.Ephemeral });
+        return interaction.reply({
+          content: `🔄 Đã trừ -${formatVnd(res.abs)} cho <@${user.id}> • Còn: ${formatVnd(res.newTotal)} | <@&${res.targetRoleId}>`,
+          flags: MessageFlags.Ephemeral,
+        });
       }
 
       if (res.upgraded && res.tier) {
@@ -324,11 +379,19 @@ function registerBotKhach(client) {
           if (res.tier.gift.count === 2) btns.push(new ButtonBuilder().setCustomId(`gift_2_${user.id}_${res.tier.tier}`).setLabel('Nhập quà 2').setStyle(ButtonStyle.Success));
           for (const ownerId of cfg.owners) {
             const owner = await client.users.fetch(ownerId).catch(() => null);
-            if (owner) await owner.send({ content: `🎁 Buyer <@${user.id}> lên **${res.tier.name}** (${res.tier.gift.service})`, components: [new ActionRowBuilder().addComponents(btns)] }).catch(() => {});
+            if (owner) {
+              await owner.send({
+                content: `🎁 Buyer <@${user.id}> lên **${res.tier.name}** (${res.tier.gift.service})`,
+                components: [new ActionRowBuilder().addComponents(btns)],
+              }).catch(() => {});
+            }
           }
         }
       }
-      return interaction.reply({ content: `✅ Đã cộng +${formatVnd(res.abs)} cho <@${user.id}> • Tổng: ${formatVnd(res.newTotal)} | <@&${res.targetRoleId}>`, flags: MessageFlags.Ephemeral });
+      return interaction.reply({
+        content: `✅ Đã cộng +${formatVnd(res.abs)} cho <@${user.id}> • Tổng: ${formatVnd(res.newTotal)} | <@&${res.targetRoleId}>`,
+        flags: MessageFlags.Ephemeral,
+      });
     }
 
     if (commandName === 'test_vip') {
@@ -366,4 +429,11 @@ function registerBotKhach(client) {
   }, cfg.retention.intervalMs);
 }
 
-module.exports = { registerBotKhach, botKhachCommands };
+module.exports = {
+  registerBotKhach,
+  botKhachCommands,
+  getCatalog,
+  upsertCatalogItem,
+  deleteCatalogItem,
+  appendGiftLog,
+};
