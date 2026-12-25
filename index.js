@@ -15,6 +15,8 @@ const express = require('express');
 const fs = require('fs');
 const path = require('path');
 const QRCode = require('qrcode');
+const { hydrateFromGist } = require('./bot-khach/state-store');
+const { botKhachCommands, registerBotKhach } = require('./bot-khach');
 
 const CONFIG = {
   TOKEN: process.env.DISCORD_TOKEN,
