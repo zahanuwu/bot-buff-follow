@@ -1233,10 +1233,16 @@ components: [
 });
 }
 if (interaction.customId.startsWith('call_staff_')) {
-const maGD = interaction.customId.replace('call_staff_', '');
-const last = staffCallCooldown.get(interaction.channel.id) || 0;
-if (Date.now() - last < 10 * 60 * 1000) {
-return interaction.reply({ content: '⏳ Bạn vừa gọi Staff rồi, vui lòng chờ 10 phút giữa mỗi lần gọi nhé!', ephemeral: true });
+  const maGD = interaction.customId.replace('call_staff_', '');
+  const last = staffCallCooldown.get(interaction.channel.id) || 0;
+  if (Date.now() - last < 10 * 60 * 1000) {
+    return interaction.reply({ content: '⏳ Bạn vừa gọi Staff rồi, vui lòng chờ 10 phút giữa mỗi lần gọi nhé!', ephemeral: true });
+  }
+  staffCallCooldown.set(interaction.channel.id, Date.now());
+  await interaction.channel.send({
+    content: `🔔 **KHÁCH GỌI NHÂN VIÊN** (Mã đơn: \`BUFF${maGD}\`) — <@&${CONFIG.ADMIN_ROLE_ID}> <@&${CONFIG.SUPPORT_ROLE_ID}>`
+  }).catch(() => {});
+  return interaction.reply({ content: '✅ Đã gửi thông báo gọi Staff, vui lòng đợi chút nhé!', ephemeral: true });
 }
 staffCallCooldown.set(interaction.channel.id, Date.now());
 return interaction.reply({
