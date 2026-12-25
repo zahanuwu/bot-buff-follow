@@ -242,6 +242,15 @@ function loadStore() {
 }
 
 let STORE = loadStore();
+let isStoreReady = false;
+const nl = '\n';
+
+function createAutoVoucher(prefix, type, value, uses = 1, ownerId = null) {
+  const code = prefix + Math.random().toString(36).slice(2, 7).toUpperCase();
+  STORE.vouchers[code] = { type, value, uses, ownerId };
+  saveStore();
+  return code;
+}
 
 function getUserData(userId) {
   if (!STORE.users[userId]) {
@@ -259,7 +268,26 @@ function getUserData(userId) {
   return STORE.users[userId];
 }
 
-function syncPendingToStore() { if (!STORE.pending) STORE.pending = {}; for (const k of Object.keys(STORE.pending)) { if (!pendingOrders.has(k)) delete STORE.pending[k]; } for (const [k, v] of pendingOrders.entries()) { STORE.pending[k] = { userId: v.userId, username: v.username, channelId: v.channelId, serviceName: v.serviceName, link: v.link, total: v.total, giftNote: v.giftNote, isCart: v.isCart, createdAt: v.createdAt || Date.now() }; } }
+function syncPendingToStore() {
+  if (!STORE.pending) STORE.pending = {};
+  for (const k of Object.keys(STORE.pending)) {
+    if (!pendingOrders.has(k)) delete STORE.pending[k];
+  }
+  for (const [k, v] of pendingOrders.entries()) {
+    STORE.pending[k] = {
+      userId: v.userId,
+      username: v.username,
+      channelId: v.channelId,
+      serviceName: v.serviceName,
+      link: v.link,
+      total: v.total,
+      giftNote: v.giftNote,
+      isCart: v.isCart,
+      createdAt: v.createdAt || Date.now()
+    };
+  }
+}
+
 let storeSyncTimer = null;
 function saveStore() {
   try {
@@ -270,24 +298,41 @@ function saveStore() {
       storeSyncTimer = setTimeout(async () => {
         try {
           const apiUrl = 'https://api.github.com/repos/zahanuwu/bot-buff-follow/contents/sachi_v22_store.json';
-          const hdrs = { Authorization: 'token ' + process.env.GITHUB_TOKEN, Accept: 'application/vnd.github.v3+json', 'User-Agent': 'SachiBot' };
+          const hdrs = {
+            Authorization: 'token ' + process.env.GITHUB_TOKEN,
+            Accept: 'application/vnd.github.v3+json',
+            'User-Agent': 'GainAndIBot'
+          };
           let sha = undefined;
           const g = await fetch(apiUrl, { headers: hdrs });
           if (g.ok) {
-            const j = await g.json(); sha = j.sha;
+            const j = await g.json();
+            sha = j.sha;
             try {
               const rem = JSON.parse(Buffer.from(j.content, 'base64').toString('utf8'));
               if (Array.isArray(rem.customItems)) {
                 const map = new Map();
-                for (const it of rem.customItems) map.set(it.label.toLowerCase(), it);
-                for (const it of STORE.customItems) map.set(it.label.toLowerCase(), it);
+                for (const it of rem.customItems) {
+                  if (it?.label) map.set(String(it.label).toLowerCase(), it);
+                }
+                for (const it of STORE.customItems || []) {
+                  if (it?.label) map.set(String(it.label).toLowerCase(), it);
+                }
                 STORE.customItems = Array.from(map.values());
               }
             } catch (_) {}
           }
           const finalJson = JSON.stringify(STORE, null, 2);
           fs.writeFileSync(STORE_FILE, finalJson, 'utf8');
-          await fetch(apiUrl, { method: 'PUT', headers: hdrs, body: JSON.stringify({ message: 'Auto merge backup store', content: Buffer.from(finalJson, 'utf8').toString('base64'), sha }) });
+          await fetch(apiUrl, {
+            method: 'PUT',
+            headers: hdrs,
+            body: JSON.stringify({
+              message: 'Auto merge backup store',
+              content: Buffer.from(finalJson, 'utf8').toString('base64'),
+              sha
+            })
+          });
         } catch (_) {}
       }, 2000);
     }
@@ -295,7 +340,7 @@ function saveStore() {
 }
 
 const app = express();
-app.get('/', (req, res) => res.send('Sachi Service Bot V22 is Running!'));
+app.get('/', (req, res) => res.send('Gain & I Service Bot is Running!'));
 app.get('/bill/:code', async (req, res) => {
   try {
     const safeCode = req.params.code.replace(/[^a-zA-Z0-9-]/g, '');
@@ -303,19 +348,30 @@ app.get('/bill/:code', async (req, res) => {
     if (!fs.existsSync(tDir)) fs.mkdirSync(tDir, { recursive: true });
     const filePath = path.join(tDir, safeCode + '.html');
     if (!fs.existsSync(filePath) && process.env.GITHUB_TOKEN) {
-      const ghRes = await fetch('https://api.github.com/repos/zahanuwu/bot-buff-follow/contents/transcripts/' + safeCode + '.html', { headers: { Authorization: 'token ' + process.env.GITHUB_TOKEN, Accept: 'application/vnd.github.v3+json', 'User-Agent': 'SachiBot' } });
-      if (ghRes.ok) { const j = await ghRes.json(); fs.writeFileSync(filePath, Buffer.from(j.content, 'base64')); }
+      const ghRes = await fetch(
+        'https://api.github.com/repos/zahanuwu/bot-buff-follow/contents/transcripts/' + safeCode + '.html',
+        {
+          headers: {
+            Authorization: 'token ' + process.env.GITHUB_TOKEN,
+            Accept: 'application/vnd.github.v3+json',
+            'User-Agent': 'GainAndIBot'
+          }
+        }
+      );
+      if (ghRes.ok) {
+        const j = await ghRes.json();
+        fs.writeFileSync(filePath, Buffer.from(j.content, 'base64'));
+      }
     }
     if (fs.existsSync(filePath)) {
       res.setHeader('Content-Type', 'text/html; charset=utf-8');
       return res.sendFile(filePath);
     }
-    return res.status(404).send('<h3>Không tìm thấy lịch sử giao dịch này!</h3>');
+    return res.status(404).send('<h3>Không tìm thấy lịch sử giao dịch này!</h3>');
   } catch (err) {
-    return res.status(500).send('<h3>Lỗi tải bill: ' + err.message + '</h3>');
+    return res.status(500).send('<h3>Lỗi tải bill: ' + err.message + '</h3>');
   }
 });
-
 const PORT = process.env.PORT || 3000;
 app.listen(PORT, () => console.log('Web Server V22 running on port ' + PORT));
 
