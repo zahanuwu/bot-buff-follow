@@ -46,22 +46,31 @@ function readJson(name, fallback = {}) {
 
 async function flushGist() {
   if (!useGist() || !dirtyFiles.size) return;
+  const batch = Array.from(dirtyFiles);
   const files = {};
-  for (const fn of dirtyFiles) {
+  for (const fn of batch) {
     const val = memCache.get(fn);
     if (val !== undefined) files[fn] = { content: JSON.stringify(val, null, 2) };
   }
   dirtyFiles.clear();
 
-  await fetch(`https://api.github.com/gists/${GIST_ID}`, {
-    method: 'PATCH',
-    headers: {
-      Authorization: `Bearer ${GIST_TOKEN}`,
-      Accept: 'application/vnd.github+json',
-      'Content-Type': 'application/json',
-    },
-    body: JSON.stringify({ files }),
-  }).catch(() => {});
+  try {
+    const res = await fetch(`https://api.github.com/gists/${GIST_ID}`, {
+      method: 'PATCH',
+      headers: {
+        Authorization: `Bearer ${GIST_TOKEN}`,
+        Accept: 'application/vnd.github+json',
+        'Content-Type': 'application/json',
+        'User-Agent': 'GainAndIBot',
+      },
+      body: JSON.stringify({ files }),
+    });
+    if (!res.ok) {
+      for (const fn of batch) dirtyFiles.add(fn);
+    }
+  } catch {
+    for (const fn of batch) dirtyFiles.add(fn);
+  }
 }
 
 function scheduleGistFlush() {
@@ -102,6 +111,7 @@ async function hydrateFromGist(names = ['customers', 'banggia', 'gifts_log', 'ov
     headers: {
       Authorization: `Bearer ${GIST_TOKEN}`,
       Accept: 'application/vnd.github+json',
+      'User-Agent': 'GainAndIBot',
     },
   }).catch(() => null);
   if (!res || !res.ok) return;
