@@ -22,5 +22,25 @@
     { "tier": 5, "min": 2000000, "roleId": "1586006721451663421", "name": "Ví không đáy 2m+", "gift": { "count": 1, "label": "1 tài khoản Capcut Pro 1m", "service": "CapCut Pro 1 Tháng" } },
     { "tier": 6, "min": 5000000, "roleId": "1586006685590495394", "name": "Bao nuôi shop 5m+", "gift": { "count": 2, "label1": "1 tài khoản Capcut Pro 1m", "label2": "1 tài khoản Youtube Pro 1m", "service": "CapCut Pro 1m & YouTube Pro 1m" } },
     { "tier": 7, "min": 10000000, "roleId": "1586007023005208616", "name": "Bậc Thượng Lưu 10m+", "gift": { "count": 2, "label1": "1 tài khoản Capcut Pro 1m (Gói 1)", "label2": "1 tài khoản Capcut Pro 1m (Gói 2)", "service": "2x CapCut Pro 1 Tháng" } }
-  ]
+  ],
+  "giftTemplates": {
+    "1586006993204682792": {
+      "count": 1,
+      "gift1": { "product": "Spotify Premium 1 Tháng", "label": "1 tài khoản Spotify 1m" }
+    },
+    "1586006721451663421": {
+      "count": 1,
+      "gift1": { "product": "CapCut Pro 1 Tháng", "label": "1 tài khoản Capcut Pro 1m" }
+    },
+    "1586006685590495394": {
+      "count": 2,
+      "gift1": { "product": "CapCut Pro 1 Tháng", "label": "1 tài khoản Capcut Pro 1m" },
+      "gift2": { "product": "YouTube Pro 1 Tháng", "label": "1 tài khoản Youtube Pro 1m" }
+    },
+    "1586007023005208616": {
+      "count": 2,
+      "gift1": { "product": "CapCut Pro 1 Tháng (Gói 1)", "label": "1 tài khoản Capcut Pro 1m (Gói 1)" },
+      "gift2": { "product": "CapCut Pro 1 Tháng (Gói 2)", "label": "1 tài khoản Capcut Pro 1m (Gói 2)" }
+    }
+  }
 }
