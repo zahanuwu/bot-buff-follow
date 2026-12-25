@@ -1382,7 +1382,7 @@ if (interaction.customId === 'modal_warranty') {
 const wCode = interaction.fields.getTextInputValue('w_code').trim().toUpperCase();
 const wReason = interaction.fields.getTextInputValue('w_reason').trim();
 const wChannel = await interaction.guild.channels.create({
-name: 'baohanh-' + interaction.user.username.toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 10),
+name: 'baohanh-buff-' + interaction.user.username.toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 10),
 type: ChannelType.GuildText,
 parent: interaction.guild.channels.cache.get(CONFIG.WARRANTY_CATEGORY_ID)?.type === 4 ? CONFIG.WARRANTY_CATEGORY_ID : null,
 permissionOverwrites: [
