@@ -185,7 +185,7 @@ module.exports = (client) => {
                     const call = response.functionCalls[0];
                     if (call.name === "send_channel_message") {
                         handledByTool = true;
-                        if (!message.member.permissions.has(PermissionFlagsBits.Administrator)) {
+                        if (!message.member?.permissions?.has(PermissionFlagsBits.Administrator)) {
                             return message.reply("Tính năng nhờ tui nhắn sang kênh khác chỉ dành cho Admin thôi nha!");
                         }
                         const { channelId, content } = call.args;
@@ -207,7 +207,12 @@ module.exports = (client) => {
 
                 const openAIMessages = [
                     { role: 'system', content: dynamicInstruction },
-                    ...history.map(m => ({ role: m.role, content: m.text }))
+                    ...history
+                        .filter(m => m && m.text)
+                        .map(m => ({
+                            role: m.role === 'assistant' ? 'assistant' : 'user',
+                            content: m.text
+                        }))
                 ];
 
                 try {
@@ -245,7 +250,7 @@ module.exports = (client) => {
 
             const sendMatch = replyText.match(/\[SEND_CHANNEL:(\d+)\|([^\]]+)\]/);
             if (sendMatch) {
-                if (!message.member.permissions.has(PermissionFlagsBits.Administrator)) {
+                if (!message.member?.permissions?.has(PermissionFlagsBits.Administrator)) {
                     return message.reply("Tính năng nhờ tui nhắn sang kênh khác chỉ dành cho Admin thôi nha!");
                 }
                 const channelId = sendMatch[1];
