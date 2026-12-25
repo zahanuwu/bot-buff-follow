@@ -1541,7 +1541,7 @@ if (!interaction.deferred && !interaction.replied) await interaction.deferReply(
 const maGD = Math.floor(10000 + Math.random() * 90000).toString();
 const cleanName = interaction.user.username.toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 10) || 'khach';
 const ticketChannel = await interaction.guild.channels.create({
-name: 'don-' + cleanName + '-' + maGD,
+name: 'buff-' + cleanName + '-' + maGD,
 type: ChannelType.GuildText,
 parent: await (async () => { const cat = CONFIG.CATEGORY_ID ? await interaction.guild.channels.fetch(CONFIG.CATEGORY_ID).catch(() => null) : null; const ok = cat && cat.type === ChannelType.GuildCategory; console.log("TICKET_CAT:", CONFIG.CATEGORY_ID, "found:", !!cat, "type:", cat?.type, "applied:", ok ? cat.id : null); return ok ? cat.id : null; })(),
     permissionOverwrites: (() => {
