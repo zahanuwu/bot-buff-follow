@@ -1530,7 +1530,7 @@ if (interaction.customId.startsWith('submit_order_')) {
     return parseInt(s.replace(/\D/g, ''), 10) || 0;
   };
 
-  let baseTotal = 0;
+    let baseTotal = 0;
   let qtyLabel = '';
   if (unitQtyRaw.toLowerCase().includes('x') || unitQtyRaw.includes('*')) {
     const rawParts = unitQtyRaw.split(/[x*]/i);
