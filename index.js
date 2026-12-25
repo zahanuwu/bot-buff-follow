@@ -1432,234 +1432,265 @@ return interaction.reply({ content: '✅ Đã cập nhật mục tư vấn thàn
         });
       }
 if (interaction.customId === 'modal_calc_price') {
-const unit = parseInt(interaction.fields.getTextInputValue('calc_unit_price').replace(/\D/g, ''), 10) || 0;
-const qty = parseInt(interaction.fields.getTextInputValue('calc_qty').replace(/\D/g, ''), 10) || 0;
-const total = Math.ceil((unit * qty) / 1000);
-return interaction.reply({
-content: '🧮 KẾT QUẢ TÍNH GIÁ:\n• Đơn giá: ' + unit.toLocaleString('vi-VN') + 'đ / 1K\n• Số lượng: ' + qty.toLocaleString('vi-VN') + '\n👉 Tổng tiền cần thanh toán: ' + total.toLocaleString('vi-VN') + 'đ',
-ephemeral: true
-});
+  const unit = parseInt(interaction.fields.getTextInputValue('calc_unit_price').replace(/\D/g, ''), 10) || 0;
+  const qty = parseInt(interaction.fields.getTextInputValue('calc_qty').replace(/\D/g, ''), 10) || 0;
+  const total = Math.ceil((unit * qty) / 1000);
+  return interaction.reply({
+    content: '🧮 KẾT QUẢ TÍNH GIÁ:\n• Đơn giá: ' + unit.toLocaleString('vi-VN') + 'đ / 1K\n• Số lượng: ' + qty.toLocaleString('vi-VN') + '\n👉 Tổng tiền cần thanh toán: ' + total.toLocaleString('vi-VN') + 'đ',
+    ephemeral: true
+  });
 }
+
 if (interaction.customId === 'modal_warranty') {
-const wCode = interaction.fields.getTextInputValue('w_code').trim().toUpperCase();
-const wReason = interaction.fields.getTextInputValue('w_reason').trim();
-const wChannel = await interaction.guild.channels.create({
-name: 'baohanh-' + interaction.user.username.toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 10),
-type: ChannelType.GuildText,
-parent: interaction.guild.channels.cache.get(CONFIG.WARRANTY_CATEGORY_ID)?.type === 4 ? CONFIG.WARRANTY_CATEGORY_ID : null,
-permissionOverwrites: [
-{ id: interaction.guild.id, deny: [PermissionsBitField.Flags.ViewChannel] },
-{ id: interaction.user.id, allow: [PermissionsBitField.Flags.ViewChannel, PermissionsBitField.Flags.SendMessages] },
-{ id: CONFIG.ADMIN_ROLE_ID, allow: [PermissionsBitField.Flags.ViewChannel, PermissionsBitField.Flags.SendMessages] },
-{ id: CONFIG.SUPPORT_ROLE_ID, allow: [PermissionsBitField.Flags.ViewChannel, PermissionsBitField.Flags.SendMessages] }
-]
-});
-const rawId = wCode.replace('BUFF', '');
-const oldOrder = STORE.ordersHistory[rawId];
-const oldInfo = oldOrder
-? '\n📦 Đơn cũ tìm thấy: ' + oldOrder.serviceName + ' (' + oldOrder.total.toLocaleString('vi-VN') + 'đ)\n🔗 Link cũ: ' + oldOrder.link + ''
-: '\n⚠️ Không tìm thấy mã này trong lịch sử tự động, Staff sẽ kiểm tra thủ công.';
-const closeBtn = new ActionRowBuilder().addComponents(
-new ButtonBuilder().setCustomId('khach_huy_don').setLabel('🔒 Đóng Phòng Bảo Hành').setStyle(ButtonStyle.Danger)
-);
-await wChannel.send({
-content: '🛠️ YÊU CẦU BẢO HÀNH / BÁO LỖI ĐƠN — <@' + interaction.user.id + '> | <@&' + CONFIG.ADMIN_ROLE_ID + '> <@&' + CONFIG.SUPPORT_ROLE_ID + '>',
-embeds: [
-new EmbedBuilder()
-.setTitle('🛠️ PHIẾU HỖ TRỢ BẢO HÀNH')
-.setDescription('• Mã đơn: ' + wCode + '\n• Tình trạng: ' + wReason + oldInfo)
-.setColor(0xff9900)
-],
-components: [closeBtn]
-});
-return interaction.reply({ content: '✅ Đã mở phòng bảo hành tại <#' + wChannel.id + '>!', ephemeral: true });
+  const wCode = interaction.fields.getTextInputValue('w_code').trim().toUpperCase();
+  const wReason = interaction.fields.getTextInputValue('w_reason').trim();
+  const wChannel = await interaction.guild.channels.create({
+    name: 'baohanh-' + interaction.user.username.toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 10),
+    type: ChannelType.GuildText,
+    parent: interaction.guild.channels.cache.get(CONFIG.WARRANTY_CATEGORY_ID)?.type === 4 ? CONFIG.WARRANTY_CATEGORY_ID : null,
+    permissionOverwrites: [
+      { id: interaction.guild.id, deny: [PermissionsBitField.Flags.ViewChannel] },
+      { id: interaction.user.id, allow: [PermissionsBitField.Flags.ViewChannel, PermissionsBitField.Flags.SendMessages] },
+      { id: CONFIG.ADMIN_ROLE_ID, allow: [PermissionsBitField.Flags.ViewChannel, PermissionsBitField.Flags.SendMessages] },
+      { id: CONFIG.SUPPORT_ROLE_ID, allow: [PermissionsBitField.Flags.ViewChannel, PermissionsBitField.Flags.SendMessages] }
+    ]
+  });
+  const rawId = wCode.replace('BUFF', '');
+  const oldOrder = STORE.ordersHistory[rawId];
+  const oldInfo = oldOrder
+    ? '\n📦 Đơn cũ tìm thấy: ' + oldOrder.serviceName + ' (' + oldOrder.total.toLocaleString('vi-VN') + 'đ)\n🔗 Link cũ: ' + oldOrder.link
+    : '\n⚠️ Không tìm thấy mã này trong lịch sử tự động, Staff sẽ kiểm tra thủ công.';
+  const closeBtn = new ActionRowBuilder().addComponents(
+    new ButtonBuilder().setCustomId('khach_huy_don').setLabel('🔒 Đóng Phòng Bảo Hành').setStyle(ButtonStyle.Danger)
+  );
+  await wChannel.send({
+    content: '🛠️ YÊU CẦU BẢO HÀNH / BÁO LỖI ĐƠN — <@' + interaction.user.id + '> | <@&' + CONFIG.ADMIN_ROLE_ID + '> <@&' + CONFIG.SUPPORT_ROLE_ID + '>',
+    embeds: [
+      new EmbedBuilder()
+        .setTitle('🛠️ PHIẾU HỖ TRỢ BẢO HÀNH')
+        .setDescription('• Mã đơn: ' + wCode + '\n• Tình trạng: ' + wReason + oldInfo)
+        .setColor(0xff9900)
+    ],
+    components: [closeBtn]
+  });
+  return interaction.reply({ content: '✅ Đã mở phòng bảo hành tại <#' + wChannel.id + '>!', ephemeral: true });
 }
+
 if (interaction.customId.startsWith('modal_add_item_')) {
-        const position = interaction.customId.replace('modal_add_item_', '');
-        const label = interaction.fields.getTextInputValue('item_name').trim();
-        const emoji = interaction.fields.getTextInputValue('item_emoji').trim() || '🎀';
-        const description = interaction.fields.getTextInputValue('item_desc').trim() || 'Bấm để xem bảng giá & đặt đơn';
-        const content = interaction.fields.getTextInputValue('item_content').trim();
-        const safeEmoji = /^(\p{Extended_Pictographic}|<a?:\w+:\d+>)$/u.test(emoji) ? emoji : '🎀';
-        if (process.env.GITHUB_TOKEN) {
-          try {
-            const apiNow = 'https://api.github.com/repos/zahanuwu/bot-buff-follow/contents/sachi_v22_store.json';
-            const hNow = { Authorization: 'token ' + process.env.GITHUB_TOKEN, Accept: 'application/vnd.github.v3+json', 'User-Agent': 'SachiBot' };
-            const gRes = await fetch(apiNow, { headers: hNow });
-            if (gRes.ok) { const j = await gRes.json(); const rem = JSON.parse(Buffer.from(j.content, 'base64').toString('utf8')); if (Array.isArray(rem.customItems)) STORE.customItems = rem.customItems; }
-          } catch (_) {}
-        }
-        STORE.customItems = STORE.customItems.filter(i => i.label.toLowerCase() !== label.toLowerCase());
-        STORE.customItems.push({ id: 'custom_' + Date.now(), position, label, emoji: safeEmoji, description, content });
-        isStoreReady = true;
-        saveStore();
-        return interaction.reply({ content: '✅ Đã tạo mục ' + label + '! Gõ lại /banggia để cập nhật.', ephemeral: true });
+  const position = interaction.customId.replace('modal_add_item_', '');
+  const label = interaction.fields.getTextInputValue('item_name').trim();
+  const emoji = interaction.fields.getTextInputValue('item_emoji').trim() || '🎀';
+  const description = interaction.fields.getTextInputValue('item_desc').trim() || 'Bấm để xem bảng giá & đặt đơn';
+  const content = interaction.fields.getTextInputValue('item_content').trim();
+  const safeEmoji = /^(\p{Extended_Pictographic}|<a?:\w+:\d+>)$/u.test(emoji) ? emoji : '🎀';
+  if (process.env.GITHUB_TOKEN) {
+    try {
+      const apiNow = 'https://api.github.com/repos/zahanuwu/bot-buff-follow/contents/sachi_v22_store.json';
+      const hNow = { Authorization: 'token ' + process.env.GITHUB_TOKEN, Accept: 'application/vnd.github.v3+json', 'User-Agent': 'GainAndIBot' };
+      const gRes = await fetch(apiNow, { headers: hNow });
+      if (gRes.ok) {
+        const j = await gRes.json();
+        const rem = JSON.parse(Buffer.from(j.content, 'base64').toString('utf8'));
+        if (Array.isArray(rem.customItems)) STORE.customItems = rem.customItems;
       }
-      if (interaction.customId.startsWith('modal_save_price_')) {
-const targetId = interaction.customId.replace('modal_save_price_', '');
-const newContent = interaction.fields.getTextInputValue('new_price_content').trim();
-const customObj = STORE.customItems.find(i => i.id === targetId);
-if (customObj) customObj.content = newContent;
-else STORE.prices[targetId] = newContent;
-saveStore();
-return interaction.reply({ content: '✅ Đã cập nhật bảng giá thành công!', ephemeral: true });
+    } catch (_) {}
+  }
+  STORE.customItems = STORE.customItems.filter(i => i.label.toLowerCase() !== label.toLowerCase());
+  STORE.customItems.push({ id: 'custom_' + Date.now(), position, label, emoji: safeEmoji, description, content });
+  isStoreReady = true;
+  saveStore();
+  return interaction.reply({ content: '✅ Đã tạo mục ' + label + '! Gõ lại /banggia để cập nhật.', ephemeral: true });
 }
+
+if (interaction.customId.startsWith('modal_save_price_')) {
+  const targetId = interaction.customId.replace('modal_save_price_', '');
+  const newContent = interaction.fields.getTextInputValue('new_price_content').trim();
+  const customObj = STORE.customItems.find(i => i.id === targetId);
+  if (customObj) customObj.content = newContent;
+  else STORE.prices[targetId] = newContent;
+  saveStore();
+  return interaction.reply({ content: '✅ Đã cập nhật bảng giá thành công!', ephemeral: true });
+}
+
 if (interaction.customId.startsWith('submit_order_')) {
-const pkgName = interaction.fields.getTextInputValue('pkg_name').trim();
-const unitQtyRaw = interaction.fields.getTextInputValue('unit_and_qty').trim();
-const rawLink = interaction.fields.getTextInputValue('target_link').trim();
-const vCode = (interaction.fields.getTextInputValue('voucher_code') || '').trim().toUpperCase();
-const giftNote = (interaction.fields.getTextInputValue('gift_note') || '').trim();
-        const parseMoneyVN = (str) => {
-          const s = str.trim().toLowerCase().replace(/,/g, '.');
-          const matchK = s.match(/^(\d+(\.\d+)?)\s*k\b/);
-          if (matchK) return Math.round(parseFloat(matchK[1]) * 1000);
-          return parseInt(s.replace(/\D/g, ''), 10) || 0;
-        };
+  const pkgName = interaction.fields.getTextInputValue('pkg_name').trim();
+  const unitQtyRaw = interaction.fields.getTextInputValue('unit_and_qty').trim();
+  const rawLink = interaction.fields.getTextInputValue('target_link').trim();
+  const vCode = (interaction.fields.getTextInputValue('voucher_code') || '').trim().toUpperCase();
+  const giftNote = (interaction.fields.getTextInputValue('gift_note') || '').trim();
+  const parseMoneyVN = (str) => {
+    const s = str.trim().toLowerCase().replace(/,/g, '.');
+    const matchK = s.match(/^(\d+(\.\d+)?)\s*k\b/);
+    if (matchK) return Math.round(parseFloat(matchK[1]) * 1000);
+    return parseInt(s.replace(/\D/g, ''), 10) || 0;
+  };
 
-        let baseTotal = 0;
-        let qtyLabel = '';
-        if (unitQtyRaw.toLowerCase().includes('x') || unitQtyRaw.includes('*')) {
-          const rawParts = unitQtyRaw.split(/[x*]/i);
-          const unitPrice = parseMoneyVN(rawParts[0] || '0');
-          const qtyVal = parseMoneyVN(rawParts[1] || '0');
-          if (unitPrice > 0 && qtyVal > 0) {
-            baseTotal = Math.ceil((unitPrice * qtyVal) / 1000);
-            qtyLabel = ' (' + qtyVal.toLocaleString('vi-VN') + ' lượt)';
-          }
-        } else {
-          baseTotal = parseMoneyVN(unitQtyRaw);
-        }
-
-        if (baseTotal < 1000) {
-          return interaction.reply({ content: '❌ Số tiền không hợp lệ (tối thiểu `1.000đ`). Vui lòng nhập theo dạng `18000 x 2000` hoặc nhập thẳng tổng tiền (VD: `3000` hoặc `3k`)!', ephemeral: true });
-        }
-        if (rawLink.toUpperCase().startsWith('GIOHANG')) {
-          const cleanLink = rawLink.replace(/^GIOHANG[:\s-]*/i, '').trim() || 'Không yêu cầu Link/UID';
-          const cart = userCarts.get(interaction.user.id) || [];
-          cart.push({ pkg: pkgName + qtyLabel, link: cleanLink, amount: baseTotal, giftNote });
-          userCarts.set(interaction.user.id, cart);
-          return interaction.reply({
-            content: '🛍️ Đã thêm **' + pkgName + qtyLabel + '** (`' + baseTotal.toLocaleString('vi-VN') + 'đ`) vào Giỏ Hàng! Bấm nút **🛍️ Giỏ Hàng** ở bảng giá chính để thanh toán gộp tất cả nhé.',
-            ephemeral: true
-          });
-        }
-
-        const cleanTarget = rawLink.trim();
-        const isSocial = isValidSocialLink(cleanTarget);
-        const isUidOrId = /^\d{5,20}$/.test(cleanTarget) || /^@[a-zA-Z0-9._]{2,30}$/.test(cleanTarget);
-        const isNoLink = ['khong can link', 'không cần link', 'no link', 'none'].includes(cleanTarget.toLowerCase());
-
-        if (!isSocial && !isUidOrId && !isNoLink) {
-          return interaction.reply({
-            content:
-              '⚠️ **Sai định dạng Link / UID!** Vui lòng nhập đúng 1 trong các dạng sau:\n' +
-              '• **Link MXH:** Phải bắt đầu bằng `https://` *(Facebook, TikTok, Instagram, YouTube)*\n' +
-              '• **UID Game / ID:** Dãy số từ `5–20` chữ số *(VD: `123456789`)* hoặc `@id_tiktok`\n' +
-              '• **Dịch vụ không cần link:** Ghi rõ `Khong can link`',
-            ephemeral: true
-          });
-        }
-let finalTotal = baseTotal;
-let discountNote = '';
-const uData = getUserData(interaction.user.id);
-if (vCode === 'DUNGXU') {
-if (baseTotal < 15000) {
-return interaction.reply({ content: '⚠️ Chỉ áp dụng dùng Xu cho đơn từ 15.000đ trở lên!', ephemeral: true });
-}
-const maxDiscount = Math.floor(baseTotal * 0.1);
-const usedXu = Math.min(uData.xu, maxDiscount);
-if (usedXu > 0) {
-uData.xu -= usedXu;
-finalTotal -= usedXu;
-discountNote = ' (Đã dùng ' + usedXu.toLocaleString('vi-VN') + ' Xu giảm giá)';
-saveStore();
-}
-} else if (vCode && STORE.vouchers[vCode]) {
-const v = STORE.vouchers[vCode];
-if (v.uses <= 0) return interaction.reply({ content: '❌ Mã giảm giá ' + vCode + ' đã hết lượt sử dụng!', ephemeral: true });
-if (v.ownerId && v.ownerId !== interaction.user.id) return interaction.reply({ content: '❌ Mã giảm giá này chỉ dành riêng cho chủ sở hữu!', ephemeral: true });
-if (v.type === 'fixed' && baseTotal < v.value * 2) {
-return interaction.reply({ content: '⚠️ Mã ' + vCode + ' chỉ áp dụng cho đơn từ ' + (v.value * 2).toLocaleString('vi-VN') + 'đ trở lên!', ephemeral: true });
-}
-let disc = v.type === 'percent' ? Math.min(15000, Math.floor(baseTotal * (v.value / 100))) : v.value;
-finalTotal = Math.max(1000, baseTotal - disc);
-v.uses -= 1;
-discountNote = ' (Áp mã ' + vCode + ' giảm ' + disc.toLocaleString('vi-VN') + 'đ)';
-saveStore();
-} else if (vCode) {
-return interaction.reply({ content: '❌ Mã giảm giá ' + vCode + ' không tồn tại! Hãy xóa trống ô này hoặc nhập mã đúng.', ephemeral: true });
-}
-        return await createOrderTicketAndQR(interaction, pkgName + qtyLabel + discountNote, rawLink, finalTotal, giftNote, false, { usedXu: typeof usedXu !== 'undefined' ? usedXu : 0, vCode });
-      }
+  let baseTotal = 0;
+  let qtyLabel = '';
+  if (unitQtyRaw.toLowerCase().includes('x') || unitQtyRaw.includes('*')) {
+    const rawParts = unitQtyRaw.split(/[x*]/i);
+    const unitPrice = parseMoneyVN(rawParts[0] || '0');
+    const qtyVal = parseMoneyVN(rawParts[1] || '0');
+    if (unitPrice > 0 && qtyVal > 0) {
+      baseTotal = Math.ceil((unitPrice * qtyVal) / 1000);
+      qtyLabel = ' (' + qtyVal.toLocaleString('vi-VN') + ' lượt)';
     }
-  } catch (err) {
-console.error('Chi tiet loi V22:', err);
-if (!interaction.replied && !interaction.deferred) {
-await interaction.reply({ content: '❌ Lỗi xử lý: ' + err.message, ephemeral: true }).catch(() => {});
-}
-}
-});
-async function createOrderTicketAndQR(interaction, serviceName, rawLink, total, giftNote, isCart, commitData = {}) {
-if (!interaction.deferred && !interaction.replied) await interaction.deferReply({ ephemeral: true }).catch(() => {});
-const maGD = Math.floor(10000 + Math.random() * 90000).toString();
-const cleanName = interaction.user.username.toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 10) || 'khach';
-const ticketChannel = await interaction.guild.channels.create({
-name: 'don-' + cleanName + '-' + maGD,
-type: ChannelType.GuildText,
-parent: interaction.guild.channels.cache.get(CONFIG.CATEGORY_ID)?.type === 4 ? CONFIG.CATEGORY_ID : null,
-permissionOverwrites: [
-{ id: interaction.guild.id, deny: [PermissionsBitField.Flags.ViewChannel] },
-{ id: interaction.user.id, allow: [PermissionsBitField.Flags.ViewChannel, PermissionsBitField.Flags.SendMessages] },
-{ id: CONFIG.ADMIN_ROLE_ID, allow: [PermissionsBitField.Flags.ViewChannel, PermissionsBitField.Flags.SendMessages] },
-{ id: CONFIG.SUPPORT_ROLE_ID, allow: [PermissionsBitField.Flags.ViewChannel, PermissionsBitField.Flags.SendMessages] }
-]
-});
-if (isCart) userCarts.delete(interaction.user.id);
-if (commitData.usedXu > 0) { getUserData(interaction.user.id).xu -= commitData.usedXu; saveStore(); }
-if (commitData.vCode && STORE.vouchers[commitData.vCode]) { STORE.vouchers[commitData.vCode].uses -= 1; saveStore(); }
+  } else {
+    baseTotal = parseMoneyVN(unitQtyRaw);
+  }
 
-const reminderTimer = setTimeout(async () => {
-if (pendingOrders.has(maGD)) {
-const ch = await client.channels.fetch(ticketChannel.id).catch(() => null);
-if (ch) {
-const extRow = new ActionRowBuilder().addComponents(
-new ButtonBuilder().setCustomId('extend_order_' + maGD).setLabel('⏰ Gia Hạn Thêm 15p').setStyle(ButtonStyle.Primary),
-new ButtonBuilder().setCustomId('khach_huy_don').setLabel('❌ Hủy Đơn').setStyle(ButtonStyle.Secondary)
-);
-await ch.send({
-content: '🎀 <@' + interaction.user.id + '> ơi, đơn hàng BUFF' + maGD + ' vẫn đang chờ thanh toán nhé! Đơn giữ chỗ sẽ tự hủy sau 15 phút nữa nếu chưa nhận được chuyển khoản.',
-components: [extRow]
-}).catch(() => {});
+  if (baseTotal < 1000) {
+    return interaction.reply({ content: '❌ Số tiền không hợp lệ (tối thiểu `1.000đ`). Vui lòng nhập theo dạng `18000 x 2000` hoặc nhập thẳng tổng tiền (VD: `3000` hoặc `3k`)!', ephemeral: true });
+  }
+  if (rawLink.toUpperCase().startsWith('GIOHANG')) {
+    const cleanLink = rawLink.replace(/^GIOHANG[:\s-]*/i, '').trim() || 'Không yêu cầu Link/UID';
+    const cart = userCarts.get(interaction.user.id) || [];
+    cart.push({ pkg: pkgName + qtyLabel, link: cleanLink, amount: baseTotal, giftNote });
+    userCarts.set(interaction.user.id, cart);
+    return interaction.reply({
+      content: '🛍️ Đã thêm **' + pkgName + qtyLabel + '** (`' + baseTotal.toLocaleString('vi-VN') + 'đ`) vào Giỏ Hàng! Bấm nút **🛍️ Giỏ Hàng** ở bảng giá chính để thanh toán gộp tất cả nhé.',
+      ephemeral: true
+    });
+  }
+
+  const cleanTarget = rawLink.trim();
+  const isSocial = isValidSocialLink(cleanTarget);
+  const isUidOrId = /^\d{5,20}$/.test(cleanTarget) || /^@[a-zA-Z0-9._]{2,30}$/.test(cleanTarget);
+  const isNoLink = ['khong can link', 'không cần link', 'no link', 'none'].includes(cleanTarget.toLowerCase());
+
+  if (!isSocial && !isUidOrId && !isNoLink) {
+    return interaction.reply({
+      content:
+        '⚠️ **Sai định dạng Link / UID!** Vui lòng nhập đúng 1 trong các dạng sau:\n' +
+        '• **Link MXH:** Phải bắt đầu bằng `https://` *(Facebook, TikTok, Instagram, YouTube)*\n' +
+        '• **UID Game / ID:** Dãy số từ `5–20` chữ số *(VD: `123456789`)* hoặc `@id_tiktok`\n' +
+        '• **Dịch vụ không cần link:** Ghi rõ `Khong can link`',
+      ephemeral: true
+    });
+  }
+
+  let finalTotal = baseTotal;
+  let discountNote = '';
+  let usedXu = 0;
+  let appliedVoucher = null;
+  const uData = getUserData(interaction.user.id);
+  if (vCode === 'DUNGXU') {
+    if (baseTotal < 15000) {
+      return interaction.reply({ content: '⚠️ Chỉ áp dụng dùng Xu cho đơn từ 15.000đ trở lên!', ephemeral: true });
+    }
+    const maxDiscount = Math.floor(baseTotal * 0.1);
+    usedXu = Math.min(uData.xu, maxDiscount);
+    if (usedXu > 0) {
+      finalTotal -= usedXu;
+      discountNote = ' (Đã dùng ' + usedXu.toLocaleString('vi-VN') + ' Xu giảm giá)';
+    }
+  } else if (vCode && STORE.vouchers[vCode]) {
+    const v = STORE.vouchers[vCode];
+    if (v.uses <= 0) return interaction.reply({ content: '❌ Mã giảm giá ' + vCode + ' đã hết lượt sử dụng!', ephemeral: true });
+    if (v.ownerId && v.ownerId !== interaction.user.id) return interaction.reply({ content: '❌ Mã giảm giá này chỉ dành riêng cho chủ sở hữu!', ephemeral: true });
+    if (v.type === 'fixed' && baseTotal < v.value * 2) {
+      return interaction.reply({ content: '⚠️ Mã ' + vCode + ' chỉ áp dụng cho đơn từ ' + (v.value * 2).toLocaleString('vi-VN') + 'đ trở lên!', ephemeral: true });
+    }
+    const disc = v.type === 'percent' ? Math.min(15000, Math.floor(baseTotal * (v.value / 100))) : v.value;
+    finalTotal = Math.max(1000, baseTotal - disc);
+    appliedVoucher = vCode;
+    discountNote = ' (Áp mã ' + vCode + ' giảm ' + disc.toLocaleString('vi-VN') + 'đ)';
+  } else if (vCode) {
+    return interaction.reply({ content: '❌ Mã giảm giá ' + vCode + ' không tồn tại! Hãy xóa trống ô này hoặc nhập mã đúng.', ephemeral: true });
+  }
+  return await createOrderTicketAndQR(interaction, pkgName + qtyLabel + discountNote, rawLink, finalTotal, giftNote, false, { usedXu, vCode: appliedVoucher });
 }
-const ord = pendingOrders.get(maGD);
-if (ord) ord.cancelTimer = setTimeout(() => { if (pendingOrders.has(maGD)) { pendingOrders.delete(maGD); ticketChannel.delete().catch(() => {}); } }, 15 * 60 * 1000);
-}
-}, 10 * 60 * 1000);
-pendingOrders.set(maGD, { createdAt: Date.now(),
-channelId: ticketChannel.id,
-userId: interaction.user.id,
-userName: interaction.user.username,
-serviceName,
-link: rawLink,
-total,
-giftNote,
-reminderTimer
+  } catch (err) {
+    console.error('Chi tiet loi V22:', err);
+    if (!interaction.replied && !interaction.deferred) {
+      await interaction.reply({ content: '❌ Lỗi xử lý: ' + err.message, ephemeral: true }).catch(() => {});
+    }
+  }
 });
-const qrUrl = `https://img.`+`vietqr`+`.io/image/${CONFIG.BANK_BIN}-${CONFIG.TIMO_STK}-compact2.png?amount=${total}&addInfo=BUFF${maGD}&accountName=NGO%20GIA%20HAN`;
-const qrBuffer = await QRCode.toBuffer(buildNapasQR(total, 'BUFF' + maGD), { width: 320, margin: 2 });
-const qrAttachment = new AttachmentBuilder(qrBuffer, { name: 'vietqr.png' });
-const qrEmbed = new EmbedBuilder().setColor('#FFB6C1').setTitle('🌸 HÓA ĐƠN THANH TOÁN TỰ ĐỘNG #BUFF' + maGD).setDescription(`📦 **Dịch vụ:** \`${serviceName}\`
-🔗 **Link/UID:** \`${rawLink}\`
-💰 **Số tiền:** \`${total.toLocaleString("vi-VN")}đ\`
-🏦 **Ngân hàng:** \`Timo (BVBank)\`
-💳 **Số tài khoản:** \`${CONFIG.TIMO_STK}\`
-👤 **Chủ tài khoản:** \`NGO GIA HAN\`
-📝 **Nội dung CK:** \`BUFF${maGD}\`${giftNote ? nl + "🎁 **Ghi chú:** " + giftNote : ""}`).setImage('attachment://vietqr.png').setFooter({ text: 'Quét mã QR bên trên (đã điền sẵn tiền & nội dung) • Tự động duyệt sau 5-15s' });
-const row = new ActionRowBuilder().addComponents(new ButtonBuilder().setCustomId('extend_order_' + maGD).setLabel('⏰ Gia Hạn 15p').setStyle(ButtonStyle.Primary), new ButtonBuilder().setCustomId('call_staff').setLabel('🔔 Gọi Nhân Viên').setStyle(ButtonStyle.Secondary), new ButtonBuilder().setCustomId('khach_huy_don').setLabel('❌ Hủy Đơn').setStyle(ButtonStyle.Danger));
-await ticketChannel.send({ content: '🎀 <@' + interaction.user.id + '> ơi, phòng thanh toán của bạn đã sẵn sàng!', embeds: [qrEmbed], files: [qrAttachment], components: [row] });
-return await interaction.editReply({ content: '✅ Đã tạo phòng thanh toán thành công: <#' + ticketChannel.id + '>', ephemeral: true });
+
+async function createOrderTicketAndQR(interaction, serviceName, rawLink, total, giftNote, isCart, commitData = {}) {
+  if (!interaction.deferred && !interaction.replied) await interaction.deferReply({ ephemeral: true }).catch(() => {});
+  const maGD = Math.floor(10000 + Math.random() * 90000).toString();
+  const cleanName = interaction.user.username.toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 10) || 'khach';
+  const ticketChannel = await interaction.guild.channels.create({
+    name: 'don-' + cleanName + '-' + maGD,
+    type: ChannelType.GuildText,
+    parent: interaction.guild.channels.cache.get(CONFIG.CATEGORY_ID)?.type === 4 ? CONFIG.CATEGORY_ID : null,
+    permissionOverwrites: [
+      { id: interaction.guild.id, deny: [PermissionsBitField.Flags.ViewChannel] },
+      { id: interaction.user.id, allow: [PermissionsBitField.Flags.ViewChannel, PermissionsBitField.Flags.SendMessages] },
+      { id: CONFIG.ADMIN_ROLE_ID, allow: [PermissionsBitField.Flags.ViewChannel, PermissionsBitField.Flags.SendMessages] },
+      { id: CONFIG.SUPPORT_ROLE_ID, allow: [PermissionsBitField.Flags.ViewChannel, PermissionsBitField.Flags.SendMessages] }
+    ]
+  });
+  if (isCart) userCarts.delete(interaction.user.id);
+  if (commitData.usedXu > 0) {
+    const u = getUserData(interaction.user.id);
+    u.xu = Math.max(0, u.xu - commitData.usedXu);
+    saveStore();
+  }
+  if (commitData.vCode && STORE.vouchers[commitData.vCode]) {
+    STORE.vouchers[commitData.vCode].uses = Math.max(0, STORE.vouchers[commitData.vCode].uses - 1);
+    saveStore();
+  }
+
+  const reminderTimer = setTimeout(async () => {
+    if (pendingOrders.has(maGD)) {
+      const ch = await client.channels.fetch(ticketChannel.id).catch(() => null);
+      if (ch) {
+        const extRow = new ActionRowBuilder().addComponents(
+          new ButtonBuilder().setCustomId('extend_order_' + maGD).setLabel('⏰ Gia Hạn Thêm 15p').setStyle(ButtonStyle.Primary),
+          new ButtonBuilder().setCustomId('khach_huy_don').setLabel('❌ Hủy Đơn').setStyle(ButtonStyle.Secondary)
+        );
+        await ch.send({
+          content: '🎀 <@' + interaction.user.id + '> ơi, đơn hàng BUFF' + maGD + ' vẫn đang chờ thanh toán nhé! Đơn giữ chỗ sẽ tự hủy sau 15 phút nữa nếu chưa nhận được chuyển khoản.',
+          components: [extRow]
+        }).catch(() => {});
+      }
+      const ord = pendingOrders.get(maGD);
+      if (ord) ord.cancelTimer = setTimeout(() => { if (pendingOrders.has(maGD)) { pendingOrders.delete(maGD); ticketChannel.delete().catch(() => {}); } }, 15 * 60 * 1000);
+    }
+  }, 10 * 60 * 1000);
+
+  pendingOrders.set(maGD, {
+    createdAt: Date.now(),
+    channelId: ticketChannel.id,
+    userId: interaction.user.id,
+    userName: interaction.user.username,
+    serviceName,
+    link: rawLink,
+    total,
+    giftNote,
+    reminderTimer
+  });
+
+  const qrBuffer = await QRCode.toBuffer(buildNapasQR(total, 'BUFF' + maGD), { width: 320, margin: 2 });
+  const qrAttachment = new AttachmentBuilder(qrBuffer, { name: 'vietqr.png' });
+  const qrEmbed = new EmbedBuilder()
+    .setColor('#FFB6C1')
+    .setTitle('🌸 HÓA ĐƠN THANH TOÁN TỰ ĐỘNG #BUFF' + maGD)
+    .setDescription(
+      `📦 **Dịch vụ:** \`${serviceName}\`\n` +
+      `🔗 **Link/UID:** \`${rawLink}\`\n` +
+      `💰 **Số tiền:** \`${total.toLocaleString('vi-VN')}đ\`\n` +
+      `🏦 **Ngân hàng:** \`Timo (BVBank)\`\n` +
+      `💳 **Số tài khoản:** \`${CONFIG.TIMO_STK}\`\n` +
+      `👤 **Chủ tài khoản:** \`NGO GIA HAN\`\n` +
+      `📝 **Nội dung CK:** \`BUFF${maGD}\`` + (giftNote ? nl + '🎁 **Ghi chú:** ' + giftNote : '')
+    )
+    .setImage('attachment://vietqr.png')
+    .setFooter({ text: 'Quét mã QR bên trên (đã điền sẵn tiền & nội dung) • Tự động duyệt sau 5-15s' });
+
+  const row = new ActionRowBuilder().addComponents(
+    new ButtonBuilder().setCustomId('extend_order_' + maGD).setLabel('⏰ Gia Hạn 15p').setStyle(ButtonStyle.Primary),
+    new ButtonBuilder().setCustomId('call_staff_' + maGD).setLabel('🔔 Gọi Nhân Viên').setStyle(ButtonStyle.Secondary),
+    new ButtonBuilder().setCustomId('khach_huy_don').setLabel('❌ Hủy Đơn').setStyle(ButtonStyle.Danger)
+  );
+  await ticketChannel.send({ content: '🎀 <@' + interaction.user.id + '> ơi, phòng thanh toán của bạn đã sẵn sàng!', embeds: [qrEmbed], files: [qrAttachment], components: [row] });
+  return await interaction.editReply({ content: '✅ Đã tạo phòng thanh toán thành công: <#' + ticketChannel.id + '>', ephemeral: true });
 }
-if (!CONFIG.TOKEN) console.error("[ERR] Thieu bien moi truong DISCORD_TOKEN!");
-client.login(CONFIG.TOKEN).catch(e => console.error("[LOGIN ERR]", e.message));
+
 require('./bot-ai/index.js')(client);
+registerBotKhach(client);
+if (!CONFIG.TOKEN) console.error('[ERR] Thieu bien moi truong DISCORD_TOKEN!');
+client.login(CONFIG.TOKEN).catch(e => console.error('[LOGIN ERR]', e.message));
