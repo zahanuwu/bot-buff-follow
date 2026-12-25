@@ -1,13 +1,7 @@
-const fs = require('fs');
+const { readJson, writeJson, DATA_DIR } = require('./state-store');
 const path = require('path');
 
-const DATA_DIR = process.env.BOT_DATA_DIR || path.join(__dirname, '..', 'data');
 const FILE_PATH = path.join(DATA_DIR, 'customers.json');
-const BAK_PATH = path.join(DATA_DIR, 'customers.backup.json');
-
-function ensureDir() {
-  fs.mkdirSync(DATA_DIR, { recursive: true });
-}
 
 function normalizeRow(row = {}) {
   return {
@@ -29,26 +23,14 @@ function normalizeRow(row = {}) {
 }
 
 function loadCustomers() {
-  ensureDir();
-  if (!fs.existsSync(FILE_PATH)) return {};
-  try {
-    const raw = JSON.parse(fs.readFileSync(FILE_PATH, 'utf8'));
-    const out = {};
-    for (const [k, v] of Object.entries(raw || {})) out[k] = normalizeRow(v);
-    return out;
-  } catch {
-    if (fs.existsSync(BAK_PATH)) return JSON.parse(fs.readFileSync(BAK_PATH, 'utf8'));
-    return {};
-  }
+  const raw = readJson('customers', {});
+  const out = {};
+  for (const [k, v] of Object.entries(raw || {})) out[k] = normalizeRow(v);
+  return out;
 }
 
 function saveCustomers(map) {
-  ensureDir();
-  const payload = JSON.stringify(map, null, 2);
-  if (fs.existsSync(FILE_PATH)) fs.copyFileSync(FILE_PATH, BAK_PATH);
-  const tmp = `${FILE_PATH}.tmp`;
-  fs.writeFileSync(tmp, payload, 'utf8');
-  fs.renameSync(tmp, FILE_PATH);
+  writeJson('customers', map);
 }
 
 function importInventorRows(rows = []) {
