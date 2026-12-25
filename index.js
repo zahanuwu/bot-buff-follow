@@ -1386,10 +1386,9 @@ name: 'baohanh-' + interaction.user.username.toLowerCase().replace(/[^a-z0-9]/g,
 type: ChannelType.GuildText,
 parent: interaction.guild.channels.cache.get(CONFIG.WARRANTY_CATEGORY_ID)?.type === 4 ? CONFIG.WARRANTY_CATEGORY_ID : null,
 permissionOverwrites: [
-{ id: interaction.guild.id, deny: [PermissionsBitField.Flags.ViewChannel] },
-{ id: interaction.user.id, allow: [PermissionsBitField.Flags.ViewChannel, PermissionsBitField.Flags.SendMessages] },
-{ id: CONFIG.ADMIN_ROLE_ID, allow: [PermissionsBitField.Flags.ViewChannel, PermissionsBitField.Flags.SendMessages] },
-{ id: CONFIG.SUPPORT_ROLE_ID, allow: [PermissionsBitField.Flags.ViewChannel, PermissionsBitField.Flags.SendMessages] }
+  { id: interaction.guild.id, deny: [PermissionsBitField.Flags.ViewChannel] },
+  { id: interaction.user.id, allow: [PermissionsBitField.Flags.ViewChannel, PermissionsBitField.Flags.SendMessages] },
+  ...[CONFIG.ADMIN_ROLE_ID, CONFIG.SUPPORT_ROLE_ID].filter(id => id && interaction.guild.roles.cache.has(id)).map(id => ({ id, allow: [PermissionsBitField.Flags.ViewChannel, PermissionsBitField.Flags.SendMessages] }))
 ]
 });
 const rawId = wCode.replace('BUFF', '');
@@ -1522,7 +1521,6 @@ return interaction.reply({ content: '⚠️ Mã ' + vCode + ' chỉ áp dụng c
 }
 let disc = v.type === 'percent' ? Math.min(15000, Math.floor(baseTotal * (v.value / 100))) : v.value;
 finalTotal = Math.max(1000, baseTotal - disc);
-v.uses -= 1;
 discountNote = ' (Áp mã ' + vCode + ' giảm ' + disc.toLocaleString('vi-VN') + 'đ)';
 saveStore();
 } else if (vCode) {
