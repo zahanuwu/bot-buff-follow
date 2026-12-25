@@ -13,6 +13,7 @@ const cfg = {
   ...overrides,
   channels: { ...baseCfg.channels, ...(overrides.channels || {}) },
   retention: { ...baseCfg.retention, ...(overrides.retention || {}) },
+  giftTemplates: { ...baseCfg.giftTemplates, ...(overrides.giftTemplates || {}) },
 };
 
 const EMPTY_BANGGIA = {
@@ -59,6 +60,12 @@ function appendGiftLog(entry) {
   const log = readJson('gifts_log', { entries: [] });
   log.entries.unshift({ ...entry, savedAt: new Date().toISOString() });
   writeJson('gifts_log', log);
+}
+
+function resolveGiftByRole(roleId, slot = 1) {
+  const tpl = cfg.giftTemplates?.[roleId];
+  if (!tpl) return null;
+  return slot === 2 && tpl.gift2 ? tpl.gift2 : tpl.gift1;
 }
 
 function parseSignedAmount(raw) {
@@ -163,7 +170,7 @@ function getHistoryEntries(row) {
   }
 }
 
-function buildFlexEmbed(user, row, page = 1) {
+function buildFlexEmbed(user, row, page = 1, isAdminCheck = false) {
   const entries = getHistoryEntries(row);
   const perPage = 5;
   const totalPages = Math.max(1, Math.ceil(entries.length / perPage));
@@ -175,25 +182,62 @@ function buildFlexEmbed(user, row, page = 1) {
   const total = row?.tong_tien || 0;
   const orders = row?.so_don || 0;
 
+  const desc = isAdminCheck
+    ? `**<@${user.id}>**\n\n` +
+      `**<a:emoji_41:1576468212051222718> HỒ SƠ THÀNH VIÊN**\n` +
+      `> Cấp bậc hiện tại **:** ${curRole}\n` +
+      `> Cấp cao nhất đã đạt **:** ${maxRole}\n` +
+      `> Tổng chi tiêu **:** ***${formatVnd(total)}***\n` +
+      `> Đơn hàng đã mua **:** ***${orders} đơn***\n\n` +
+      `**<a:emoji_15:1576198539132928009> 5 ĐƠN GẦN NHẤT <a:emoji_15:1576198539132928009>**\n` +
+      `${slice.length ? slice.join('\n') : '*(Chưa có lịch sử mua hàng)*'}`
+    : `**<@${user.id}>**\n\n` +
+      `**<a:kitty_birth:1584971989020319804> HỒ SƠ THÀNH VIÊN**\n` +
+      `> Cấp bậc hiện tại **:** ${curRole}\n` +
+      `> Cấp cao nhất đã đạt **:** ${maxRole}\n` +
+      `> -# Quy tắc giữ hạng: Cần ít nhất 1 đơn hoàn tất trong 30 ngày. Quá 30 ngày không mua sẽ hạ 1 hạng và thu hồi mã ưu đãi của hạng đó.\n` +
+      `> Tổng chi tiêu **:** ***${formatVnd(total)}***\n` +
+      `> Đơn hàng đã mua **:** ***${orders} đơn***\n\n` +
+      `**<a:heartpuffblue:1584953402851459113> LỊCH SỬ MUA HÀNG <a:heartpuffblue:1584953402851459113> **\n` +
+      `${slice.length ? slice.join('\n') : '*(Chưa có lịch sử mua hàng)*'}`;
+
   const embed = new EmbedBuilder()
-    .setTitle('THÔNG TIN KHÁCH HÀNG')
+    .setTitle(isAdminCheck ? 'KIỂM TRA THÔNG TIN KHÁCH HÀNG' : 'THÔNG TIN KHÁCH HÀNG')
     .setColor('#fced77')
     .setThumbnail(user.displayAvatarURL())
-    .setDescription(
-      `<@${user.id}>\n\n` +
-      `> Hạng hiện tại: ${curRole}\n` +
-      `> Hạng cao nhất: ${maxRole}\n` +
-      `> Tổng chi tiêu: **${formatVnd(total)}** • Số đơn: **${orders}**\n` +
-      `> TOS: <#${cfg.channels.tos}>\n\n` +
-      `**LỊCH SỬ MUA HÀNG**\n${slice.length ? slice.join('\n') : '*(Chưa có lịch sử)*'}`
-    )
-    .setFooter({ text: `Trang ${safePage}/${totalPages}` });
+    .setDescription(desc)
+    .setFooter({ text: isAdminCheck ? 'Chế độ Admin • Gain & I' : `Trang ${safePage}/${totalPages} • Gain & I` });
 
   const rowCmp = new ActionRowBuilder().addComponents(
     new ButtonBuilder().setCustomId(`flex_p_${user.id}_${safePage - 1}`).setLabel('Trang trước').setStyle(ButtonStyle.Secondary).setDisabled(safePage <= 1),
     new ButtonBuilder().setCustomId(`flex_p_${user.id}_${safePage + 1}`).setLabel('Trang sau').setStyle(ButtonStyle.Primary).setDisabled(safePage >= totalPages)
   );
   return { embeds: [embed], components: [rowCmp] };
+}
+
+function buildNetflixMessage({ sanPham, maDon, tenNv, taiKhoan, matKhau, soProf, soPin }) {
+  return (
+    `## ꒰ 🍓 ꒱ ₊˚ ${sanPham} - 𝐓𝐡𝐨̂𝐧𝐠 𝐓𝐢𝐧 𝐓𝐚̀𝐢 𝐊𝐡𝐨𝐚̉𝐧 🐰 ⸝⸝\n` +
+    `Cảm ơn cậu đã ủng hộ shop nha! Thông tin tài khoản của cậu ở dưới đây nè:\n\n` +
+    `<a:gi_athetics:1584972450607927379> **SẢN PHẨM:**\n${sanPham}\n\n` +
+    `<a:gi_athetics:1584972450607927379> **MÃ ĐƠN HÀNG:**\n${maDon}\n\n` +
+    `<:emoji_50:1576851958017560576> **NHÂN VIÊN BÀN GIAO:**\n${tenNv}\n\n` +
+    `> 💌 **𝐄𝐦𝐚𝐢𝐥:** \`${taiKhoan}\`\n` +
+    `> 🎀 **𝐌𝐚̣̂𝐭 𝐤𝐡𝐚̂̉𝐮:** \`${matKhau}\`\n` +
+    `> 🧸 **𝐏𝐫𝐨𝐟𝐢𝐥𝐞:** \`${soProf}\`\n` +
+    `> 🍭 **𝐌𝐚̃ 𝐏𝐈𝐍:** \`${soPin}\`\n\n` +
+    `˚ ༘♡ ⋆｡˚ ❀ ˚ ༘♡ ⋆｡˚ ❀ ˚ ༘♡ ⋆｡˚\n` +
+    `### 🌸 𝐋𝐮̛𝐮 𝐘́ 𝐗𝐢𝐧𝐡 𝐗𝐚̆́𝐧 𝐊𝐡𝐢 𝐒𝐮̛̉ 𝐃𝐮̣𝐧𝐠 ˚୨୧⋆｡\n` +
+    `Để tài khoản luôn ổn định và được bảo hành xuyên suốt, cậu vui lòng **𝐊𝐇𝐎̂𝐍𝐆** làm các điều sau nha:\n\n` +
+    `* 🌷 **𝐊𝐇𝐎̂𝐍𝐆** đổi tên, ngôn ngữ tài khoản/profile *(được đổi ngôn ngữ phụ đề nè)*.\n` +
+    `* 🧁 **𝐊𝐇𝐎̂𝐍𝐆** đổi email, số điện thoại, thông tin đăng nhập và mật khẩu.\n` +
+    `* 👛 **𝐊𝐇𝐎̂𝐍𝐆** thêm, sửa, xóa phương thức thanh toán.\n` +
+    `* 🍰 **𝐊𝐇𝐎̂𝐍𝐆** thêm, sửa, xóa user hoặc profile của người khác.\n` +
+    `* 🩰 **𝐊𝐇𝐎̂𝐍𝐆** bấm đăng xuất tất cả thiết bị.\n` +
+    `* 🎁 **𝐊𝐇𝐎̂𝐍𝐆** chia sẻ hoặc bán lại tài khoản.\n` +
+    `* 🍧 **𝐊𝐇𝐎̂𝐍𝐆** xem trên 2 thiết bị cùng một lúc.\n\n` +
+    `₊˚⊹♡ *Shop luôn hỗ trợ bảo hành suốt thời gian sử dụng. Chúc cậu sử dụng vui vẻ nhé!* 🍿`
+  );
 }
 
 const botKhachCommands = [
@@ -249,7 +293,7 @@ function registerBotKhach(client) {
     const p0 = parts[0] || '';
     let userId = '';
     let code = 'WEB';
-    let title = 'Đơn Website';
+    let title = 'Đơn Website Gain & I';
     let amount = '';
     if (p0 === 'ADD_POINTS') {
       userId = parts[1] || '';
@@ -258,7 +302,7 @@ function registerBotKhach(client) {
     } else if (p0 === 'NEW_ORDER') {
       code = parts[1] || 'WEB';
       userId = parts[2] || '';
-      title = parts[4] || 'Đơn Website';
+      title = parts[4] || 'Đơn Website Gain & I';
       amount = parts[5] || '';
     }
     if (!userId || userId === 'guest') return;
@@ -266,7 +310,7 @@ function registerBotKhach(client) {
     if (res.error) return;
     await syncVipRole(message.guild, userId, res.targetRoleId);
     await message.channel.send(
-      `✅ [AUTO WEB] ${res.isRefund ? '-' : '+'}${formatVnd(res.abs)} cho <@${userId}> (${code}) • Tổng: ${formatVnd(res.newTotal)} | <@&${res.targetRoleId}>`
+      `✅ [AUTO WEB] Đã tích lũy ${res.isRefund ? '-' : '+'}${formatVnd(res.abs)} cho <@${userId}> (Đơn ${code}) • Tổng chi tiêu: ${formatVnd(res.newTotal)} | Hạng: <@&${res.targetRoleId}>`
     );
   });
 
@@ -278,49 +322,65 @@ function registerBotKhach(client) {
       }
       const user = await client.users.fetch(targetId).catch(() => interaction.user);
       const row = loadCustomers()[targetId];
-      return interaction.update(buildFlexEmbed(user, row, Number(pageStr) || 1));
+      return interaction.update(buildFlexEmbed(user, row, Number(pageStr) || 1, false));
     }
 
     if (interaction.isButton() && interaction.customId.startsWith('gift_')) {
       if (!isOwner(interaction.user.id)) return;
-      const [, slot, buyerId, tierNum] = interaction.customId.split('_');
-      const modal = new ModalBuilder().setCustomId(`gift_sub_${slot}_${buyerId}_${tierNum}`).setTitle('Nhập Quà Buyer');
+      const [, slot, buyerId, roleId] = interaction.customId.split('_');
+      const modal = new ModalBuilder().setCustomId(`gift_sub_${slot}_${buyerId}_${roleId}`).setTitle('Nhập Thông Tin Quà Tặng Buyer');
       modal.addComponents(
-        new ActionRowBuilder().addComponents(new TextInputBuilder().setCustomId('acc').setLabel('TK & MK').setStyle(TextInputStyle.Paragraph).setRequired(true)),
-        new ActionRowBuilder().addComponents(new TextInputBuilder().setCustomId('exp').setLabel('Thời hạn').setStyle(TextInputStyle.Short).setRequired(true)),
-        new ActionRowBuilder().addComponents(new TextInputBuilder().setCustomId('note').setLabel('PIN / OTP / Ghi chú').setStyle(TextInputStyle.Paragraph).setRequired(false))
+        new ActionRowBuilder().addComponents(new TextInputBuilder().setCustomId('acc').setLabel('Gmail / Tài khoản & Mật khẩu').setStyle(TextInputStyle.Paragraph).setRequired(true)),
+        new ActionRowBuilder().addComponents(new TextInputBuilder().setCustomId('pin').setLabel('PIN / Profile (nếu có)').setStyle(TextInputStyle.Short).setRequired(false)),
+        new ActionRowBuilder().addComponents(new TextInputBuilder().setCustomId('otp').setLabel('OTP / Link đăng nhập (nếu có)').setStyle(TextInputStyle.Paragraph).setRequired(false)),
+        new ActionRowBuilder().addComponents(new TextInputBuilder().setCustomId('exp').setLabel('Thời hạn sử dụng').setStyle(TextInputStyle.Short).setRequired(true)),
+        new ActionRowBuilder().addComponents(new TextInputBuilder().setCustomId('note').setLabel('Ghi chú thêm cho Buyer').setStyle(TextInputStyle.Paragraph).setRequired(false))
       );
       return interaction.showModal(modal);
     }
 
     if (interaction.isModalSubmit() && interaction.customId.startsWith('gift_sub_')) {
-      const [, , slot, buyerId, tierNum] = interaction.customId.split('_');
-      const tier = cfg.tiers.find((t) => String(t.tier) === tierNum);
+      const [, , slot, buyerId, roleId] = interaction.customId.split('_');
+      const tier = cfg.tiers.find((t) => t.roleId === roleId);
+      const giftMeta = resolveGiftByRole(roleId, Number(slot)) || { product: 'Quà VIP', label: 'Quà tặng Gain & I' };
       const acc = interaction.fields.getTextInputValue('acc');
+      const pin = interaction.fields.getTextInputValue('pin');
+      const otp = interaction.fields.getTextInputValue('otp');
       const exp = interaction.fields.getTextInputValue('exp');
-      const note = interaction.fields.getTextInputValue('note') || 'Không có';
+      const note = interaction.fields.getTextInputValue('note');
+
+      const pinLine = pin ? `\n<a:mochi:1584958514869313566> **PIN / Profile:** \`${pin}\`` : '';
+      const otpLine = otp ? `\n<a:mochi:1584958514869313566> **OTP / Link đăng nhập:** \`${otp}\`` : '';
+      const noteLine = note ? `\n<a:mochi:1584958514869313566> **Ghi chú:** ${note}` : '';
+
       const u = await client.users.fetch(buyerId).catch(() => null);
       if (u) {
         await u.send(
-          `🎁 Quà **${tier?.name || 'VIP'}** (Gói ${slot})\n` +
-          `TK/MK: \`${acc}\`\nHạn: ${exp}\nGhi chú: ${note}`
+          `<a:emoji_15:1576198539132928009> **QUÀ TẶNG TRI ÂN BUYER TỪ GAIN & I** <a:emoji_15:1576198539132928009>\n` +
+          `<a:emoji_9:1576198341069377576> Cảm ơn <@${buyerId}> đã đạt cấp bậc **${tier?.name || 'VIP'}**! Gain & I xin gửi tặng bạn phần quà đặc quyền sau:\n\n` +
+          `|| **Phần quà:** ${giftMeta.label}\n **Dịch vụ:** ${giftMeta.product}\n\n` +
+          `**THÔNG TIN ĐĂNG NHẬP**\n` +
+          `<a:mochi:1584958514869313566> **Tài khoản & Mật khẩu:** \`${acc}\`${pinLine}${otpLine}\n` +
+          `<a:mochi:1584958514869313566> **Thời hạn sử dụng:** ${exp}${noteLine}||\n\n` +
+          `Chúc bạn có những trải nghiệm thật tuyệt vời tại **Gain & I** nhé! <a:emoji_44:1576468292829450443>`
         ).catch(() => {});
       }
-      appendGiftLog({ buyerId, slot, tier: tier?.name || tierNum, exp, note, sentBy: interaction.user.id });
-      return interaction.reply({ content: `✅ Đã gửi & lưu log quà cho <@${buyerId}>.`, flags: MessageFlags.Ephemeral });
+      appendGiftLog({ buyerId, roleId, slot, tier: tier?.name || roleId, product: giftMeta.product, label: giftMeta.label, exp, note, sentBy: interaction.user.id });
+      return interaction.reply({ content: `✅ Đã gửi hộp quà **${giftMeta.label}** vào DM cho <@${buyerId}> thành công!`, flags: MessageFlags.Ephemeral });
     }
 
     if (!interaction.isChatInputCommand()) return;
     const { commandName } = interaction;
     if (['bill', 'hoantien', 'xoadulieu', 'checkhang', 'giaoacc', 'test_vip'].includes(commandName) && !isOwner(interaction.user.id)) {
-      return interaction.reply({ content: '⛔ Chỉ chủ shop mới dùng được lệnh này!', flags: MessageFlags.Ephemeral });
+      return interaction.reply({ content: '⛔ Chỉ chủ shop mới có quyền sử dụng lệnh này!', flags: MessageFlags.Ephemeral });
     }
 
     if (commandName === 'flex' || commandName === 'checkhang') {
-      const user = commandName === 'checkhang' ? interaction.options.getUser('khach_hang', true) : interaction.user;
+      const isAdminCheck = commandName === 'checkhang';
+      const user = isAdminCheck ? interaction.options.getUser('khach_hang', true) : interaction.user;
       const row = loadCustomers()[user.id];
-      const payload = buildFlexEmbed(user, row, 1);
-      return interaction.reply({ ...payload, flags: commandName === 'checkhang' ? MessageFlags.Ephemeral : undefined });
+      const payload = buildFlexEmbed(user, row, 1, isAdminCheck);
+      return interaction.reply({ ...payload, flags: isAdminCheck ? MessageFlags.Ephemeral : undefined });
     }
 
     if (commandName === 'xoadulieu') {
@@ -331,26 +391,38 @@ function registerBotKhach(client) {
       saveCustomers(db);
       await syncVipRole(interaction.guild, user.id, cfg.defaultRoleId);
       return interaction.reply({
-        content: existed ? `🧹 Đã xóa dữ liệu <@${user.id}>.` : `ℹ️ Chưa có dữ liệu <@${user.id}>.`,
+        content: existed
+          ? `🧹 Đã **xóa sạch toàn bộ dữ liệu** và **reset role** của <@${user.id}>!`
+          : `ℹ️ Khách hàng <@${user.id}> không có dữ liệu trong hệ thống.`,
         flags: MessageFlags.Ephemeral,
       });
     }
 
     if (commandName === 'giaoacc') {
       const user = interaction.options.getUser('khach', true);
-      const sp = interaction.options.getString('san_pham', true);
+      const sanPham = interaction.options.getString('san_pham', true);
       const maDon = interaction.options.getString('ma_don', true);
-      const tk = interaction.options.getString('tai_khoan', true);
-      const mk = interaction.options.getString('mat_khau', true);
+      const taiKhoan = interaction.options.getString('tai_khoan', true);
+      const matKhau = interaction.options.getString('mat_khau', true);
       const mau = (interaction.options.getString('mau_giao') || '').toLowerCase();
       const extra = interaction.options.getString('ma_2fa_hoac_pin') || 'Không có';
-      const prof = interaction.options.getString('profile') || 'Theo gói';
-      const nv = interaction.options.getString('nhan_vien') || 'Sachi Service';
-      const guide = mau === 'netflix'
-        ? `Log Netflix: <#${cfg.channels.netflixGuide[0]}> & <#${cfg.channels.netflixGuide[1]}> • Profile: \`${prof}\` • PIN: \`${extra}\``
-        : `Log mail: <#${cfg.channels.mailGuide}> • Nuôi mail/Nitro: <#${cfg.channels.nitroMailGuide}> • 2FA: \`${extra}\``;
-      await user.send(`📦 **${maDon}** — **${sp}** (NV: ${nv})\nTK: \`${tk}\` | MK: \`${mk}\`\n${guide}\nTOS: <#${cfg.channels.tos}>`).catch(() => null);
-      return interaction.reply({ content: `✅ Đã giao DM cho <@${user.id}>.`, flags: MessageFlags.Ephemeral });
+      const soProf = interaction.options.getString('profile') || 'Dùng chung / Theo gói';
+      const tenNv = interaction.options.getString('nhan_vien') || 'Gain & I';
+
+      const msg = mau === 'netflix'
+        ? buildNetflixMessage({ sanPham, maDon, tenNv, taiKhoan, matKhau, soProf, soPin: extra })
+        : `### ⁺ ˖ ࣪ 🍓 GIAO HÀNG THÀNH CÔNG 🐰 ‧₊˚\nChào bạn, cảm ơn bạn đã tin tưởng và ủng hộ shop nhé! 🌸\n` +
+          `Dưới đây là thông tin tài khoản của bạn (chạm nhẹ vào khung mã để sao chép nhanh):\n` +
+          `> <a:emoji_11:1576198401958092801> **GMAIL / TÀI KHOẢN**\n> \`${taiKhoan}\`\n` +
+          `> <a:emoji_11:1576198401958092801> **MẬT KHẨU (PASSWORD)**\n> \`${matKhau}\`\n` +
+          `> <a:emoji_11:1576198401958092801> **MÃ 2FA / CHUỖI HASH**\n> \`${extra}\`\n\n` +
+          `**HƯỚNG DẪN & LƯU Ý QUAN TRỌNG** 🐾\n` +
+          `**Lấy mã 2FA:** Truy cập \`2fa.live\` <a:emoji_35:1576406332825931947> dán chuỗi 2FA <a:emoji_35:1576406332825931947> bấm *Submit* để lấy 6 số đăng nhập.\n` +
+          `• **Cách log, nuôi mail & bảo hành:** Đọc kỹ tại <#${cfg.channels.mailGuide}>, <#${cfg.channels.nitroMailGuide}> và TOS <#${cfg.channels.tos}> nhé!\n` +
+          `*Chúc bạn sử dụng vui vẻ — Cần hỗ trợ cứ ới shop bất cứ lúc nào ạ!* 🧸`;
+
+      await user.send(msg).catch(() => null);
+      return interaction.reply({ content: `✅ Đã giao đơn **${maDon}** (${sanPham}) vào DM riêng cho <@${user.id}> thành công!`, flags: MessageFlags.Ephemeral });
     }
 
     if (commandName === 'bill' || commandName === 'hoantien') {
@@ -366,22 +438,38 @@ function registerBotKhach(client) {
 
       if (res.isRefund) {
         return interaction.reply({
-          content: `🔄 Đã trừ -${formatVnd(res.abs)} cho <@${user.id}> • Còn: ${formatVnd(res.newTotal)} | <@&${res.targetRoleId}>`,
+          content: `🔄 Đã hoàn tiền -${formatVnd(res.abs)} cho <@${user.id}>! Tổng chi tiêu còn lại: ${formatVnd(res.newTotal)} | Hạng hiện tại: <@&${res.targetRoleId}>`,
           flags: MessageFlags.Ephemeral,
         });
       }
 
       if (res.upgraded && res.tier) {
         const buyer = await client.users.fetch(user.id).catch(() => null);
-        if (buyer) await buyer.send(`🎉 Chúc mừng <@${user.id}> đạt **${res.tier.name}**!`).catch(() => {});
-        if (res.tier.gift) {
-          const btns = [new ButtonBuilder().setCustomId(`gift_1_${user.id}_${res.tier.tier}`).setLabel('Nhập quà 1').setStyle(ButtonStyle.Primary)];
-          if (res.tier.gift.count === 2) btns.push(new ButtonBuilder().setCustomId(`gift_2_${user.id}_${res.tier.tier}`).setLabel('Nhập quà 2').setStyle(ButtonStyle.Success));
+        if (buyer) {
+          await buyer.send(
+            `<a:emoji_15:1576198539132928009> CHÚC MỪNG BUYER LÊN HẠNG! <a:emoji_15:1576198539132928009>\n\n` +
+            `Chúc mừng <@${user.id}> đã chính thức đạt cấp bậc ${res.tier.name} tại Gain & I! ♡\n\n` +
+            `Cảm ơn bạn đã tin tưởng và đồng hành cùng Gain & I. Chúc bạn có thật nhiều trải nghiệm vui vẻ tại nhà chúng tớ nhé! <a:emoji_43:1576468265751027894>`
+          ).catch(() => {});
+        }
+        const tpl = cfg.giftTemplates?.[res.targetRoleId];
+        if (tpl) {
+          const btns = [new ButtonBuilder().setCustomId(`gift_1_${user.id}_${res.targetRoleId}`).setLabel('Nhập quà 1').setStyle(ButtonStyle.Primary)];
+          if (tpl.count === 2 && tpl.gift2) {
+            btns.push(new ButtonBuilder().setCustomId(`gift_2_${user.id}_${res.targetRoleId}`).setLabel('Nhập quà 2').setStyle(ButtonStyle.Success));
+          }
+          const giftText = tpl.count === 2 && tpl.gift2 ? `${tpl.gift1.label} & ${tpl.gift2.label}` : tpl.gift1.label;
           for (const ownerId of cfg.owners) {
             const owner = await client.users.fetch(ownerId).catch(() => null);
             if (owner) {
               await owner.send({
-                content: `🎁 Buyer <@${user.id}> lên **${res.tier.name}** (${res.tier.gift.service})`,
+                content:
+                  `<a:emoji_15:1576198539132928009> THÔNG TIN QUÀ TẶNG BUYER <a:emoji_15:1576198539132928009>\n` +
+                  `<a:gi_buom_xanh:1584972645659578532> Để bé chuẩn bị và gửi quà cho Buyer, vui lòng điền đầy đủ thông tin sau:\n\n` +
+                  `<a:gi_tim:1584972416067829820> Buyer: <@${user.id}>\n` +
+                  `<a:gi_tim:1584972416067829820> Role: ${res.tier.name}\n` +
+                  `<a:gi_tim:1584972416067829820> Tên phần quà: ${giftText}\n` +
+                  `<a:gi_tim:1584972416067829820> Dịch vụ: ${res.tier.gift?.service || tpl.gift1.product}`,
                 components: [new ActionRowBuilder().addComponents(btns)],
               }).catch(() => {});
             }
@@ -389,7 +477,7 @@ function registerBotKhach(client) {
         }
       }
       return interaction.reply({
-        content: `✅ Đã cộng +${formatVnd(res.abs)} cho <@${user.id}> • Tổng: ${formatVnd(res.newTotal)} | <@&${res.targetRoleId}>`,
+        content: `✅ Đã cộng +${formatVnd(res.abs)} cho <@${user.id}>! Tổng chi tiêu: ${formatVnd(res.newTotal)} | Hạng hiện tại: <@&${res.targetRoleId}>`,
         flags: MessageFlags.Ephemeral,
       });
     }
@@ -397,7 +485,18 @@ function registerBotKhach(client) {
     if (commandName === 'test_vip') {
       const mode = interaction.options.getString('che_do', true);
       const u = await client.users.fetch(interaction.user.id).catch(() => null);
-      if (u) await u.send(mode === 'nhac25' ? '⏰ Test nhắc 25 ngày giữ hạng.' : '📉 Test hạ 1 bậc hạng 30 ngày.').catch(() => {});
+      if (u) {
+        const embed = new EmbedBuilder()
+          .setColor('#bbf3fc')
+          .setTitle(mode === 'nhac25' ? 'Nhắc nhở giữ hạng VIP' : 'Thông báo cập nhật hạng VIP')
+          .setDescription(
+            mode === 'nhac25'
+              ? `Hi baby **<@${interaction.user.id}>**,\nĐã __**25 ngày**__ kể từ đơn hàng gần nhất của bạn tại shop, chỉ còn **5 ngày nữa** hệ thống sẽ tự động hạ 1 bậc hạng thành viên theo quy định giữ hạng.`
+              : `Hi baby **<@${interaction.user.id}>**,\nDo đã gần __**30 ngày**__ kể từ đơn hàng gần nhất, hệ thống vừa điều chỉnh hạng thành viên của bạn theo quy định giữ hạng.`
+          )
+          .setFooter({ text: 'Gain & I • Hẹn sớm gặp lại bạn!' });
+        await u.send({ embeds: [embed] }).catch(() => {});
+      }
       return interaction.reply({ content: `✅ Đã gửi test ${mode}.`, flags: MessageFlags.Ephemeral });
     }
   });
@@ -420,7 +519,14 @@ function registerBotKhach(client) {
         changed = true;
       } else if (elapsed >= cfg.retention.remindSeconds && row.da_nhac_30d !== 'true') {
         const u = await client.users.fetch(row.user_id).catch(() => null);
-        if (u) await u.send('⏰ Còn 5 ngày nữa sẽ hạ 1 bậc hạng VIP nếu không có đơn mới.').catch(() => {});
+        if (u) {
+          const embed = new EmbedBuilder()
+            .setColor('#bbf3fc')
+            .setTitle('Nhắc nhở giữ hạng VIP')
+            .setDescription(`Hi baby **<@${row.user_id}>**,\nĐã __**25 ngày**__ kể từ đơn hàng gần nhất của bạn tại shop, chỉ còn **5 ngày nữa** hệ thống sẽ tự động hạ 1 bậc hạng thành viên theo quy định giữ hạng.`)
+            .setFooter({ text: 'Gain & I • Hẹn sớm gặp lại bạn!' });
+          await u.send({ embeds: [embed] }).catch(() => {});
+        }
         row.da_nhac_30d = 'true';
         changed = true;
       }
