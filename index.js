@@ -23,8 +23,8 @@ BANK_BIN: '963388',
   BANNER_URL: 'https://i.postimg.cc/LsDh1rbG/IMG-3555.jpg',
   BANK_IMAGE_URL: 'https://i.postimg.cc/nzLrY0yy/IMG-7659.png',
   RULE_CHANNEL_ID: '1563961920204046526',
-  CATEGORY_ID: '1577950491197968484',
-  WARRANTY_CATEGORY_ID: '1577950491197968484',
+  CATEGORY_ID: '1586033304920924200',
+  WARRANTY_CATEGORY_ID: '1586033644768862258',
   LOG_BANK_ID: '1577715423808589945',
   PUBLIC_ORDER_CHANNEL_ID: '1577816318605000874',
   TRANSCRIPT_CHANNEL_ID: '1565577581775032341',
@@ -1543,7 +1543,7 @@ const cleanName = interaction.user.username.toLowerCase().replace(/[^a-z0-9]/g, 
 const ticketChannel = await interaction.guild.channels.create({
 name: 'don-' + cleanName + '-' + maGD,
 type: ChannelType.GuildText,
-parent: interaction.guild.channels.cache.get(CONFIG.CATEGORY_ID)?.type === 4 ? CONFIG.CATEGORY_ID : null,
+parent: await (async () => { const cat = CONFIG.CATEGORY_ID ? await interaction.guild.channels.fetch(CONFIG.CATEGORY_ID).catch(() => null) : null; const ok = cat && cat.type === ChannelType.GuildCategory; console.log("TICKET_CAT:", CONFIG.CATEGORY_ID, "found:", !!cat, "type:", cat?.type, "applied:", ok ? cat.id : null); return ok ? cat.id : null; })(),
     permissionOverwrites: (() => {
       const isSf = v => typeof v === "string" && /^\d{17,20}$/.test(v.trim()) ? v.trim() : null;
       const ow = [
