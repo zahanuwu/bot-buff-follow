@@ -729,7 +729,7 @@ async function processOrderPaid(order, maGD, receivedAmount, methodLabel) {
 client.once('ready', async () => {
   if (process.env.GITHUB_TOKEN) {
     try {
-      const g = await fetch('https://api.github.com/repos/zahanuwu/bot-buff-follow/contents/sachi_v22_store.json', { headers: { Authorization: 'token ' + process.env.GITHUB_TOKEN, Accept: 'application/vnd.github.v3+json', 'User-Agent': 'SachiBot' } });
+      const g = await fetch('https://api.github.com/repos/zahanuwu/bot-buff-follow/contents/sachi_v22_store.json', { headers: { Authorization: 'token ' + process.env.GITHUB_TOKEN, Accept: 'application/vnd.github.v3+json', 'User-Agent': 'GainAndIBot' } });
       if (g.ok) {
         const j = await g.json();
         const remote = JSON.parse(Buffer.from(j.content, 'base64').toString('utf8'));
@@ -742,9 +742,11 @@ client.once('ready', async () => {
 
 try { const bCh = await client.channels.fetch(CONFIG.BACKUP_CHANNEL_ID).catch(() => null); if (bCh) { const msgs = await bCh.messages.fetch({ limit: 10 }); const bMsg = msgs.find(m => m.attachments.size > 0 && m.attachments.first().name.endsWith('.json')); if (bMsg) { const res = await fetch(bMsg.attachments.first().url); const remoteData = await res.json(); if (remoteData && remoteData.users) { STORE = Object.assign(STORE, remoteData); fs.writeFileSync(STORE_FILE, JSON.stringify(STORE, null, 2)); if (STORE.pending) { for (const [k, v] of Object.entries(STORE.pending)) { if (Date.now() - (v.createdAt || 0) < 30 * 60 * 1000) pendingOrders.set(k, v); } } console.log('[RESTORE] Da khoi phuc du lieu tu kenh Backup!'); } } } } catch (e) { console.error('[RESTORE ERR]', e.message); }
 
-  console.log('Sachi Service V22 Online: ' + client.user.tag);
+  await hydrateFromGist().catch(e => console.error('[GIST ERR]', e.message));
+
+  console.log('Gain & I Online: ' + client.user.tag);
   const commands = [
-    new SlashCommandBuilder().setName('banggia').setDescription('[Admin] Gửi bảng giá chính Sachi Service'),
+    new SlashCommandBuilder().setName('banggia').setDescription('[Admin] Gửi bảng giá chính Gain & I'),
     new SlashCommandBuilder().setName('themmuc').setDescription('[Admin] Thêm mục dịch vụ mới vào bảng giá'),
     new SlashCommandBuilder().setName('suagia').setDescription('[Admin] Sửa nội dung bảng giá'),
     new SlashCommandBuilder().setName('xoamuc').setDescription('[Admin] Xóa mục dịch vụ tự tạo'),
@@ -752,7 +754,7 @@ try { const bCh = await client.channels.fetch(CONFIG.BACKUP_CHANNEL_ID).catch(()
     new SlashCommandBuilder()
       .setName('taoma')
       .setDescription('[Admin] Tạo mã giảm giá Voucher')
-      .addStringOption(o => o.setName('code').setDescription('Tên mã (VD: SACHI20)').setRequired(true))
+      .addStringOption(o => o.setName('code').setDescription('Tên mã (VD: GAIN20)').setRequired(true))
       .addStringOption(o =>
         o
           .setName('loai')
@@ -780,7 +782,7 @@ try { const bCh = await client.channels.fetch(CONFIG.BACKUP_CHANNEL_ID).catch(()
   ];
   if (process.env.GITHUB_TOKEN) {
     try {
-      const rGh = await fetch('https://api.github.com/repos/zahanuwu/bot-buff-follow/contents/sachi_v22_store.json', { headers: { Authorization: 'token ' + process.env.GITHUB_TOKEN, Accept: 'application/vnd.github.v3+json', 'User-Agent': 'SachiBot' } });
+      const rGh = await fetch('https://api.github.com/repos/zahanuwu/bot-buff-follow/contents/sachi_v22_store.json', { headers: { Authorization: 'token ' + process.env.GITHUB_TOKEN, Accept: 'application/vnd.github.v3+json', 'User-Agent': 'GainAndIBot' } });
       if (rGh.ok) {
         const jGh = await rGh.json();
         const rem = JSON.parse(Buffer.from(jGh.content, 'base64').toString('utf8'));
@@ -793,7 +795,8 @@ try { const bCh = await client.channels.fetch(CONFIG.BACKUP_CHANNEL_ID).catch(()
       }
     } catch (_) {}
   }
-  for (const g of client.guilds.cache.values()) { await g.commands.set(commands).catch(e => console.error(e)); } await client.application.commands.set([]);
+  const allCommands = [...commands, ...(Array.isArray(botKhachCommands) ? botKhachCommands : [])];
+  for (const g of client.guilds.cache.values()) { await g.commands.set(allCommands).catch(e => console.error(e)); } await client.application.commands.set([]);
 });
 
 client.on('messageCreate', async (message) => {
@@ -824,7 +827,7 @@ client.on('interactionCreate', async (interaction) => {
       if (commandName === 'banggia') {
         if (!checkStaff(interaction.member)) return interaction.reply({ content: '⛔ Chỉ Admin/Support mới dùng được!', ephemeral: true });
         await sendMainBanggia(interaction.channel);
-        return interaction.reply({ content: '✅ Đã gửi bảng giá Sachi Service V22!', ephemeral: true });
+        return interaction.reply({ content: '✅ Đã gửi bảng giá Gain & I!', ephemeral: true });
       }
 
       if (commandName === 'themmuc') {
@@ -852,7 +855,7 @@ client.on('interactionCreate', async (interaction) => {
         return interaction.reply({
           embeds: [
             new EmbedBuilder()
-              .setTitle('💡 QUẢN LÝ GỢI Ý TƯ VẤN SACHI SERVICE')
+              .setTitle('💡 QUẢN LÝ GỢI Ý TƯ VẤN GAIN & I')
               .setDescription('Hiện đang có **`' + (STORE.tips || []).length + '`** mục tư vấn. Chọn thao tác bên dưới để tùy chỉnh trực tiếp:')
               .setColor(0xf8c8dc)
           ],
