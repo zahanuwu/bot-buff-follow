@@ -1383,7 +1383,6 @@ await interaction.reply('❌ Đơn đã hủy. Phòng sẽ tự đóng sau 5 gi�
 setTimeout(() => interaction.channel.delete().catch(() => {}), 5000);
 return;
 }
-    }
 // 4. XỬ LÝ FORM MODAL
 if (interaction.isModalSubmit()) {
 if (interaction.customId === 'modal_add_tip') {
