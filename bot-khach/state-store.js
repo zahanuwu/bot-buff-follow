@@ -35,22 +35,13 @@ function writeJson(name, data) {
   fs.renameSync(tmp, fp);
 }
 
-// Chỉ cập nhật/merge đúng 1 key trong file (không đụng các key khác)
 function patchKey(name, key, patchFnOrObj, fallback = {}) {
   const doc = readJson(name, fallback);
   const prev = doc[key] ?? {};
-  const next = typeof patchFnOrObj === 'function'
-    ? patchFnOrObj(prev)
-    : { ...prev, ...patchFnOrObj };
+  const next = typeof patchFnOrObj === 'function' ? patchFnOrObj(prev) : { ...prev, ...patchFnOrObj };
   doc[key] = next;
   writeJson(name, doc);
   return next;
 }
 
-function deleteKey(name, key, fallback = {}) {
-  const doc = readJson(name, fallback);
-  delete doc[key];
-  writeJson(name, doc);
-}
-
-module.exports = { DATA_DIR, readJson, writeJson, patchKey, deleteKey };
+module.exports = { DATA_DIR, readJson, writeJson, patchKey };
