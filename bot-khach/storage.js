@@ -1,47 +1,46 @@
-const fs = require('fs');
 const path = require('path');
+const { readJson, writeJson, DATA_DIR } = require('./state-store');
 
-const DATA_DIR = process.env.BOT_DATA_DIR || path.join(__dirname, '..', 'data');
+const FILE_PATH = path.join(DATA_DIR, 'customers.json');
 
-function ensureDir() {
-  fs.mkdirSync(DATA_DIR, { recursive: true });
+function normalizeRow(row = {}) {
+  return {
+    id: String(row.id ?? row.user_id ?? ''),
+    user_id: String(row.user_id ?? ''),
+    tong_tien: Number(row.tong_tien ?? 0) || 0,
+    lich_su_mua: String(row.lich_su_mua ?? ''),
+    hang_vip: String(row.hang_vip ?? ''),
+    so_don: Number(row.so_don ?? 0) || 0,
+    lich_su_json: String(row.lich_su_json ?? row.dbcol_lich_su_json ?? ''),
+    trang_xem: Number(row.trang_xem ?? 1) || 1,
+    last_buy_unix: Number(row.last_buy_unix ?? 0) || 0,
+    role_id_hien_tai: String(row.role_id_hien_tai ?? ''),
+    da_nhac_30d: String(row.da_nhac_30d ?? 'false'),
+    hang_cao_nhat: String(row.hang_cao_nhat ?? ''),
+    updated_at: row.updated_at || new Date().toISOString(),
+    created_at: row.created_at || new Date().toISOString(),
+  };
 }
 
-function filePath(name) {
-  return path.join(DATA_DIR, `${name}.json`);
+function loadCustomers() {
+  const raw = readJson('customers', {});
+  const out = {};
+  for (const [k, v] of Object.entries(raw || {})) out[k] = normalizeRow(v);
+  return out;
 }
 
-function readJson(name, fallback = {}) {
-  ensureDir();
-  const fp = filePath(name);
-  const bak = `${fp}.bak`;
-  if (!fs.existsSync(fp)) return structuredClone(fallback);
-  try {
-    return JSON.parse(fs.readFileSync(fp, 'utf8'));
-  } catch {
-    if (fs.existsSync(bak)) return JSON.parse(fs.readFileSync(bak, 'utf8'));
-    return structuredClone(fallback);
+function saveCustomers(map) {
+  writeJson('customers', map);
+}
+
+function importInventorRows(rows = []) {
+  const map = loadCustomers();
+  for (const r of rows) {
+    const row = normalizeRow(r);
+    if (row.user_id) map[row.user_id] = row;
   }
+  saveCustomers(map);
+  return Object.keys(map).length;
 }
 
-function writeJson(name, data) {
-  ensureDir();
-  const fp = filePath(name);
-  const bak = `${fp}.bak`;
-  const tmp = `${fp}.tmp`;
-  const payload = JSON.stringify(data, null, 2);
-  if (fs.existsSync(fp)) fs.copyFileSync(fp, bak);
-  fs.writeFileSync(tmp, payload, 'utf8');
-  fs.renameSync(tmp, fp);
-}
-
-function patchKey(name, key, patchFnOrObj, fallback = {}) {
-  const doc = readJson(name, fallback);
-  const prev = doc[key] ?? {};
-  const next = typeof patchFnOrObj === 'function' ? patchFnOrObj(prev) : { ...prev, ...patchFnOrObj };
-  doc[key] = next;
-  writeJson(name, doc);
-  return next;
-}
-
-module.exports = { DATA_DIR, readJson, writeJson, patchKey };
+module.exports = { loadCustomers, saveCustomers, importInventorRows, normalizeRow, FILE_PATH };
