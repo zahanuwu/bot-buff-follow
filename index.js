@@ -293,7 +293,7 @@ function saveStore() {
 }
 
 const app = express();
-app.get('/', (req, res) => res.send('Sachi Service Bot V22 is Running!'));
+app.get('/', (req, res) => res.send('Gain & I Bot V22 is Running!'));
 app.get('/bill/:code', async (req, res) => {
   try {
     const safeCode = req.params.code.replace(/[^a-zA-Z0-9-]/g, '');
@@ -366,7 +366,7 @@ async function backupStoreToDiscord() {
     if (!ch) return;
     const buf = Buffer.from(JSON.stringify(STORE, null, 2), 'utf8');
     await ch.send({
-      content: '💾 **BACKUP DỮ LIỆU TỰ ĐỘNG — SACHI SERVICE V22** (`' + new Date().toLocaleString('vi-VN') + '`)',
+      content: '💾 **BACKUP DỮ LIỆU TỰ ĐỘNG — GAIN & I V22** (`' + new Date().toLocaleString('vi-VN') + '`)',
       files: [{ attachment: buf, name: 'sachi_v22_backup.json' }]
     }).catch(() => {});
   } catch (e) {}
@@ -489,7 +489,7 @@ async function sendMainBanggia(channel) {
       '> ♡ Các dịch vụ không ghi rõ tình trạng tuột buff mặc định là không hỗ trợ xử lý khi tuột.'
     )
     .setImage(CONFIG.BANNER_URL)
-    .setFooter({ text: '・୨ৎ・SACHI SERVICE・୨ৎ・' })
+    .setFooter({ text: '・୨ৎ・GAIN & I・୨ৎ・' })
     .setColor(0xf8c8dc);
 
   await channel.send({ embeds: [mainEmbed], components: buildShopComponents() });
@@ -592,7 +592,7 @@ async function processOrderPaid(order, maGD, receivedAmount, methodLabel) {
   const ch = await client.channels.fetch(order.channelId).catch(() => null);
   if (ch) {
     const paidEmbed = new EmbedBuilder()
-      .setTitle('✅ THANH TOÁN THÀNH CÔNG — SACHI SERVICE')
+      .setTitle('✅ THANH TOÁN THÀNH CÔNG — GAIN & I')
       .setDescription(
         '• **Khách hàng:** <@' + order.userId + '>\n' +
         '• **Mã giao dịch:** `BUFF' + maGD + '`\n' +
@@ -604,7 +604,7 @@ async function processOrderPaid(order, maGD, receivedAmount, methodLabel) {
         refMsg + '\n\n' +
         '🌸 **Admin/Support đang lên đơn cho baby, vui lòng đợi chút xíu nhé!**'
       )
-      .setFooter({ text: '・୨ৎ・SACHI SERVICE・୨ৎ・' })
+      .setFooter({ text: '・୨ৎ・GAIN & I・୨ৎ・' })
       .setColor(0x00ff7f);
 
     const rowButtons = [
@@ -638,7 +638,7 @@ async function processOrderPaid(order, maGD, receivedAmount, methodLabel) {
   await sendSafeDM(order.userId, {
     embeds: [
       new EmbedBuilder()
-        .setTitle('💳 THANH TOÁN THÀNH CÔNG — SACHI SERVICE')
+        .setTitle('💳 THANH TOÁN THÀNH CÔNG — GAIN & I')
         .setDescription(
           'Shop đã nhận được **`' + receivedAmount.toLocaleString('vi-VN') + 'đ`** cho đơn **`BUFF' + maGD + '`**:\n' +
           '• **Gói:** ' + order.serviceName + '\n' +
@@ -653,14 +653,14 @@ async function processOrderPaid(order, maGD, receivedAmount, methodLabel) {
   const pubCh = await client.channels.fetch(CONFIG.PUBLIC_ORDER_CHANNEL_ID).catch(() => null);
   if (pubCh) {
     const pubEmbed = new EmbedBuilder()
-      .setTitle('🛍️ ĐƠN HÀNG MỚI TẠI SACHI SERVICE')
+      .setTitle('🛍️ ĐƠN HÀNG MỚI TẠI GAIN & I')
       .setDescription(
         '• **Khách hàng:** <@' + order.userId + '>\n' +
         '• **Gói dịch vụ:** ' + order.serviceName + '\n' +
         '• **Giá trị đơn:** `' + order.total.toLocaleString('vi-VN') + 'đ`\n' +
         '• **Trạng thái:** ✅ Đã thanh toán & Đang xử lý'
       )
-      .setFooter({ text: '・୨ৎ・SACHI SERVICE・୨ৎ・' })
+      .setFooter({ text: '・୨ৎ・GAIN & I・୨ৎ・' })
       .setColor(0xf8c8dc);
     await pubCh.send({ embeds: [pubEmbed] }).catch(() => {});
   }
@@ -683,9 +683,9 @@ client.once('ready', async () => {
 
 try { const bCh = await client.channels.fetch(CONFIG.BACKUP_CHANNEL_ID).catch(() => null); if (bCh) { const msgs = await bCh.messages.fetch({ limit: 10 }); const bMsg = msgs.find(m => m.attachments.size > 0 && m.attachments.first().name.endsWith('.json')); if (bMsg) { const res = await fetch(bMsg.attachments.first().url); const remoteData = await res.json(); if (remoteData && remoteData.users) { STORE = Object.assign(STORE, remoteData); fs.writeFileSync(STORE_FILE, JSON.stringify(STORE, null, 2)); if (STORE.pending) { for (const [k, v] of Object.entries(STORE.pending)) { if (Date.now() - (v.createdAt || 0) < 30 * 60 * 1000) pendingOrders.set(k, v); } } console.log('[RESTORE] Da khoi phuc du lieu tu kenh Backup!'); } } } } catch (e) { console.error('[RESTORE ERR]', e.message); }
 
-  console.log('Sachi Service V22 Online: ' + client.user.tag);
+  console.log('Gain & I V22 Online: ' + client.user.tag);
   const commands = [
-    new SlashCommandBuilder().setName('banggia').setDescription('[Admin] Gửi bảng giá chính Sachi Service'),
+    new SlashCommandBuilder().setName('banggia').setDescription('[Admin] Gửi bảng giá chính Gain & I'),
     new SlashCommandBuilder().setName('themmuc').setDescription('[Admin] Thêm mục dịch vụ mới vào bảng giá'),
     new SlashCommandBuilder().setName('suagia').setDescription('[Admin] Sửa nội dung bảng giá'),
     new SlashCommandBuilder().setName('xoamuc').setDescription('[Admin] Xóa mục dịch vụ tự tạo'),
@@ -693,7 +693,7 @@ try { const bCh = await client.channels.fetch(CONFIG.BACKUP_CHANNEL_ID).catch(()
     new SlashCommandBuilder()
       .setName('taoma')
       .setDescription('[Admin] Tạo mã giảm giá Voucher')
-      .addStringOption(o => o.setName('code').setDescription('Tên mã (VD: SACHI20)').setRequired(true))
+      .addStringOption(o => o.setName('code').setDescription('Tên mã (VD: GI20)').setRequired(true))
       .addStringOption(o =>
         o
           .setName('loai')
@@ -765,7 +765,7 @@ client.on('interactionCreate', async (interaction) => {
       if (commandName === 'banggia') {
         if (!checkStaff(interaction.member)) return interaction.reply({ content: '⛔ Chỉ Admin/Support mới dùng được!', ephemeral: true });
         await sendMainBanggia(interaction.channel);
-        return interaction.reply({ content: '✅ Đã gửi bảng giá Sachi Service V22!', ephemeral: true });
+        return interaction.reply({ content: '✅ Đã gửi bảng giá Gain & I V22!', ephemeral: true });
       }
 
       if (commandName === 'themmuc') {
@@ -793,7 +793,7 @@ client.on('interactionCreate', async (interaction) => {
         return interaction.reply({
           embeds: [
             new EmbedBuilder()
-              .setTitle('💡 QUẢN LÝ GỢI Ý TƯ VẤN SACHI SERVICE')
+              .setTitle('💡 QUẢN LÝ GỢI Ý TƯ VẤN GAIN & I')
               .setDescription('Hiện đang có **`' + (STORE.tips || []).length + '`** mục tư vấn. Chọn thao tác bên dưới để tùy chỉnh trực tiếp:')
               .setColor(0xf8c8dc)
           ],
@@ -843,7 +843,7 @@ client.on('interactionCreate', async (interaction) => {
         saveStore();
 
         const dmEmbed = new EmbedBuilder()
-          .setTitle('📅 ĐIỂM DANH THÀNH CÔNG — SACHI SERVICE')
+          .setTitle('📅 ĐIỂM DANH THÀNH CÔNG — GAIN & I')
           .setDescription(
             '🎀 Baby vừa nhận được **`+' + reward + ' Xu`** từ điểm danh hôm nay!\n' +
             '💰 **Tổng số dư hiện tại:** `' + u.xu.toLocaleString('vi-VN') + ' Xu` *(1 Xu = 1đ giảm giá tối đa 10% đơn)*.'
@@ -891,7 +891,7 @@ client.on('interactionCreate', async (interaction) => {
         return interaction.reply({
           embeds: [
             new EmbedBuilder()
-              .setTitle('👛 VÍ THÀNH VIÊN — SACHI SERVICE')
+              .setTitle('👛 VÍ THÀNH VIÊN — GAIN & I')
 .setDescription(
 '• Số dư Xu: ' + u.xu.toLocaleString('vi-VN') + ' Xu (Giảm tối đa 10% cho đơn từ 15k)\n' +
 '• Tem tích lũy: ' + u.stamps + '/5 Tem (Đủ 5 tem đơn từ 25k nhận Voucher 10.000đ)\n' +
@@ -937,7 +937,7 @@ return interaction.reply({ content: '✅ Đã duyệt giả lập đơn BUFF' + 
         const chunks = splitEmbedSmart(fullText);
         const embeds = chunks.map((chunk, idx) => {
           const eb = new EmbedBuilder().setDescription(chunk).setColor(0xf8c8dc);
-          if (idx === chunks.length - 1) eb.setFooter({ text: '・୨ৎ・SACHI SERVICE・୨ৎ・' });
+          if (idx === chunks.length - 1) eb.setFooter({ text: '・୨ৎ・GAIN & I・୨ৎ・' });
           return eb;
         });
 
@@ -959,7 +959,7 @@ return interaction.reply({ content: '✅ Đã duyệt giả lập đơn BUFF' + 
         const tipEmbed = new EmbedBuilder()
           .setTitle((tip.emoji || '💡') + ' ' + tip.label.toUpperCase())
           .setDescription(tip.content + '\n\n━━━━━━━━━━━━━━━━━━\n🎀 *Baby chọn dịch vụ tương ứng ở thanh bảng giá phía trên để đặt đơn nha!*')
-          .setFooter({ text: '・୨ৎ・SACHI SERVICE・୨ৎ・' })
+          .setFooter({ text: '・୨ৎ・GAIN & I・୨ৎ・' })
           .setColor(0xf8c8dc);
 
         return interaction.reply({ embeds: [tipEmbed], ephemeral: true });
@@ -1033,9 +1033,9 @@ return interaction.reply({ content: '✅ Đã duyệt giả lập đơn BUFF' + 
             )
         );
         const introEmbed = new EmbedBuilder()
-          .setTitle('💡 TRỢ LÝ TƯ VẤN CHỌN GÓI SACHI SERVICE')
+          .setTitle('💡 TRỢ LÝ TƯ VẤN CHỌN GÓI GAIN & I')
           .setDescription('Baby đang phân vân chưa biết chọn gói nào bền đẹp, lên nhanh? Hãy chọn mục tiêu bên dưới để shop gợi ý gói chuẩn nhất nha!')
-          .setFooter({ text: '・୨ৎ・SACHI SERVICE・୨ৎ・' })
+          .setFooter({ text: '・୨ৎ・GAIN & I・୨ৎ・' })
           .setColor(0xf8c8dc);
 
         return interaction.reply({ embeds: [introEmbed], components: [menu], ephemeral: true });
@@ -1221,7 +1221,7 @@ extraMsg = 'Mã Voucher của bạn: ' + code + '';
 await sendSafeDM(interaction.user.id, {
 embeds: [
 new EmbedBuilder()
-.setTitle('🎰 KẾT QUẢ VÒNG QUAY TRI ÂN — SACHI SERVICE')
+.setTitle('🎰 KẾT QUẢ VÒNG QUAY TRI ÂN — GAIN & I')
 .setDescription('Chúc mừng baby đã trúng: ' + win.label + '\n' + extraMsg)
 .setColor(0xf8c8dc)
 ]
@@ -1290,13 +1290,13 @@ content: '🎰 KẾT QUẢ QUAY THƯỞNG: Chúc mừng <@' + interaction.user.i
             if (userOw) targetUserId = userOw.id;
           }
           if (targetUserId) {
-            const safeSvc = String((histOrder && histOrder.serviceName) || 'Dịch vụ Sachi Service').replace(/\x60/g, '');
+            const safeSvc = String((histOrder && histOrder.serviceName) || 'Dịch vụ Gain & I').replace(/\x60/g, '');
             const safeLnk = String((histOrder && histOrder.link) || 'Trong phiếu đơn hàng').replace(/\x60/g, '');
-            let thankCode = 'SACHI5';
+            let thankCode = 'GI5';
             try { thankCode = createAutoVoucher('THANK5-', 'percent', 5, 1, targetUserId); } catch (_) {}
             const dmEmbed = new EmbedBuilder()
               .setTitle('🎀 ĐƠN HÀNG CỦA BABY ĐÃ HOÀN THÀNH!')
-              .setDescription('Cảm ơn baby đã tin tưởng và ủng hộ **Sachi Service**!\n\n• **Mã đơn:** BUFF' + maGD + '\n• **Gói dịch vụ:** ' + safeSvc + '\n• **Link / UID:** ' + safeLnk + '\n\n🎟️ **Quà tri ân đơn tiếp theo:** Mã giảm **5%** (' + thankCode + ')\n📄 Baby có thể bấm nút bên dưới để xem lại toàn bộ lịch sử giao dịch bất cứ lúc nào nha!')
+              .setDescription('Cảm ơn baby đã tin tưởng và ủng hộ **Gain & I**!\n\n• **Mã đơn:** BUFF' + maGD + '\n• **Gói dịch vụ:** ' + safeSvc + '\n• **Link / UID:** ' + safeLnk + '\n\n🎟️ **Quà tri ân đơn tiếp theo:** Mã giảm **5%** (' + thankCode + ')\n📄 Baby có thể bấm nút bên dưới để xem lại toàn bộ lịch sử giao dịch bất cứ lúc nào nha!')
               .setColor(0xf8c8dc);
             const dmPayload = { embeds: [dmEmbed] };
             if (viewRow) dmPayload.components = [viewRow];
